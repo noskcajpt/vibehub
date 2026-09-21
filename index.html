@@ -1510,6 +1510,11 @@ let creators = [];
 let current = "all";
 let toastTimer = null;
 
+  let currentModal = {
+  type: null,
+  data: null
+};
+
 try{
   if(window.supabase && SUPABASE_KEY && !SUPABASE_KEY.includes("COLOCA_A_TUA")){
     supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -2221,6 +2226,11 @@ function openModal(type,data=null){
   const card=document.getElementById("modalCard");
   if(!modal||!card)return;
 
+  currentModal = {
+  type: type,
+  data: data
+};
+
   if(type==="login") card.innerHTML=loginHTML();
   else if(type==="signup") card.innerHTML=signupHTML();
   else if(type==="profile") card.innerHTML=profileHTML();
@@ -2239,7 +2249,12 @@ function openModal(type,data=null){
 
 function closeModal(){
   document.getElementById("modal")?.classList.remove("show");
-}
+
+  currentModal = {
+    type: null,
+    data: null
+  };
+  }
 
 function modalBackdrop(event){
   if(event.target.id==="modal")closeModal();
