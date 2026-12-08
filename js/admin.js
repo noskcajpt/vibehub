@@ -39,23 +39,19 @@ async function loadPostsAndComments(){
  }
  renderPosts();
 }
-async function searchProfiles(value){
- const box=$("profileResults"),term=value.trim();
- if(term.length<2){box.innerHTML='<p class="staff-empty">Escreve pelo menos 2 caracteres para pesquisar perfis.</p>';return;}
- box.textContent="A pesquisar…";
+async function searchAll(value){
+ const box=$("searchResults"),term=value.trim();
+ if(term.length<2){box.innerHTML='<p class="staff-empty">Escreve pelo menos 2 caracteres para pesquisar.</p>';return;}
+ box.textContent="A pesquisar perfis e publicações…";
  const safe=term.replace(/[,%()]/g," ").trim();
- const result=await db.from("profiles").select("id,display_name,name,username,avatar_url").or("username.ilike.%"+safe+"%,display_name.ilike.%"+safe+"%,name.ilike.%"+safe+"%").limit(30);
- if(result.error){box.textContent="Erro na pesquisa: "+result.error.message;return;}
- box.innerHTML=(result.data||[]).map(person=>'<div class="staff-row"><div class="staff-profile">'+(person.avatar_url?'<img class="staff-avatar" src="'+esc(person.avatar_url)+'" alt="">':'<span class="staff-avatar"></span>')+'<div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+'</strong><small>@'+esc(person.username||"sem-username")+' · '+esc(shortId(person.id))+'</small></div></div><a class="btn" href="perfil.html?id='+encodeURIComponent(person.id)+'">Ver perfil</a></div>').join("")||'<p class="staff-empty">Não foram encontrados perfis.</p>';
-}
-async function searchPosts(value){
- const box=$("postResults"),term=value.trim();
- if(term.length<2){box.innerHTML='<p class="staff-empty">Escreve pelo menos 2 caracteres para pesquisar publicações.</p>';return;}
- box.textContent="A pesquisar…";
- const safe=term.replace(/[,%()]/g," ").trim();
- const result=await db.from("posts").select("id,title,description,creator_id,created_at").or("title.ilike.%"+safe+"%,description.ilike.%"+safe+"%").order("created_at",{ascending:false}).limit(30);
- if(result.error){box.textContent="Erro na pesquisa: "+result.error.message;return;}
- box.innerHTML=(result.data||[]).map(post=>'<div class="staff-row"><div class="staff-meta"><strong>'+esc(post.title||post.description||"Publicação sem título")+'</strong><small>Por '+esc(profileLabel(post.creator_id))+' · '+esc(dateLabel(post.created_at))+'</small></div><button class="btn" data-action="focus-post" data-id="'+esc(post.id)+'">Localizar</button></div>').join("")||'<p class="staff-empty">Não foram encontradas publicações.</p>';
+ const [profiles,posts]=await Promise.all([
+  db.from("profiles").select("id,display_name,name,username,avatar_url").or("username.ilike.%"+safe+"%,display_name.ilike.%"+safe+"%,name.ilike.%"+safe+"%").limit(20),
+  db.from("posts").select("id,title,description,creator_id,created_at").or("title.ilike.%"+safe+"%,description.ilike.%"+safe+"%").order("created_at",{ascending:false}).limit(20)
+ ]);
+ if(profiles.error||posts.error){box.textContent="Erro na pesquisa: "+(profiles.error?.message||posts.error?.message);return;}
+ const profileItems=(profiles.data||[]).map(person=>'<div class="staff-row"><div class="staff-profile">'+(person.avatar_url?'<img class="staff-avatar" src="'+esc(person.avatar_url)+'" alt="">':'<span class="staff-avatar"></span>')+'<div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+'</strong><small>@'+esc(person.username||"sem-username")+' · '+esc(shortId(person.id))+'</small></div></div><a class="btn" href="perfil.html?id='+encodeURIComponent(person.id)+'">Ver perfil</a></div>').join("")||'<p class="staff-empty">Nenhum perfil encontrado.</p>';
+ const postItems=(posts.data||[]).map(post=>'<div class="staff-row"><div class="staff-meta"><strong>'+esc(post.title||post.description||"Publicação sem título")+'</strong><small>Por '+esc(profileLabel(post.creator_id))+' · '+esc(dateLabel(post.created_at))+'</small></div><button class="btn" data-action="focus-post" data-id="'+esc(post.id)+'">Localizar</button></div>').join("")||'<p class="staff-empty">Nenhuma publicação encontrada.</p>';
+ box.innerHTML='<h3>Perfis</h3>'+profileItems+'<h3>Publicações</h3>'+postItems;
 }
 async function loadUsers(){
  const box=$("staffUsers"),result=await db.rpc("vh_admin_list_profiles");
