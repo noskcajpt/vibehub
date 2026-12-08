@@ -10,7 +10,7 @@ O código do site está preparado para as funcionalidades descritas abaixo. Esta
 4. Executa a query.
 5. Confirma que não aparece nenhum erro.
 
-Esta migração adiciona papéis de utilizador, registos de segurança, eliminação de conta, um bucket privado para anexos de mensagens e políticas RLS que exigem AAL2 quando o utilizador tem TOTP ativado. Também remove anexos antigos de chat que estavam no bucket público. Não executar num projeto diferente.
+Esta migração adiciona papéis de utilizador, registos de segurança, eliminação de conta, um bucket privado para anexos de mensagens e políticas RLS que exigem AAL2 quando o utilizador tem TOTP ativado. Por segurança, não tenta apagar ficheiros diretamente das tabelas internas do Storage. Limpa as referências antigas de anexos de chat na tabela de mensagens, mas os ficheiros antigos do bucket público têm de ser removidos separadamente através da Storage API ou do painel Storage. Até essa limpeza, quem tiver o URL antigo poderá ainda aceder ao ficheiro. A eliminação de conta também não apaga automaticamente ficheiros Storage nesta versão; essa limpeza precisa de uma Edge Function/Storage API com permissões de servidor. Não executar num projeto diferente.
 
 ## 2. URLs de autenticação
 
@@ -101,4 +101,6 @@ As páginas `termos.html` e `privacidade.html` são modelos iniciais. Inserir id
 - [ ] Limites de tentativas e CAPTCHA testados.
 - [ ] Eliminação de conta testada com conta descartável.
 - [ ] Anexos de chat testados: apenas remetente e destinatário conseguem obter URLs temporários.
+- [ ] Ficheiros antigos `/chat-` removidos do bucket público através do Storage API/Dashboard.
+- [ ] Limpeza de ficheiros Storage na eliminação de conta implementada por Edge Function/Storage API antes de considerar essa parte concluída.
 - [ ] Termos e política completados e revistos.
