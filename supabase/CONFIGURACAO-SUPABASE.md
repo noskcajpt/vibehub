@@ -99,5 +99,6 @@ As páginas `termos.html` e `privacidade.html` são modelos iniciais. Inserir id
 - [ ] Login Google testado depois de configurar OAuth.
 - [ ] TOTP testado num segundo dispositivo.
 - [ ] Limites de tentativas e CAPTCHA testados.
-- [ ] Eliminação de conta testada com conta descartável.\n- [ ] Anexos de chat testados: apenas remetente e destinatário conseguem obter URLs temporários.
+- [ ] Eliminação de conta testada com conta descartável.
+- [ ] Anexos de chat testados: apenas remetente e destinatário conseguem obter URLs temporários.
 - [ ] Termos e política completados e revistos.
