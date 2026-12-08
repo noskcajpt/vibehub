@@ -98,6 +98,7 @@ returns void language plpgsql security definer set search_path=public,storage as
 declare uid uuid:=auth.uid();
 begin
  if uid is null then raise exception 'Sessão necessária.'; end if;
+ if not public.vh_mfa_satisfied() then raise exception 'É necessária verificação MFA para eliminar a conta.'; end if;
  insert into public.security_events(user_id,event_type) values(uid,'account_deleted');
  delete from storage.objects where (bucket_id='media' and (storage.foldername(name))[1]=uid::text) or (bucket_id='private-messages' and ((storage.foldername(name))[1]=uid::text or (storage.foldername(name))[2]=uid::text));
  delete from auth.users where id=uid;
