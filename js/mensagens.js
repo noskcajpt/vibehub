@@ -48,7 +48,7 @@ function displayMessage(m){
 async function loadChat(){
  if(!selected)return;
  $("chatHeader").innerHTML='<span class="avatar">'+avatar(selected)+'</span><span>'+esc(name(selected))+'</span>';
- $("messageInput").disabled=false;$("sendButton").disabled=false;$("attachButton").disabled=false;
+ $("messageInput").disabled=false;$("sendButton").disabled=false;$("attachButton").setAttribute("aria-disabled","false");
  $("chatMessages").innerHTML='<div class="chat-empty">A carregar mensagens…</div>';
  const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:true}).limit(100);
  if(error){$("chatMessages").innerHTML='<div class="chat-empty">Não foi possível abrir esta conversa. '+esc(error.message)+'</div>';return;}
@@ -62,7 +62,7 @@ $("peopleList").addEventListener("click",e=>{
  renderPeople();loadChat();
 });
 let selectedFile=null;
-$("attachButton").addEventListener("click",()=>$("attachmentInput").click());
+
 $("attachmentInput").addEventListener("change",()=>{
  selectedFile=$("attachmentInput").files?.[0]||null;
  const label=$("selectedAttachment");
@@ -75,11 +75,11 @@ $("messageForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const content=$("messageInput").value.trim();
  if((!content&&!selectedFile)||!selected||sending)return;
- sending=true;$("sendButton").disabled=true;$("attachButton").disabled=true;$("sendButton").textContent="A enviar…";
+ sending=true;$("sendButton").disabled=true;$("attachButton").setAttribute("aria-disabled","true");$("sendButton").textContent="A enviar…";
  let mediaUrl=null,mediaType=null;
  if(selectedFile){
   const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/quicktime","video/webm"];
-  if(!allowed.includes(selectedFile.type)){notice("Formato não suportado. Usa JPG, PNG, WEBP, GIF, MP4, MOV ou WEBM.",true);sending=false;$("sendButton").disabled=false;$("attachButton").disabled=false;$("sendButton").textContent="Enviar";return;}
+  if(!allowed.includes(selectedFile.type)){notice("Formato não suportado. Usa JPG, PNG, WEBP, GIF, MP4, MOV ou WEBM.",true);sending=false;$("sendButton").disabled=false;$("attachButton").setAttribute("aria-disabled","false");$("sendButton").textContent="Enviar";return;}
   mediaType=selectedFile.type.startsWith("video/")?"video":"image";
   const safeName=selectedFile.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90)||"anexo";
   const path=user.id+"/"+selected.id+"/chat-"+Date.now()+"-"+safeName;
