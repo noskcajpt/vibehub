@@ -46,7 +46,22 @@ window.addEventListener("DOMContentLoaded", async ()=>{
   }else{
     bloquearAcesso();
   }
+
+  abrirVistaPedida();
 });
+
+function abrirVistaPedida(){
+  const view=new URLSearchParams(window.location.search).get("view");
+  if(!view)return;
+  const actions={
+    explorar:showExplore,
+    mensagens:showChat,
+    criar:openCreatePost,
+    notificacoes:openNotifications,
+    perfil:openMyProfile
+  };
+  if(actions[view]) actions[view]();
+}
 
 function bindModalEscape(){
   document.addEventListener("keydown",(e)=>{
@@ -2164,7 +2179,7 @@ async function carregarPessoasOnline(){
         : initials(name);
       const note=p.note||p.notes||p.status_note||"";
       return `
-        <div class="online-person" onclick="selectChatUser('${esc(p.id)}')" title="${esc(name)}">
+        <div class="online-person" onclick="abrirChatPorId('${esc(p.id)}')" title="${esc(name)}">
           <div class="online-avatar-wrap">
             ${note ? `<div class="online-note">${esc(note)}</div>` : ""}
             <div class="avatar">${avatar}</div>
@@ -2176,6 +2191,24 @@ async function carregarPessoasOnline(){
     }).join("");
   }catch(error){
     row.innerHTML=`<div class="chat-empty-online">Não foi possível carregar as pessoas online.</div>`;
+  }
+}
+
+async function abrirChatPorId(id){
+  if(!supabaseClient || !id)return;
+  try{
+    const {data,error}=await supabaseClient
+      .from("profiles")
+      .select("id,display_name,name,username,avatar_url,phone,phone_number")
+      .eq("id",id)
+      .maybeSingle();
+    if(error || !data){
+      showToast("Não foi possível abrir esta conversa.");
+      return;
+    }
+    selectChatUser(data);
+  }catch(error){
+    showToast("Não foi possível abrir esta conversa.");
   }
 }
 
