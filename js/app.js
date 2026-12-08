@@ -803,10 +803,11 @@ function loginHTML(){
       </div>
       <div class="form-group">
         <label>Palavra-passe</label>
-        <input id="loginPassword" type="password" required autocomplete="current-password">
+        <div class="password-field"><input id="loginPassword" type="password" required autocomplete="current-password"><button type="button" class="password-toggle" onclick="toggleAuthPassword('loginPassword',this)">Mostrar</button></div>
       </div>
       <div id="loginMsg" class="msg"></div>
       <div class="form-actions">
+        <button type="button" class="btn ghost" onclick="openForgotPassword()">Esqueci-me da palavra-passe</button>
         <button type="button" class="btn ghost" onclick="openModal('signup')">Criar conta</button>
         <button type="submit" class="btn primary">Entrar</button>
       </div>
@@ -835,9 +836,9 @@ function signupHTML(){
       </div>
       <div class="form-group">
         <label>Palavra-passe</label>
-        <input id="signupPassword" type="password" minlength="6" required autocomplete="new-password">
+        <div class="password-field"><input id="signupPassword" type="password" minlength="8" required autocomplete="new-password" oninput="updateSignupPasswordStrength(this.value)"><button type="button" class="password-toggle" onclick="toggleAuthPassword('signupPassword',this)">Mostrar</button></div><div class="password-strength"><div class="password-strength-track"><span id="signupStrengthBar"></span></div><small id="signupStrengthText">Usa pelo menos 8 caracteres.</small></div>
       </div>
-      <div id="signupMsg" class="msg"></div>
+      <label class="auth-consent"><input id="signupConsent" type="checkbox" required><span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de Serviço</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label><div id="signupMsg" class="msg"></div>
       <div class="form-actions">
         <button type="button" class="btn ghost" onclick="openModal('login')">Já tenho conta</button>
         <button type="submit" class="btn primary">Criar conta</button>
@@ -1103,6 +1104,8 @@ async function signup(event){
     return;
   }
 
+  if(!document.getElementById("signupConsent")?.checked){msg.textContent="Tens de aceitar os Termos e a Política de Privacidade.";msg.className="msg error";return;}
+  if(!passwordStrongEnough(password)){msg.textContent="Escolhe uma palavra-passe com pelo menos 8 caracteres, letras e números.";msg.className="msg error";return;}
   msg.textContent="A criar conta...";
   msg.className="msg";
 
@@ -1162,7 +1165,7 @@ async function login(event){
     });
 
     if(result.error){
-      msg.textContent=result.error.message;
+      msg.textContent="Email ou palavra-passe incorretos. Confirma os dados e tenta novamente.";
       msg.className="msg error";
       return;
     }
@@ -2444,3 +2447,42 @@ window.addEventListener("error",(event)=>{
 window.addEventListener("unhandledrejection",(event)=>{
   console.error("VibeHub Promise:",event.reason);
 });
+
+
+// Segurança e recuperação de conta
+function toggleAuthPassword(id,button){
+  const input=document.getElementById(id);if(!input)return;
+  input.type=input.type==="password"?"text":"password";
+  button.textContent=input.type==="password"?"Mostrar":"Ocultar";
+}
+function passwordScore(value){
+  let score=0;if(value.length>=8)score++;if(value.length>=12)score++;
+  if(/[a-z]/.test(value)&&/[A-Z]/.test(value))score++;
+  if(/\d/.test(value))score++;if(/[^A-Za-z0-9]/.test(value))score++;
+  return score;
+}
+function passwordStrongEnough(value){return value.length>=8&&/[A-Za-z]/.test(value)&&/\d/.test(value);}
+function updateSignupPasswordStrength(value){
+  const score=passwordScore(value),bar=document.getElementById("signupStrengthBar"),label=document.getElementById("signupStrengthText");
+  if(!bar||!label)return;
+  bar.style.width=(score*20)+"%";
+  label.textContent=!value?"Usa pelo menos 8 caracteres.":score<=2?"Palavra-passe fraca":score<=3?"Palavra-passe razoável":"Palavra-passe forte";
+  bar.dataset.score=String(score);
+}
+function openForgotPassword(){
+  const card=document.getElementById("modalCard"),modal=document.getElementById("modal");
+  card.innerHTML=`<div class="modal-head"><h2>Recuperar palavra-passe</h2><button class="close" onclick="closeModal()">×</button></div><form onsubmit="sendPasswordRecovery(event)"><div class="form-group"><label>Email da tua conta</label><input id="recoveryEmail" type="email" required autocomplete="email"></div><div id="recoveryMsg" class="msg"></div><div class="form-actions"><button class="btn ghost" type="button" onclick="openModal('login')">Voltar</button><button class="btn primary" type="submit">Enviar link</button></div></form>`;
+  modal.classList.add("show");
+}
+async function sendPasswordRecovery(event){
+  event.preventDefault();const msg=document.getElementById("recoveryMsg"),email=document.getElementById("recoveryEmail").value.trim();
+  msg.textContent="A enviar…";
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/vibehub/redefinir-palavra-passe.html"});
+  msg.textContent=error?"Não foi possível enviar o email. Tenta novamente mais tarde.":"Se existir uma conta associada, receberás um email com as instruções.";
+  msg.className="msg "+(error?"error":"success");
+}
+async function loginWithGoogle(){
+  if(!supabaseClient)return;
+  const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/vibehub/"}});
+  if(error)showToast("Login Google ainda não está configurado.");
+}
