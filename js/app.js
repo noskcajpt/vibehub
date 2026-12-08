@@ -1348,6 +1348,7 @@ function esconderUtilizador(){
 async function logout(){
   try{
     if(supabaseClient){
+      try{await supabaseClient.rpc("vh_log_security_event",{p_event_type:"logout"});}catch(e){}
       const {error}=await supabaseClient.auth.signOut();
       if(error)console.warn(error.message);
     }
