@@ -4,8 +4,13 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 async function init(){
  try {
   if(!db){$("staffStatus").textContent="Não foi possível iniciar o Supabase. Atualiza a página.";return;}
-  const session=await window.vibeSession();user=session?.user;
-  if(!user){$("staffStatus").textContent="Inicia sessão para continuar.";return;}
+  $("staffStatus").textContent="A confirmar a sessão…";
+  const session=await Promise.race([
+   window.vibeSession(),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error("Tempo limite ao carregar a sessão. Atualiza a página e inicia sessão novamente.")),10000))
+  ]);
+  user=session?.user;
+  if(!user){$("staffStatus").textContent="Não foi encontrada uma sessão ativa. Inicia sessão novamente.";return;}
   $("staffStatus").textContent="Sessão encontrada. A verificar permissões…";
   const checks=await Promise.race([
    Promise.all([db.rpc("vh_is_admin"),db.rpc("vh_is_moderator")]),
