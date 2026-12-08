@@ -1263,7 +1263,7 @@ async function carregarPerfil(user){
     const inserted=await supabaseClient
       .from("profiles")
       .insert(newProfile)
-      .select()
+      .select("id,display_name,name,username,bio,avatar_url,note,notes,status_note,is_online,last_seen,created_at,updated_at")
       .single();
 
     if(inserted.error){
@@ -1443,7 +1443,7 @@ const file=document.getElementById("editAvatarFile")?.files?.[0];
       if(data?.publicUrl)payload.avatar_url=data.publicUrl;
     }
 
-    let result=await supabaseClient.from("profiles").update(payload).eq("id",currentUser.id).select().single();
+    let result=await supabaseClient.from("profiles").update(payload).eq("id",currentUser.id).select("id,display_name,name,username,bio,avatar_url,note,notes,status_note,is_online,last_seen,created_at,updated_at").single();
     if(result.error && /phone|schema cache|column/i.test(result.error.message||"")){
       delete payload.phone;
       result=await supabaseClient.from("profiles").update(payload).eq("id",currentUser.id).select().single();
@@ -2055,7 +2055,7 @@ async function openCreator(id){
     try{
       const {data}=await supabaseClient
         .from("profiles")
-        .select("*")
+        .select("id,display_name,name,username,bio,avatar_url,note,notes,status_note,is_online,last_seen,created_at,updated_at")
         .eq("id",id)
         .maybeSingle();
       profile=data;
