@@ -93,6 +93,12 @@ revoke all on function public.vh_delete_my_account() from public,anon;
 grant execute on function public.vh_delete_my_account() to authenticated;
 
 
+-- Remover anexos de chat antigos que estavam no bucket público.
+-- Publicações partilhadas mantêm os seus URLs públicos; só paths /chat- são removidos.
+update public.messages set media_url=null,media_type=null
+where media_url like '%/chat-%';
+delete from storage.objects where bucket_id='media' and name like '%/chat-%';
+
 -- Anexos de mensagens privadas: bucket separado e não público.
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values('private-messages','private-messages',false,52428800,array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'])
