@@ -36,22 +36,35 @@ $vhmoderator$;
 revoke all on function public.vh_is_moderator() from public,anon;
 grant execute on function public.vh_is_moderator() to authenticated;
 
+-- Se o utilizador registou TOTP, exige uma sessão AAL2 nas operações privadas.
+create or replace function public.vh_mfa_satisfied()
+returns boolean language sql stable security definer set search_path=public,auth as $vhmfa$
+ select
+   not exists (
+     select 1 from auth.mfa_factors
+     where user_id=auth.uid() and factor_type='totp' and status='verified'
+   )
+   or coalesce(auth.jwt()->>'aal','aal1')='aal2';
+$vhmfa$;
+revoke all on function public.vh_mfa_satisfied() from public,anon;
+grant execute on function public.vh_mfa_satisfied() to authenticated;
+
 -- Permissões de moderação no backend (não dependem de esconder botões no frontend).
 drop policy if exists "Users update own profile" on public.profiles;
 create policy "Users update own profile or admins"
 on public.profiles for update to authenticated
-using (auth.uid()=id or public.vh_is_admin())
-with check (auth.uid()=id or public.vh_is_admin());
+using ((auth.uid()=id or public.vh_is_admin()) and public.vh_mfa_satisfied())
+with check ((auth.uid()=id or public.vh_is_admin()) and public.vh_mfa_satisfied());
 
 drop policy if exists "Users delete own posts" on public.posts;
 create policy "Owners or moderators delete posts"
 on public.posts for delete to authenticated
-using (auth.uid()=creator_id or public.vh_is_moderator());
+using ((auth.uid()=creator_id or public.vh_is_moderator()) and public.vh_mfa_satisfied());
 
 drop policy if exists "Users remove own comments" on public.comments;
 create policy "Owners or moderators delete comments"
 on public.comments for delete to authenticated
-using (auth.uid()=user_id or public.vh_is_moderator());
+using ((auth.uid()=user_id or public.vh_is_moderator()) and public.vh_mfa_satisfied());
 
 create table if not exists public.security_events(
  id uuid primary key default gen_random_uuid(),
@@ -107,11 +120,11 @@ drop policy if exists "Private chat participants read attachments" on storage.ob
 drop policy if exists "Users upload private chat attachments" on storage.objects;
 drop policy if exists "Users delete own private chat attachments" on storage.objects;
 create policy "Private chat participants read attachments" on storage.objects for select to authenticated
-using(bucket_id='private-messages' and ((storage.foldername(name))[1]=auth.uid()::text or (storage.foldername(name))[2]=auth.uid()::text));
+using(bucket_id='private-messages' and ((storage.foldername(name))[1]=auth.uid()::text or (storage.foldername(name))[2]=auth.uid()::text) and public.vh_mfa_satisfied());
 create policy "Users upload private chat attachments" on storage.objects for insert to authenticated
-with check(bucket_id='private-messages' and (storage.foldername(name))[1]=auth.uid()::text);
+with check(bucket_id='private-messages' and (storage.foldername(name))[1]=auth.uid()::text and public.vh_mfa_satisfied());
 create policy "Users delete own private chat attachments" on storage.objects for delete to authenticated
-using(bucket_id='private-messages' and (storage.foldername(name))[1]=auth.uid()::text);
+using(bucket_id='private-messages' and (storage.foldername(name))[1]=auth.uid()::text and public.vh_mfa_satisfied());
 
 -- Atualização de email e MFA são geridos pelo Supabase Auth.
 -- Não existe qualquer chave service_role no frontend.
