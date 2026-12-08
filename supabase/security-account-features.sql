@@ -20,6 +20,31 @@ drop trigger if exists vh_protect_profile_role_trigger on public.profiles;
 create trigger vh_protect_profile_role_trigger before insert or update on public.profiles
 for each row execute function public.vh_protect_profile_role();
 
+-- Função de autorização para moderadores e administradores.
+create or replace function public.vh_is_moderator()
+returns boolean language sql stable security definer set search_path=public as $
+ select exists(select 1 from public.profiles where id=auth.uid() and role in ('moderator','admin'));
+$;
+revoke all on function public.vh_is_moderator() from public,anon;
+grant execute on function public.vh_is_moderator() to authenticated;
+
+-- Permissões de moderação no backend (não dependem de esconder botões no frontend).
+drop policy if exists "Users update own profile" on public.profiles;
+create policy "Users update own profile or admins"
+on public.profiles for update to authenticated
+using (auth.uid()=id or public.vh_is_moderator())
+with check (auth.uid()=id or public.vh_is_moderator());
+
+drop policy if exists "Users delete own posts" on public.posts;
+create policy "Owners or moderators delete posts"
+on public.posts for delete to authenticated
+using (auth.uid()=creator_id or public.vh_is_moderator());
+
+drop policy if exists "Users remove own comments" on public.comments;
+create policy "Owners or moderators delete comments"
+on public.comments for delete to authenticated
+using (auth.uid()=user_id or public.vh_is_moderator());
+
 create table if not exists public.security_events(
  id uuid primary key default gen_random_uuid(),
  user_id uuid references auth.users(id) on delete set null,
