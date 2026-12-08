@@ -18,6 +18,7 @@ let posts = [];
 let creators = [];
 let current = "all";
 let toastTimer = null;
+let pendingLoginMfa = null;
 
   let currentModal = {
   type: null,
@@ -1170,21 +1171,17 @@ async function login(event){
       return;
     }
 
-    currentUser=result.data.user;
-
-    if(!currentUser){
-      msg.textContent="Não foi possível obter o utilizador.";
-      msg.className="msg error";
+    const signedInUser=result.data.user;
+    const factors=await supabaseClient.auth.mfa.listFactors();
+    const verifiedFactor=(factors.data?.totp||[]).find(x=>x.status==="verified");
+    if(verifiedFactor){
+      const challenge=await supabaseClient.auth.mfa.challenge({factorId:verifiedFactor.id});
+      if(challenge.error){msg.textContent="Não foi possível iniciar a verificação de dois fatores.";msg.className="msg error";return;}
+      pendingLoginMfa={factorId:verifiedFactor.id,challengeId:challenge.data.id,user:signedInUser};
+      document.getElementById("modalCard").innerHTML=`<div class="modal-head"><h2>Verificação de segurança</h2></div><form onsubmit="verifyLoginMfa(event)"><p>Introduz o código de seis dígitos da tua aplicação autenticadora.</p><div class="form-group"><label>Código de verificação</label><input id="loginMfaCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div><div id="loginMfaMsg" class="msg"></div><button class="btn primary" type="submit">Verificar e entrar</button></form>`;
       return;
     }
-
-    try{await supabaseClient.rpc("vh_log_security_event",{p_event_type:"login"});}catch(e){}
-    await carregarPerfil(currentUser);
-    mostrarUtilizador(currentUser);
-    closeModal();
-    await carregarPosts();
-    render();
-    showToast("Login efetuado!");
+    await completeLogin(signedInUser);
   }catch(error){
     console.error(error);
     msg.textContent=error.message || "Erro ao iniciar sessão.";
@@ -2486,4 +2483,18 @@ async function loginWithGoogle(){
   if(!supabaseClient)return;
   const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/vibehub/"}});
   if(error)showToast("Login Google ainda não está configurado.");
+}
+
+async function verifyLoginMfa(event){
+ event.preventDefault();if(!pendingLoginMfa)return;
+ const msg=document.getElementById("loginMfaMsg");msg.textContent="A verificar…";
+ const r=await supabaseClient.auth.mfa.verify({factorId:pendingLoginMfa.factorId,challengeId:pendingLoginMfa.challengeId,code:document.getElementById("loginMfaCode").value.trim()});
+ if(r.error){msg.textContent="Código incorreto ou expirado. Tenta novamente.";return;}
+ const user=pendingLoginMfa.user;pendingLoginMfa=null;await completeLogin(user);
+}
+async function completeLogin(user){
+ currentUser=user;
+ try{await supabaseClient.rpc("vh_log_security_event",{p_event_type:"login"});}catch(e){}
+ await carregarPerfil(currentUser);mostrarUtilizador(currentUser);closeModal();
+ await carregarPosts();render();showToast("Login efetuado!");
 }
