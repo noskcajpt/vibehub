@@ -75,8 +75,7 @@ async function init(){
   if(role==="admin"){$("rolePanel").hidden=false;await loadUsers();}
  }catch(error){console.error("VibeHub admin:",error);status.textContent="Falha ao validar a sessão/permissões: "+(error?.message||"erro desconhecido");}
 }
-$("searchProfiles").addEventListener("input",()=>{clearTimeout(profileSearchTimer);profileSearchTimer=setTimeout(()=>searchProfiles($("searchProfiles").value),300);});
-$("searchPosts").addEventListener("input",()=>{clearTimeout(postSearchTimer);postSearchTimer=setTimeout(()=>searchPosts($("searchPosts").value),300);});
+$("staffSearch").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>searchAll($("staffSearch").value),300);});
 document.addEventListener("click",async event=>{
  const button=event.target.closest("button[data-action]");if(!button)return;
  const id=button.dataset.id,action=button.dataset.action;
