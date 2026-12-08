@@ -37,10 +37,9 @@
 <main class="wrap" style="display:block;max-width:900px">
 <div class="eyebrow">Área restrita</div><h1 class="title">Moderação</h1><p class="sub" id="staffStatus">A validar permissões…</p>
 <section class="panel">
-<h2>Pesquisar</h2>
+<h2>Pesquisar perfis e publicações</h2>
 <div class="staff-search-grid">
-<div class="staff-search-box"><label for="searchProfiles">Perfis</label><input id="searchProfiles" type="search" placeholder="Nome ou @username…"><div id="profileResults" class="staff-list"><p class="staff-empty">Escreve pelo menos 2 caracteres para pesquisar perfis.</p></div></div>
-<div class="staff-search-box"><label for="searchPosts">Publicações</label><input id="searchPosts" type="search" placeholder="Título ou conteúdo…"><div id="postResults" class="staff-list"><p class="staff-empty">Escreve pelo menos 2 caracteres para pesquisar publicações.</p></div></div>
+<div class="staff-search-box"><input id="staffSearch" type="search" placeholder="Pesquisar por nome, @username ou publicação…" aria-label="Pesquisar perfis e publicações"><div id="searchResults" class="staff-list"><p class="staff-empty">Escreve pelo menos 2 caracteres para pesquisar.</p></div></div>
 </div>
 </section>
 <section class="panel"><h2>Publicações e comentários</h2><p class="notice">Os comentários aparecem agrupados por baixo da respetiva publicação.</p><div id="staffPosts" class="staff-list">A carregar…</div></section>
@@ -60,5 +59,5 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase.js"></script>
-<script src="js/admin.js?v=20261209-1"></script>
+<script src="js/admin.js?v=20261209-2"></script>
 </body></html>
