@@ -8,7 +8,7 @@
   3. NÃO coloques aqui uma service_role key.
 */
 
-const SUPABASE_URL = "https://tbnhubieylldejciqmvh.supabase.co";
+const SUPABASE_URL = "https://rmwsxujutqirqmkkbuny.supabase.co";
 const SUPABASE_KEY = "sb_publishable_dNU9bQC0E3jSwj6cyr9cEg_Bys2ZY8t";
 
 let supabaseClient = null;
