@@ -805,7 +805,7 @@ function loginHTML(){
         <label>Palavra-passe</label>
         <div class="password-field"><input id="loginPassword" type="password" required autocomplete="current-password"><button type="button" class="password-toggle" onclick="toggleAuthPassword('loginPassword',this)">Mostrar</button></div>
       </div>
-      <div id="loginMsg" class="msg"></div>
+      <button type="button" class="btn" style="width:100%;margin-top:10px" onclick="loginWithGoogle()">Continuar com Google</button><div id="loginMsg" class="msg"></div>
       <div class="form-actions">
         <button type="button" class="btn ghost" onclick="openForgotPassword()">Esqueci-me da palavra-passe</button>
         <button type="button" class="btn ghost" onclick="openModal('signup')">Criar conta</button>
@@ -1178,6 +1178,7 @@ async function login(event){
       return;
     }
 
+    try{await supabaseClient.rpc("vh_log_security_event",{p_event_type:"login"});}catch(e){}
     await carregarPerfil(currentUser);
     mostrarUtilizador(currentUser);
     closeModal();
