@@ -1,0 +1,61 @@
+-- VibeHub: funcionalidades de conta, segurança e auditoria.
+-- Executar no SQL Editor do projeto Supabase depois dos scripts anteriores.
+
+alter table public.profiles add column if not exists role text not null default 'user';
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles add constraint profiles_role_check check (role in ('user','moderator','admin'));
+
+-- Impede que um utilizador promova a própria conta através da API normal.
+create or replace function public.vh_protect_profile_role()
+returns trigger language plpgsql set search_path=public as $$
+begin
+ if auth.uid() is not null and auth.uid()=old.id and new.role is distinct from old.role then
+   raise exception 'Não podes alterar o teu próprio papel.';
+ end if;
+ return new;
+end; $$;
+drop trigger if exists vh_protect_profile_role_trigger on public.profiles;
+create trigger vh_protect_profile_role_trigger before update on public.profiles
+for each row execute function public.vh_protect_profile_role();
+
+create table if not exists public.security_events(
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid references auth.users(id) on delete set null,
+ event_type text not null check(event_type in ('login','logout','password_changed','email_change_requested','mfa_enabled','mfa_disabled','account_deleted')),
+ created_at timestamptz not null default now()
+);
+create index if not exists security_events_user_created_idx on public.security_events(user_id,created_at desc);
+alter table public.security_events enable row level security;
+revoke all on public.security_events from anon,authenticated;
+grant select on public.security_events to authenticated;
+drop policy if exists "Users read own security events" on public.security_events;
+create policy "Users read own security events" on public.security_events for select to authenticated using(auth.uid()=user_id);
+
+create or replace function public.vh_log_security_event(p_event_type text)
+returns void language plpgsql security definer set search_path=public as $$
+begin
+ if auth.uid() is null then raise exception 'Sessão necessária.'; end if;
+ if p_event_type not in ('login','logout','password_changed','email_change_requested','mfa_enabled','mfa_disabled','account_deleted') then
+   raise exception 'Evento inválido.';
+ end if;
+ insert into public.security_events(user_id,event_type) values(auth.uid(),p_event_type);
+end; $$;
+revoke all on function public.vh_log_security_event(text) from public,anon;
+grant execute on function public.vh_log_security_event(text) to authenticated;
+
+-- Apaga a conta autenticada. As relações com ON DELETE CASCADE removem os dados
+-- associados; também são removidos ficheiros da pasta pessoal no bucket media.
+create or replace function public.vh_delete_my_account()
+returns void language plpgsql security definer set search_path=public,storage as $$
+declare uid uuid:=auth.uid();
+begin
+ if uid is null then raise exception 'Sessão necessária.'; end if;
+ insert into public.security_events(user_id,event_type) values(uid,'account_deleted');
+ delete from storage.objects where bucket_id='media' and (storage.foldername(name))[1]=uid::text;
+ delete from auth.users where id=uid;
+end; $$;
+revoke all on function public.vh_delete_my_account() from public,anon;
+grant execute on function public.vh_delete_my_account() to authenticated;
+
+-- Atualização de email e MFA são geridos pelo Supabase Auth.
+-- Não existe qualquer chave service_role no frontend.
