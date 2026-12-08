@@ -86,11 +86,26 @@ declare uid uuid:=auth.uid();
 begin
  if uid is null then raise exception 'Sessão necessária.'; end if;
  insert into public.security_events(user_id,event_type) values(uid,'account_deleted');
- delete from storage.objects where bucket_id='media' and (storage.foldername(name))[1]=uid::text;
+ delete from storage.objects where (bucket_id='media' and (storage.foldername(name))[1]=uid::text) or (bucket_id='private-messages' and ((storage.foldername(name))[1]=uid::text or (storage.foldername(name))[2]=uid::text));
  delete from auth.users where id=uid;
 end; $$;
 revoke all on function public.vh_delete_my_account() from public,anon;
 grant execute on function public.vh_delete_my_account() to authenticated;
+
+
+-- Anexos de mensagens privadas: bucket separado e não público.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values('private-messages','private-messages',false,52428800,array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'])
+on conflict(id) do update set public=false,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
+drop policy if exists "Private chat participants read attachments" on storage.objects;
+drop policy if exists "Users upload private chat attachments" on storage.objects;
+drop policy if exists "Users delete own private chat attachments" on storage.objects;
+create policy "Private chat participants read attachments" on storage.objects for select to authenticated
+using(bucket_id='private-messages' and ((storage.foldername(name))[1]=auth.uid()::text or (storage.foldername(name))[2]=auth.uid()::text));
+create policy "Users upload private chat attachments" on storage.objects for insert to authenticated
+with check(bucket_id='private-messages' and (storage.foldername(name))[1]=auth.uid()::text);
+create policy "Users delete own private chat attachments" on storage.objects for delete to authenticated
+using(bucket_id='private-messages' and (storage.foldername(name))[1]=auth.uid()::text);
 
 -- Atualização de email e MFA são geridos pelo Supabase Auth.
 -- Não existe qualquer chave service_role no frontend.
