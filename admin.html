@@ -1,1 +1,52 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0d10"><title>Moderação · VibeHub</title><link rel="stylesheet" href="css/style.css"><style>.staff-list{display:grid;gap:10px}.staff-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}.staff-row:last-child{border:0}.staff-meta{min-width:0}.staff-meta strong,.staff-meta small{display:block;overflow-wrap:anywhere}.staff-meta small{color:var(--muted);font-size:12px}.staff-actions{display:flex;gap:7px;flex-wrap:wrap}.staff-actions select{max-width:130px}.danger{border-color:#713b43;color:#ffb5bd}@media(max-width:500px){.staff-row{align-items:flex-start;flex-direction:column}}</style></head><body><header class="top"><a class="logo" href="index.html">Vibe<span>Hub</span></a><a class="btn" href="definicoes.html">Definições</a></header><main class="wrap" style="display:block;max-width:900px"><div class="eyebrow">Área restrita</div><h1 class="title">Moderação</h1><p class="sub" id="staffStatus">A validar permissões…</p><section class="panel"><h2>Publicações</h2><div id="staffPosts" class="staff-list">A carregar…</div></section><section class="panel"><h2>Comentários</h2><div id="staffComments" class="staff-list">A carregar…</div></section><section class="panel" id="rolePanel" hidden><h2>Gestão de papéis</h2><p class="notice">Só administradores podem atribuir papéis.</p><div id="staffUsers" class="staff-list">A carregar…</div></section></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase.js"></script><script src="js/admin.js?v=20261208-5"></script></body></html>
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0d10">
+<title>Moderação · VibeHub</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.staff-list{display:grid;gap:10px}
+.staff-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.staff-row:last-child{border:0}
+.staff-meta{min-width:0;flex:1}
+.staff-meta strong,.staff-meta small{display:block;overflow-wrap:anywhere}
+.staff-meta small{color:var(--muted);font-size:12px}
+.staff-actions{display:flex;gap:7px;flex-wrap:wrap}
+.staff-actions select{max-width:130px}
+.danger{border-color:#713b43;color:#ffb5bd}
+.staff-search-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.staff-search-box{display:grid;gap:8px;min-width:0}
+.staff-search-box input{width:100%;min-width:0;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text)}
+.staff-post{padding:14px 0;border-bottom:1px solid var(--border)}
+.staff-post:last-child{border:0}
+.staff-post-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.staff-comments{margin:12px 0 0 14px;padding-left:14px;border-left:2px solid var(--border);display:grid;gap:10px}
+.staff-comment{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.staff-comment p{margin:4px 0;overflow-wrap:anywhere}
+.staff-muted{color:var(--muted);font-size:12px}
+.staff-empty{color:var(--muted);padding:10px 0}
+.staff-profile{display:flex;align-items:center;gap:10px}
+.staff-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--border)}
+@media(max-width:600px){.staff-search-grid{grid-template-columns:1fr}.staff-row{align-items:flex-start;flex-direction:column}.staff-post-head{flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="index.html">Vibe<span>Hub</span></a><a class="btn" href="definicoes.html">Definições</a></header>
+<main class="wrap" style="display:block;max-width:900px">
+<div class="eyebrow">Área restrita</div><h1 class="title">Moderação</h1><p class="sub" id="staffStatus">A validar permissões…</p>
+<section class="panel">
+<h2>Pesquisar</h2>
+<div class="staff-search-grid">
+<div class="staff-search-box"><label for="searchProfiles">Perfis</label><input id="searchProfiles" type="search" placeholder="Nome ou @username…"><div id="profileResults" class="staff-list"><p class="staff-empty">Escreve pelo menos 2 caracteres para pesquisar perfis.</p></div></div>
+<div class="staff-search-box"><label for="searchPosts">Publicações</label><input id="searchPosts" type="search" placeholder="Título ou conteúdo…"><div id="postResults" class="staff-list"><p class="staff-empty">Escreve pelo menos 2 caracteres para pesquisar publicações.</p></div></div>
+</div>
+</section>
+<section class="panel"><h2>Publicações e comentários</h2><p class="notice">Os comentários aparecem agrupados por baixo da respetiva publicação.</p><div id="staffPosts" class="staff-list">A carregar…</div></section>
+<section class="panel" id="rolePanel" hidden><h2>Gestão de papéis</h2><p class="notice">Só administradores podem atribuir papéis.</p><div id="staffUsers" class="staff-list">A carregar…</div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<script src="js/admin.js?v=20261209-1"></script>
+</body></html>
