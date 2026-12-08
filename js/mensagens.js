@@ -48,7 +48,7 @@ function displayMessage(m){
 async function loadChat(){
  if(!selected)return;
  $("chatHeader").innerHTML='<span class="avatar">'+avatar(selected)+'</span><span>'+esc(name(selected))+'</span>';
- $("messageInput").disabled=false;$("sendButton").disabled=false;$("attachButton").setAttribute("aria-disabled","false");
+ $("messageInput").disabled=false;$("sendButton").disabled=false;$("attachButton").setAttribute("aria-disabled","false");$("attachButton").setAttribute("tabindex","0");
  $("chatMessages").innerHTML='<div class="chat-empty">A carregar mensagens…</div>';
  const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:true}).limit(100);
  if(error){$("chatMessages").innerHTML='<div class="chat-empty">Não foi possível abrir esta conversa. '+esc(error.message)+'</div>';return;}
@@ -75,7 +75,7 @@ $("messageForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const content=$("messageInput").value.trim();
  if((!content&&!selectedFile)||!selected||sending)return;
- sending=true;$("sendButton").disabled=true;$("attachButton").setAttribute("aria-disabled","true");$("sendButton").textContent="A enviar…";
+ sending=true;$("sendButton").disabled=true;$("attachButton").setAttribute("aria-disabled","true");$("attachButton").setAttribute("tabindex","-1");$("sendButton").textContent="A enviar…";
  let mediaUrl=null,mediaType=null;
  if(selectedFile){
   const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/quicktime","video/webm"];
@@ -84,7 +84,7 @@ $("messageForm").addEventListener("submit",async e=>{
   const safeName=selectedFile.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90)||"anexo";
   const path=user.id+"/"+selected.id+"/chat-"+Date.now()+"-"+safeName;
   const upload=await db.storage.from("private-messages").upload(path,selectedFile,{upsert:false,contentType:selectedFile.type});
-  if(upload.error){notice("Não foi possível carregar o anexo: "+upload.error.message,true);sending=false;$("sendButton").disabled=false;$("attachButton").disabled=false;$("sendButton").textContent="Enviar";return;}
+  if(upload.error){notice("Não foi possível carregar o anexo: "+upload.error.message,true);sending=false;$("sendButton").disabled=false;$("attachButton").setAttribute("aria-disabled","false");$("attachButton").setAttribute("tabindex","0");$("sendButton").textContent="Enviar";return;}
   mediaUrl="private:"+path;
  }
  const payload={sender_id:user.id,receiver_id:selected.id,content:content||(selectedFile?"__VIBEHUB_MEDIA__":"")};
