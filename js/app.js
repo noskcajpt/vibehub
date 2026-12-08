@@ -19,6 +19,7 @@ let creators = [];
 let current = "all";
 let toastTimer = null;
 let pendingLoginMfa = null;
+let loginAttemptInProgress = false;
 
   let currentModal = {
   type: null,
@@ -1160,12 +1161,14 @@ async function login(event){
   msg.className="msg";
 
   try{
+    loginAttemptInProgress=true;
     const result=await supabaseClient.auth.signInWithPassword({
       email,
       password
     });
 
     if(result.error){
+      loginAttemptInProgress=false;
       msg.textContent="Email ou palavra-passe incorretos. Confirma os dados e tenta novamente.";
       msg.className="msg error";
       return;
@@ -1177,14 +1180,15 @@ async function login(event){
     if(verifiedFactor){
       const challenge=await supabaseClient.auth.mfa.challenge({factorId:verifiedFactor.id});
       if(challenge.error){msg.textContent="Não foi possível iniciar a verificação de dois fatores.";msg.className="msg error";return;}
-      pendingLoginMfa={factorId:verifiedFactor.id,challengeId:challenge.data.id,user:signedInUser};
-      document.getElementById("modalCard").innerHTML=`<div class="modal-head"><h2>Verificação de segurança</h2></div><form onsubmit="verifyLoginMfa(event)"><p>Introduz o código de seis dígitos da tua aplicação autenticadora.</p><div class="form-group"><label>Código de verificação</label><input id="loginMfaCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div><div id="loginMfaMsg" class="msg"></div><button class="btn primary" type="submit">Verificar e entrar</button></form>`;
+      showLoginMfaPrompt(verifiedFactor.id,challenge.data.id,signedInUser);
       return;
     }
+    loginAttemptInProgress=false;
     await completeLogin(signedInUser);
   }catch(error){
+    loginAttemptInProgress=false;
     console.error(error);
-    msg.textContent=error.message || "Erro ao iniciar sessão.";
+    msg.textContent="Não foi possível iniciar sessão. Confirma os dados e tenta novamente.";
     msg.className="msg error";
   }
 }
@@ -1199,6 +1203,10 @@ async function verificarSessao(){
       return;
     }
 
+    if(data.session && await requireMfaForSession(data.session)){
+      esconderUtilizador();
+      return;
+    }
     currentUser=data.session?.user || null;
 
     if(currentUser){
@@ -1210,6 +1218,8 @@ async function verificarSessao(){
     }
 
     supabaseClient.auth.onAuthStateChange(async (_event,session)=>{
+      if(loginAttemptInProgress)return;
+      if(session && await requireMfaForSession(session)){esconderUtilizador();return;}
       currentUser=session?.user || null;
 
       if(currentUser){
@@ -2490,11 +2500,31 @@ async function verifyLoginMfa(event){
  const msg=document.getElementById("loginMfaMsg");msg.textContent="A verificar…";
  const r=await supabaseClient.auth.mfa.verify({factorId:pendingLoginMfa.factorId,challengeId:pendingLoginMfa.challengeId,code:document.getElementById("loginMfaCode").value.trim()});
  if(r.error){msg.textContent="Código incorreto ou expirado. Tenta novamente.";return;}
- const user=pendingLoginMfa.user;pendingLoginMfa=null;await completeLogin(user);
+ const user=pendingLoginMfa.user;pendingLoginMfa=null;loginAttemptInProgress=false;await completeLogin(user);
 }
 async function completeLogin(user){
+ loginAttemptInProgress=false;
  currentUser=user;
  try{await supabaseClient.rpc("vh_log_security_event",{p_event_type:"login"});}catch(e){}
  await carregarPerfil(currentUser);mostrarUtilizador(currentUser);closeModal();
  await carregarPosts();render();showToast("Login efetuado!");
+}
+
+function showLoginMfaPrompt(factorId,challengeId,user){
+ pendingLoginMfa={factorId,challengeId,user};loginAttemptInProgress=true;
+ const modal=document.getElementById("modal"),card=document.getElementById("modalCard");
+ if(!modal||!card)return;
+ card.innerHTML=`<div class="modal-head"><h2>Verificação de segurança</h2></div><form onsubmit="verifyLoginMfa(event)"><p>Introduz o código de seis dígitos da tua aplicação autenticadora.</p><div class="form-group"><label>Código de verificação</label><input id="loginMfaCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div><div id="loginMfaMsg" class="msg"></div><button class="btn primary" type="submit">Verificar e entrar</button></form>`;
+ modal.classList.add("show");
+}
+async function requireMfaForSession(session){
+ try{
+  const [aal,factors]=await Promise.all([supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel(),supabaseClient.auth.mfa.listFactors()]);
+  const factor=(factors.data?.totp||[]).find(x=>x.status==="verified");
+  if(!factor||aal.data?.currentLevel==="aal2")return false;
+  const challenge=await supabaseClient.auth.mfa.challenge({factorId:factor.id});
+  if(challenge.error)throw challenge.error;
+  showLoginMfaPrompt(factor.id,challenge.data.id,session.user);
+  return true;
+ }catch(e){console.warn("Verificação MFA:",e.message);return false;}
 }
