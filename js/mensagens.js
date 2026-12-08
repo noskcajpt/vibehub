@@ -46,6 +46,7 @@ async function loadChat(){
  $("chatMessages").innerHTML='<div class="chat-empty">A carregar mensagens…</div>';
  const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:true}).limit(100);
  if(error){$("chatMessages").innerHTML='<div class="chat-empty">Não foi possível abrir esta conversa. '+esc(error.message)+'</div>';return;}
+ for(const message of (data||[])){if(String(message.media_url||"").startsWith("private:")){const path=message.media_url.slice(8);const signed=await db.storage.from("private-messages").createSignedUrl(path,3600);message.media_url=signed.data?.signedUrl||null;}}
  $("chatMessages").innerHTML=data?.length?data.map(displayMessage).join(""):'<div class="chat-empty">Ainda não há mensagens. Envia a primeira!</div>';
  $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
 }
