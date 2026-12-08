@@ -128,3 +128,82 @@ using(bucket_id='private-messages' and (storage.foldername(name))[1]=auth.uid():
 
 -- Atualização de email e MFA são geridos pelo Supabase Auth.
 -- Não existe qualquer chave service_role no frontend.
+
+
+-- Reaplicar políticas de escrita/leitura privada com enforcement condicional de MFA.
+drop policy if exists "Users create own profile" on public.profiles;
+create policy "Users create own profile" on public.profiles for insert to authenticated
+with check(auth.uid()=id and public.vh_mfa_satisfied());
+
+drop policy if exists "Users update own profile or admins" on public.profiles;
+create policy "Users update own profile or admins" on public.profiles for update to authenticated
+using((auth.uid()=id or public.vh_is_admin()) and public.vh_mfa_satisfied())
+with check((auth.uid()=id or public.vh_is_admin()) and public.vh_mfa_satisfied());
+
+drop policy if exists "Users create own posts" on public.posts;
+create policy "Users create own posts" on public.posts for insert to authenticated
+with check(auth.uid()=creator_id and public.vh_mfa_satisfied());
+drop policy if exists "Users update own posts" on public.posts;
+create policy "Users update own posts" on public.posts for update to authenticated
+using(auth.uid()=creator_id and public.vh_mfa_satisfied())
+with check(auth.uid()=creator_id and public.vh_mfa_satisfied());
+drop policy if exists "Owners or moderators delete posts" on public.posts;
+create policy "Owners or moderators delete posts" on public.posts for delete to authenticated
+using((auth.uid()=creator_id or public.vh_is_moderator()) and public.vh_mfa_satisfied());
+
+drop policy if exists "Users add own likes" on public.likes;
+create policy "Users add own likes" on public.likes for insert to authenticated
+with check(auth.uid()=user_id and public.vh_mfa_satisfied());
+drop policy if exists "Users remove own likes" on public.likes;
+create policy "Users remove own likes" on public.likes for delete to authenticated
+using(auth.uid()=user_id and public.vh_mfa_satisfied());
+
+drop policy if exists "Users add own comments" on public.comments;
+create policy "Users add own comments" on public.comments for insert to authenticated
+with check(auth.uid()=user_id and public.vh_mfa_satisfied());
+drop policy if exists "Owners or moderators delete comments" on public.comments;
+create policy "Owners or moderators delete comments" on public.comments for delete to authenticated
+using((auth.uid()=user_id or public.vh_is_moderator()) and public.vh_mfa_satisfied());
+
+drop policy if exists "Users follow as themselves" on public.follows;
+create policy "Users follow as themselves" on public.follows for insert to authenticated
+with check(auth.uid()=follower_id and public.vh_mfa_satisfied());
+drop policy if exists "Users unfollow as themselves" on public.follows;
+create policy "Users unfollow as themselves" on public.follows for delete to authenticated
+using(auth.uid()=follower_id and public.vh_mfa_satisfied());
+
+drop policy if exists "Participants read messages" on public.messages;
+create policy "Participants read messages" on public.messages for select to authenticated
+using((auth.uid()=sender_id or auth.uid()=receiver_id) and public.vh_mfa_satisfied());
+drop policy if exists "Sender sends own messages" on public.messages;
+create policy "Sender sends own messages" on public.messages for insert to authenticated
+with check(auth.uid()=sender_id and sender_id<>receiver_id and public.vh_mfa_satisfied());
+
+drop policy if exists "Users read own notifications" on public.notifications;
+create policy "Users read own notifications" on public.notifications for select to authenticated
+using(auth.uid()=user_id and public.vh_mfa_satisfied());
+drop policy if exists "Users mark own notifications read" on public.notifications;
+create policy "Users mark own notifications read" on public.notifications for update to authenticated
+using(auth.uid()=user_id and public.vh_mfa_satisfied())
+with check(auth.uid()=user_id and public.vh_mfa_satisfied());
+
+drop policy if exists "Users upload to own VibeHub folder" on storage.objects;
+create policy "Users upload to own VibeHub folder" on storage.objects for insert to authenticated
+with check(bucket_id='media' and (storage.foldername(name))[1]=auth.uid()::text and public.vh_mfa_satisfied());
+drop policy if exists "Users update own VibeHub media" on storage.objects;
+create policy "Users update own VibeHub media" on storage.objects for update to authenticated
+using(bucket_id='media' and (storage.foldername(name))[1]=auth.uid()::text and public.vh_mfa_satisfied())
+with check(bucket_id='media' and (storage.foldername(name))[1]=auth.uid()::text and public.vh_mfa_satisfied());
+drop policy if exists "Users delete own VibeHub media" on storage.objects;
+create policy "Users delete own VibeHub media" on storage.objects for delete to authenticated
+using(bucket_id='media' and (storage.foldername(name))[1]=auth.uid()::text and public.vh_mfa_satisfied());
+
+drop policy if exists "Private chat participants read attachments" on storage.objects;
+create policy "Private chat participants read attachments" on storage.objects for select to authenticated
+using(bucket_id='private-messages' and ((storage.foldername(name))[1]=auth.uid()::text or (storage.foldername(name))[2]=auth.uid()::text) and public.vh_mfa_satisfied());
+drop policy if exists "Users upload private chat attachments" on storage.objects;
+create policy "Users upload private chat attachments" on storage.objects for insert to authenticated
+with check(bucket_id='private-messages' and (storage.foldername(name))[1]=auth.uid()::text and public.vh_mfa_satisfied());
+drop policy if exists "Users delete own private chat attachments" on storage.objects;
+create policy "Users delete own private chat attachments" on storage.objects for delete to authenticated
+using(bucket_id='private-messages' and (storage.foldername(name))[1]=auth.uid()::text and public.vh_mfa_satisfied());
