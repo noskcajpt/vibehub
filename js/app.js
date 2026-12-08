@@ -1179,7 +1179,7 @@ async function login(event){
     const verifiedFactor=(factors.data?.totp||[]).find(x=>x.status==="verified");
     if(verifiedFactor){
       const challenge=await supabaseClient.auth.mfa.challenge({factorId:verifiedFactor.id});
-      if(challenge.error){msg.textContent="Não foi possível iniciar a verificação de dois fatores.";msg.className="msg error";return;}
+      if(challenge.error){loginAttemptInProgress=false;await supabaseClient.auth.signOut({scope:"local"});msg.textContent="Não foi possível iniciar a verificação de dois fatores. Volta a entrar.";msg.className="msg error";return;}
       showLoginMfaPrompt(verifiedFactor.id,challenge.data.id,signedInUser);
       return;
     }
@@ -2526,5 +2526,10 @@ async function requireMfaForSession(session){
   if(challenge.error)throw challenge.error;
   showLoginMfaPrompt(factor.id,challenge.data.id,session.user);
   return true;
- }catch(e){console.warn("Verificação MFA:",e.message);return false;}
+ }catch(e){
+  console.warn("Verificação MFA:",e.message);loginAttemptInProgress=true;
+  const modal=document.getElementById("modal"),card=document.getElementById("modalCard");
+  if(modal&&card){card.innerHTML='<div class="modal-head"><h2>Verificação necessária</h2></div><p>Não foi possível validar a autenticação de dois fatores. Atualiza a página e tenta novamente.</p><button class="btn primary" onclick="location.reload()">Tentar novamente</button>';modal.classList.add("show");}
+  return true;
+ }
 }
