@@ -248,7 +248,7 @@ async function shareHTML(post){
     if(b.error)throw b.error;
     const ids=[...new Set([...(a.data||[]).map(x=>x.following_id),...(b.data||[]).map(x=>x.follower_id)])].filter(id=>String(id)!==String(currentUser.id));
     if(ids.length){
-      const r=await supabaseClient.from("profiles").select("*").in("id",ids);
+      const r=await supabaseClient.from("profiles").select("id,display_name,name,username,bio,avatar_url,note,notes,status_note,is_online,last_seen,created_at,updated_at").in("id",ids);
       if(r.error)throw r.error;
       people=r.data||[];
     }
@@ -644,7 +644,7 @@ async function carregarCriadores(){
   try{
     const {data,error}=await supabaseClient
       .from("profiles")
-      .select("*")
+      .select("id,display_name,name,username,bio,avatar_url,note,notes,status_note,is_online,last_seen,created_at,updated_at")
       .limit(50);
 
     if(error){
@@ -1235,7 +1235,7 @@ async function carregarPerfil(user){
   try{
     const {data,error}=await supabaseClient
       .from("profiles")
-      .select("*")
+      .select("id,display_name,name,username,bio,avatar_url,note,notes,status_note,is_online,last_seen,created_at,updated_at")
       .eq("id",user.id)
       .maybeSingle();
 
@@ -1363,7 +1363,6 @@ function openEditProfile(){
   const name=p.display_name||p.name||"";
   const avatar=p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="">` : initials(name||"V");
   const email=currentUser.email||"";
-  const phone=p.phone||currentUser.user_metadata?.phone||"";
 
   document.getElementById("modalCard").innerHTML=`
     <div class="modal-head">
@@ -1399,11 +1398,6 @@ function openEditProfile(){
         <input id="editEmail" type="email" value="${esc(email)}" disabled>
         <div class="msg">O email da conta é gerido pelo sistema de autenticação.</div>
       </div>
-      <div class="form-group">
-        <label>Número de telefone</label>
-        <input id="editPhone" type="tel" maxlength="25" value="${esc(phone)}" placeholder="ex.: +351 9xx xxx xxx">
-        <div class="msg">Usado para a opção de ligar pelo Chat.</div>
-      </div>
       <div id="editMsg" class="msg"></div>
       <div class="form-actions">
         <button type="button" class="btn ghost" onclick="openModal('profile')">Cancelar</button>
@@ -1436,11 +1430,7 @@ async function saveProfile(event){
     username:document.getElementById("editUsername").value.trim().replace(/^@/,"").toLowerCase(),
     bio:document.getElementById("editBio").value.trim()
   };
-  const phone=document.getElementById("editPhone")?.value.trim()||"";
-  if(phone) payload.phone=phone;
-  else payload.phone=null;
-
-  const file=document.getElementById("editAvatarFile")?.files?.[0];
+const file=document.getElementById("editAvatarFile")?.files?.[0];
   msg.textContent="A guardar...";msg.className="msg";
 
   try{
@@ -2045,7 +2035,7 @@ async function toggleFollowProfile(id){
 async function startChatFromProfile(id){
   if(!currentUser){openModal("login");return;}
   let p=creators.find(x=>String(x.id)===String(id));
-  if(!p&&supabaseClient){const {data}=await supabaseClient.from("profiles").select("*").eq("id",id).maybeSingle();p=data;}
+  if(!p&&supabaseClient){const {data}=await supabaseClient.from("profiles").select("id,display_name,name,username,bio,avatar_url,note,notes,status_note,is_online,last_seen,created_at,updated_at").eq("id",id).maybeSingle();p=data;}
   if(!p){showToast("Utilizador não encontrado.");return;}
   closeModal();
   selectedChatUser=p;
@@ -2205,7 +2195,7 @@ async function abrirChatPorId(id){
   try{
     const {data,error}=await supabaseClient
       .from("profiles")
-      .select("id,display_name,name,username,avatar_url,phone,phone_number")
+      .select("id,display_name,name,username,avatar_url")
       .eq("id",id)
       .maybeSingle();
     if(error || !data){
@@ -2227,16 +2217,9 @@ function selectChatUser(profile){
       ? `<img src="${esc(profile.avatar_url)}" alt="">`
       : initials(name);
     selected.style.display="flex";
-    const phone=profile.phone||profile.phone_number||"";
-    selected.innerHTML=`<div class="avatar">${avatar}</div><strong>${esc(name)}</strong><div class="chat-head-actions"><button class="chat-call-btn" type="button" onclick="callChatUser('${esc(phone)}')" aria-label="Ligar" title="Ligar"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7l.5 2.3a2 2 0 0 1-.6 1.8L8.7 10a16 16 0 0 0 5.3 5.3l1.2-1.3a2 2 0 0 1 1.8-.6l2.3.5a2 2 0 0 1 1.7 2Z"/></svg></button></div>`;
+    selected.innerHTML=`<div class="avatar">${avatar}</div><strong>${esc(name)}</strong>`;
   }
   carregarChat();
-}
-
-function callChatUser(phone){
-  const value=String(phone||"").trim();
-  if(!value){showToast("Este utilizador não tem número de telefone disponível.");return;}
-  window.location.href="tel:"+value.replace(/[^0-9+]/g,"");
 }
 
 async function carregarChat(){
