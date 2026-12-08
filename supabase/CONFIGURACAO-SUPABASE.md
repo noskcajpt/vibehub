@@ -37,10 +37,10 @@ Em **Authentication → Settings / Password** (a designação pode variar):
 
 Em **Authentication → Rate Limits**:
 - Rever e manter limites de pedidos de email e tentativas de autenticação.
-- Ativar CAPTCHA em **Bot and Abuse Protection** com um fornecedor suportado (por exemplo, Cloudflare Turnstile ou hCaptcha), depois de criar as chaves do site e do servidor.
-- Não publicar chaves secretas no repositório.
+- Não ativar CAPTCHA ainda: o frontend atual ainda não envia um token Turnstile/hCaptcha. Primeiro é necessário integrar o widget com a chave pública do site e guardar a chave secreta apenas no Supabase.
+- Nunca publicar chaves secretas no repositório.
 
-O formulário do site não consegue ativar estes limites por si só.
+Os limites de autenticação são configurados no painel; CAPTCHA só fica funcional depois da integração do widget.
 
 ## 5. Login Google
 
