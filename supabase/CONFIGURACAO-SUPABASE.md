@@ -10,7 +10,7 @@ O código do site está preparado para as funcionalidades descritas abaixo. Esta
 4. Executa a query.
 5. Confirma que não aparece nenhum erro.
 
-Esta migração adiciona papéis de utilizador, registos de segurança e a função de eliminação da própria conta. Não executar num projeto diferente.
+Esta migração adiciona papéis de utilizador, registos de segurança, eliminação de conta, um bucket privado para anexos de mensagens e políticas RLS que exigem AAL2 quando o utilizador tem TOTP ativado. Também remove anexos antigos de chat que estavam no bucket público. Não executar num projeto diferente.
 
 ## 2. URLs de autenticação
 
@@ -59,7 +59,7 @@ Em **Authentication → Multi-Factor Authentication**:
 - Definir a política de MFA adequada ao risco da aplicação.
 - Testar inscrição, confirmação, novo login e desativação com uma conta de teste.
 
-A interface VibeHub permite configurar TOTP e pede o código durante o login. Antes de exigir MFA a todos, confirmar a política de assurance level e os efeitos nas políticas RLS.
+A interface VibeHub permite configurar TOTP e pede o código durante o login. A migração SQL também exige AAL2 nas operações privadas para contas com fator TOTP verificado.
 
 ## 7. Sessões
 
@@ -99,5 +99,5 @@ As páginas `termos.html` e `privacidade.html` são modelos iniciais. Inserir id
 - [ ] Login Google testado depois de configurar OAuth.
 - [ ] TOTP testado num segundo dispositivo.
 - [ ] Limites de tentativas e CAPTCHA testados.
-- [ ] Eliminação de conta testada com conta descartável.
+- [ ] Eliminação de conta testada com conta descartável.\n- [ ] Anexos de chat testados: apenas remetente e destinatário conseguem obter URLs temporários.
 - [ ] Termos e política completados e revistos.
