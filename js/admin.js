@@ -2,21 +2,29 @@
 const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,role="user";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function init(){
- const session=await window.vibeSession();user=session?.user;
- if(!user){$("staffStatus").textContent="Inicia sessão para continuar.";return;}
- const [adminCheck,moderatorCheck]=await Promise.all([
-  db.rpc("vh_is_admin"),
-  db.rpc("vh_is_moderator")
- ]);
- if(adminCheck.error||moderatorCheck.error){
-  $("staffStatus").textContent="Não foi possível verificar as permissões. Confirma as funções de segurança no Supabase.";
-  return;
+ try {
+  if(!db){$("staffStatus").textContent="Não foi possível iniciar o Supabase. Atualiza a página.";return;}
+  const session=await window.vibeSession();user=session?.user;
+  if(!user){$("staffStatus").textContent="Inicia sessão para continuar.";return;}
+  $("staffStatus").textContent="Sessão encontrada. A verificar permissões…";
+  const checks=await Promise.race([
+   Promise.all([db.rpc("vh_is_admin"),db.rpc("vh_is_moderator")]),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error("Tempo limite ao verificar permissões. Verifica a ligação e tenta atualizar a página.")),12000))
+  ]);
+  const [adminCheck,moderatorCheck]=checks;
+  if(adminCheck.error||moderatorCheck.error){
+   $("staffStatus").textContent="Erro ao verificar permissões: "+(adminCheck.error?.message||moderatorCheck.error?.message);
+   return;
+  }
+  role=adminCheck.data===true?"admin":moderatorCheck.data===true?"moderator":"user";
+  if(!["admin","moderator"].includes(role)){$("staffStatus").textContent="A sessão atual não tem permissões de administração. Confirma que entraste na conta Pampas.";return;}
+  $("staffStatus").textContent=role==="admin"?"Sessão de administrador. Podes moderar conteúdos e gerir papéis.":"Sessão de moderador. Podes moderar conteúdos.";
+  await Promise.all([loadPosts(),loadComments()]);
+  if(role==="admin"){$("rolePanel").hidden=false;await loadUsers();}
+ } catch(error) {
+  console.error("VibeHub admin:",error);
+  $("staffStatus").textContent="Falha ao validar a sessão/permissões: "+(error?.message||"erro desconhecido");
  }
- role=adminCheck.data===true?"admin":moderatorCheck.data===true?"moderator":"user";
- if(!["admin","moderator"].includes(role)){$("staffStatus").textContent="Não tens permissões para aceder a esta área.";return;}
- $("staffStatus").textContent=role==="admin"?"Sessão de administrador. Podes moderar conteúdos e gerir papéis.":"Sessão de moderador. Podes moderar conteúdos.";
- await Promise.all([loadPosts(),loadComments()]);
- if(role==="admin"){$("rolePanel").hidden=false;await loadUsers();}
 }
 async function loadPosts(){
  const box=$("staffPosts"),r=await db.from("posts").select("id,title,creator_id,created_at").order("created_at",{ascending:false}).limit(50);
