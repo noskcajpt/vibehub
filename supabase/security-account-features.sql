@@ -100,18 +100,19 @@ begin
  if uid is null then raise exception 'Sessão necessária.'; end if;
  if not public.vh_mfa_satisfied() then raise exception 'É necessária verificação MFA para eliminar a conta.'; end if;
  insert into public.security_events(user_id,event_type) values(uid,'account_deleted');
- delete from storage.objects where (bucket_id='media' and (storage.foldername(name))[1]=uid::text) or (bucket_id='private-messages' and ((storage.foldername(name))[1]=uid::text or (storage.foldername(name))[2]=uid::text));
+ -- Os objetos Storage não são apagados por SQL. A limpeza deve usar a Storage API
+ -- ou uma Edge Function com permissões de servidor, nunca DELETE direto em storage.objects.
  delete from auth.users where id=uid;
 end; $$;
 revoke all on function public.vh_delete_my_account() from public,anon;
 grant execute on function public.vh_delete_my_account() to authenticated;
 
 
--- Remover anexos de chat antigos que estavam no bucket público.
--- Publicações partilhadas mantêm os seus URLs públicos; só paths /chat- são removidos.
+-- Anexos de chat antigos no bucket público: limpar as referências na base de dados.
+-- Os ficheiros físicos não são apagados por SQL; removê-los pelo Storage API/Dashboard.
+-- Até essa limpeza, ficheiros antigos já públicos podem continuar acessíveis pelo URL antigo.
 update public.messages set media_url=null,media_type=null
 where media_url like '%/chat-%';
-delete from storage.objects where bucket_id='media' and name like '%/chat-%';
 
 -- Anexos de mensagens privadas: bucket separado e não público.
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
