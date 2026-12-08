@@ -1329,3 +1329,16 @@ main{
 .profile-edit-row .edit-profile-icon{width:28px;height:28px;border-radius:8px}
 .profile-edit-row .edit-profile-icon svg{width:15px;height:15px}
 .chat-head-actions{margin-left:auto}
+
+
+/* Controlos de segurança da autenticação */
+.password-field{display:flex;gap:8px;align-items:center}
+.password-field input{flex:1;min-width:0}
+.password-toggle{border:1px solid var(--border);background:var(--card2);color:var(--text);border-radius:9px;padding:9px 11px;cursor:pointer}
+.password-strength{margin-top:8px}
+.password-strength-track{height:6px;border-radius:20px;background:#292e36;overflow:hidden}
+.password-strength-track span{display:block;width:0;height:100%;background:#7c5cff;transition:width .2s ease}
+.password-strength small{display:block;color:var(--muted);margin-top:6px}
+.auth-consent{display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.5;color:var(--muted);margin:14px 0}
+.auth-consent input{margin-top:3px;accent-color:#7c5cff}
+.auth-consent a{color:#b6a7ff;text-decoration:underline}
