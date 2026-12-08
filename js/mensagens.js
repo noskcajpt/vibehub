@@ -79,7 +79,7 @@ $("messageForm").addEventListener("submit",async e=>{
  let mediaUrl=null,mediaType=null;
  if(selectedFile){
   const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/quicktime","video/webm"];
-  if(!allowed.includes(selectedFile.type)){notice("Formato não suportado. Usa JPG, PNG, WEBP, GIF, MP4, MOV ou WEBM.",true);sending=false;$("sendButton").disabled=false;$("attachButton").setAttribute("aria-disabled","false");$("sendButton").textContent="Enviar";return;}
+  if(!allowed.includes(selectedFile.type)){notice("Formato não suportado. Usa JPG, PNG, WEBP, GIF, MP4, MOV ou WEBM.",true);sending=false;$("sendButton").disabled=false;$("attachButton").setAttribute("aria-disabled","false");$("attachButton").setAttribute("tabindex","0");$("sendButton").textContent="Enviar";return;}
   mediaType=selectedFile.type.startsWith("video/")?"video":"image";
   const safeName=selectedFile.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90)||"anexo";
   const path=user.id+"/"+selected.id+"/chat-"+Date.now()+"-"+safeName;
@@ -90,7 +90,7 @@ $("messageForm").addEventListener("submit",async e=>{
  const payload={sender_id:user.id,receiver_id:selected.id,content:content||(selectedFile?"__VIBEHUB_MEDIA__":"")};
  if(mediaUrl){payload.media_url=mediaUrl;payload.media_type=mediaType;}
  const {error}=await db.from("messages").insert(payload);
- sending=false;$("sendButton").disabled=false;$("attachButton").disabled=false;$("sendButton").textContent="Enviar";
+ sending=false;$("sendButton").disabled=false;$("attachButton").setAttribute("aria-disabled","false");$("attachButton").setAttribute("tabindex","0");$("sendButton").textContent="Enviar";
  if(error){notice("Não foi possível enviar: "+error.message,true);return;}
  $("messageInput").value="";$("attachmentInput").value="";selectedFile=null;$("selectedAttachment").hidden=true;$("selectedAttachment").textContent="";
  notice("Mensagem enviada.");await loadChat();
