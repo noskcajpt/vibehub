@@ -11,14 +11,21 @@ returns trigger language plpgsql set search_path=public as $$
 begin
  if tg_op='INSERT' then
    if auth.uid() is not null and auth.uid()=new.id then new.role:='user'; end if;
- elsif auth.uid() is not null and auth.uid()=old.id and new.role is distinct from old.role then
-   raise exception 'Não podes alterar o teu próprio papel.';
+ elsif new.role is distinct from old.role and not public.vh_is_admin() then
+   raise exception 'Só um administrador pode alterar papéis.';
  end if;
  return new;
 end; $;
 drop trigger if exists vh_protect_profile_role_trigger on public.profiles;
 create trigger vh_protect_profile_role_trigger before insert or update on public.profiles
 for each row execute function public.vh_protect_profile_role();
+
+create or replace function public.vh_is_admin()
+returns boolean language sql stable security definer set search_path=public as $
+ select exists(select 1 from public.profiles where id=auth.uid() and role='admin');
+$;
+revoke all on function public.vh_is_admin() from public,anon;
+grant execute on function public.vh_is_admin() to authenticated;
 
 -- Função de autorização para moderadores e administradores.
 create or replace function public.vh_is_moderator()
@@ -32,8 +39,8 @@ grant execute on function public.vh_is_moderator() to authenticated;
 drop policy if exists "Users update own profile" on public.profiles;
 create policy "Users update own profile or admins"
 on public.profiles for update to authenticated
-using (auth.uid()=id or public.vh_is_moderator())
-with check (auth.uid()=id or public.vh_is_moderator());
+using (auth.uid()=id or public.vh_is_admin())
+with check (auth.uid()=id or public.vh_is_admin());
 
 drop policy if exists "Users delete own posts" on public.posts;
 create policy "Owners or moderators delete posts"
