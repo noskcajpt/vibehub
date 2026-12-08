@@ -50,7 +50,7 @@ async function searchAll(value){
   db.from("posts").select("id,title,description,creator_id,created_at").or("title.ilike.%"+safe+"%,description.ilike.%"+safe+"%").order("created_at",{ascending:false}).limit(20)
  ]);
  if(profiles.error||posts.error){box.textContent="Erro na pesquisa: "+(profiles.error?.message||posts.error?.message);return;}
- const profileItems=(profiles.data||[]).map(person=>'<div class="staff-row"><div class="staff-profile">'+(person.avatar_url?'<img class="staff-avatar" src="'+esc(person.avatar_url)+'" alt="">':'<span class="staff-avatar"></span>')+'<div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+'</strong><small>@'+esc(person.username||"sem-username")+' · '+esc(shortId(person.id))+'</small></div></div><a class="btn" href="#user-'+encodeURIComponent(person.id)+'">Localizar</a></div>').join("")||'<p class="staff-empty">Nenhum perfil encontrado.</p>';
+ const profileItems=(profiles.data||[]).map(person=>'<div class="staff-row"><div class="staff-profile">'+(person.avatar_url?'<img class="staff-avatar" src="'+esc(person.avatar_url)+'" alt="">':'<span class="staff-avatar"></span>')+'<div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+'</strong><small>@'+esc(person.username||"sem-username")+' · '+esc(shortId(person.id))+'</small></div></div><button class="btn" data-action="focus-profile" data-id="'+esc(person.id)+'">Localizar</button></div>').join("")||'<p class="staff-empty">Nenhum perfil encontrado.</p>';
  const postItems=(posts.data||[]).map(post=>'<div class="staff-row"><div class="staff-meta"><strong>'+esc(post.title||post.description||"Publicação sem título")+'</strong><small>Por '+esc(profileLabel(post.creator_id))+' · '+esc(dateLabel(post.created_at))+'</small></div><button class="btn" data-action="focus-post" data-id="'+esc(post.id)+'">Localizar</button></div>').join("")||'<p class="staff-empty">Nenhuma publicação encontrada.</p>';
  box.innerHTML='<h3>Perfis</h3>'+profileItems+'<h3>Publicações</h3>'+postItems;
 }
@@ -58,8 +58,6 @@ async function loadUsers(){
  const box=$("staffUsers"),result=await db.rpc("vh_admin_list_profiles");
  if(result.error){box.textContent="Não foi possível carregar utilizadores: "+result.error.message;return;}
  box.innerHTML=(result.data||[]).map(person=>'<div class="staff-row" id="user-'+esc(person.id)+'"><div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+'</strong><small>'+esc(person.username||"")+' · '+esc(person.id)+'</small></div><div class="staff-actions"><select class="field" data-role-user="'+esc(person.id)+'"><option value="user" '+(person.role==="user"?"selected":"")+' >Utilizador</option><option value="moderator" '+(person.role==="moderator"?"selected":"")+' >Moderador</option><option value="admin" '+(person.role==="admin"?"selected":"")+' >Administrador</option></select><button class="btn" data-action="save-role" data-id="'+esc(person.id)+'">Guardar</button></div></div>').join("")||"Sem utilizadores.";
- const target=location.hash?document.getElementById(decodeURIComponent(location.hash.slice(1))):null;
- if(target){flashLocated(target);}
 }
 async function init(){
  const status=$("staffStatus");
@@ -83,6 +81,7 @@ document.addEventListener("click",async event=>{
  const button=event.target.closest("button[data-action]");if(!button)return;
  const id=button.dataset.id,action=button.dataset.action;
  if(action==="focus-post"){const node=document.querySelector('.staff-post[data-post-id="'+CSS.escape(id)+'"]');flashLocated(node);return;}
+ if(action==="focus-profile"){const node=document.getElementById("user-"+id);flashLocated(node);return;}
  if(action==="delete-post"||action==="delete-comment"){
   if(role!=="admin"&&role!=="moderator")return;
   const isPost=action==="delete-post";
