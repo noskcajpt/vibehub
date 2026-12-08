@@ -16,7 +16,7 @@
 .staff-actions{display:flex;gap:7px;flex-wrap:wrap}
 .staff-actions select{max-width:130px}
 .danger{border-color:#713b43;color:#ffb5bd}
-.staff-search-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.staff-search-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .staff-search-box{display:grid;gap:8px;min-width:0}
 .staff-search-box input{width:100%;min-width:0;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text)}
 .staff-post{padding:14px 0;border-bottom:1px solid var(--border)}
@@ -29,7 +29,7 @@
 .staff-empty{color:var(--muted);padding:10px 0}
 .staff-profile{display:flex;align-items:center;gap:10px}
 .staff-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--border)}
-@media(max-width:600px){.staff-search-grid{grid-template-columns:1fr}.staff-row{align-items:flex-start;flex-direction:column}.staff-post-head{flex-direction:column}}
+@media(max-width:600px){.staff-row{align-items:flex-start;flex-direction:column}.staff-post-head{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -41,6 +41,18 @@
 <div class="staff-search-grid">
 <div class="staff-search-box"><label for="searchProfiles">Perfis</label><input id="searchProfiles" type="search" placeholder="Nome ou @username…"><div id="profileResults" class="staff-list"><p class="staff-empty">Escreve pelo menos 2 caracteres para pesquisar perfis.</p></div></div>
 <div class="staff-search-box"><label for="searchPosts">Publicações</label><input id="searchPosts" type="search" placeholder="Título ou conteúdo…"><div id="postResults" class="staff-list"><p class="staff-empty">Escreve pelo menos 2 caracteres para pesquisar publicações.</p></div></div>
+</div>
+</section>
+<section class="panel"><h2>Publicações e comentários</h2><p class="notice">Os comentários aparecem agrupados por baixo da respetiva publicação.</p><div id="staffPosts" class="staff-list">A carregar…</div></section>
+<section class="panel" id="rolePanel" hidden><h2>Gestão de papéis</h2><p class="notice">Só administradores podem atribuir papéis.</p><div id="staffUsers" class="staff-list">A carregar…</div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<script src="js/admin.js?v=20261209-2"></script>
+</body></html<section class="panel">
+<h2>Pesquisar perfis e publicações</h2>
+<div class="staff-search-grid">
+<div class="staff-search-box"><input id="staffSearch" type="search" placeholder="Pesquisar por nome, @username ou publicação…" aria-label="Pesquisar perfis e publicações"><div id="searchResults" class="staff-list"><p class="staff-empty">Escreve pelo menos 2 caracteres para pesquisar.</p></div></div>
 </div>
 </section>
 <section class="panel"><h2>Publicações e comentários</h2><p class="notice">Os comentários aparecem agrupados por baixo da respetiva publicação.</p><div id="staffPosts" class="staff-list">A carregar…</div></section>
