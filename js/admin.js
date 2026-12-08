@@ -15,6 +15,7 @@ function withTimeout(promise,ms,message){return Promise.race([promise,new Promis
 function profileLabel(id){const p=profilesById.get(id);return p?.display_name||p?.name||(p?.username?"@"+p.username:"Utilizador "+shortId(id));}
 function profileLine(id){const p=profilesById.get(id);return p?.username?"@"+p.username:"ID "+shortId(id);}
 function dateLabel(value){return value?new Date(value).toLocaleString("pt-PT"):"";}
+function flashLocated(node){if(!node)return;node.scrollIntoView({behavior:"smooth",block:"center"});node.classList.remove("staff-flash");void node.offsetWidth;node.classList.add("staff-flash");setTimeout(()=>node.classList.remove("staff-flash"),3000);}
 function postMarkup(post){
  const comments=commentsByPost.get(post.id)||[];
  return '<article class="staff-post" data-post-id="'+esc(post.id)+'"><div class="staff-post-head"><div class="staff-meta"><strong>'+esc(post.title||post.description||"Publicação sem título")+'</strong><small>Por '+esc(profileLabel(post.creator_id))+' · '+esc(dateLabel(post.created_at))+'</small>'+(post.description&&post.title?'<p>'+esc(post.description)+'</p>':"")+'</div><div class="staff-actions"><button class="btn danger" data-action="delete-post" data-id="'+esc(post.id)+'">Remover publicação</button></div></div><div class="staff-comments">'+(comments.length?comments.map(comment=>'<div class="staff-comment"><div class="staff-meta"><strong>'+esc(profileLabel(comment.user_id))+'</strong><small>'+esc(dateLabel(comment.created_at))+'</small><p>'+esc(comment.content)+'</p></div><button class="btn danger" data-action="delete-comment" data-id="'+esc(comment.id)+'">Remover</button></div>').join(""):'<p class="staff-empty">Ainda sem comentários.</p>')+'</div></article>';
@@ -58,7 +59,7 @@ async function loadUsers(){
  if(result.error){box.textContent="Não foi possível carregar utilizadores: "+result.error.message;return;}
  box.innerHTML=(result.data||[]).map(person=>'<div class="staff-row" id="user-'+esc(person.id)+'"><div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+'</strong><small>'+esc(person.username||"")+' · '+esc(person.id)+'</small></div><div class="staff-actions"><select class="field" data-role-user="'+esc(person.id)+'"><option value="user" '+(person.role==="user"?"selected":"")+' >Utilizador</option><option value="moderator" '+(person.role==="moderator"?"selected":"")+' >Moderador</option><option value="admin" '+(person.role==="admin"?"selected":"")+' >Administrador</option></select><button class="btn" data-action="save-role" data-id="'+esc(person.id)+'">Guardar</button></div></div>').join("")||"Sem utilizadores.";
  const target=location.hash?document.getElementById(decodeURIComponent(location.hash.slice(1))):null;
- if(target){target.scrollIntoView({behavior:"smooth",block:"center"});target.classList.add("staff-highlight");}
+ if(target){flashLocated(target);}
 }
 async function init(){
  const status=$("staffStatus");
@@ -81,7 +82,7 @@ $("staffSearch").addEventListener("input",()=>{clearTimeout(profileSearchTimer);
 document.addEventListener("click",async event=>{
  const button=event.target.closest("button[data-action]");if(!button)return;
  const id=button.dataset.id,action=button.dataset.action;
- if(action==="focus-post"){const node=document.querySelector('.staff-post[data-post-id="'+CSS.escape(id)+'"]');if(node)node.scrollIntoView({behavior:"smooth",block:"center"});return;}
+ if(action==="focus-post"){const node=document.querySelector('.staff-post[data-post-id="'+CSS.escape(id)+'"]');flashLocated(node);return;}
  if(action==="delete-post"||action==="delete-comment"){
   if(role!=="admin"&&role!=="moderator")return;
   const isPost=action==="delete-post";
