@@ -51,7 +51,13 @@ window.addEventListener("DOMContentLoaded", async ()=>{
 });
 
 function abrirVistaPedida(){
-  const view=new URLSearchParams(window.location.search).get("view");
+  const params=new URLSearchParams(window.location.search);
+  const view=params.get("view");
+  const query=params.get("q");
+  if(query){
+    const search=document.getElementById("search");
+    if(search){search.value=query;render();}
+  }
   if(!view)return;
   const actions={
     explorar:showExplore,
