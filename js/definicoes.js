@@ -6,7 +6,18 @@ async function init(){
  if(!db){msg("settingsEmail","Não foi possível ligar ao serviço de autenticação.");return;}
  const s=await window.vibeSession();user=s?.user||null;
  msg("settingsEmail",user?.email||"Não tens sessão iniciada.");
- if(user){const p=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();if(["admin","moderator"].includes(p.data?.role))$("staffLink").hidden=false;}
+ if(user){
+  const [adminCheck,moderatorCheck]=await Promise.all([
+   db.rpc("vh_is_admin"),
+   db.rpc("vh_is_moderator")
+  ]);
+  const canAccess=adminCheck.data===true||moderatorCheck.data===true;
+  const staffLink=$("staffLink");
+  if(staffLink){
+   staffLink.hidden=!canAccess;
+   staffLink.style.display=canAccess?"inline-flex":"none";
+  }
+ }
  $("logoutBtn").disabled=!user;$("logoutAllBtn").disabled=!user;
  $("emailForm").hidden=!user;$("passwordForm").hidden=!user;$("deleteAccountForm").hidden=!user;
  $("mfaEnableBtn").hidden=!user;
