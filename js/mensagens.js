@@ -1,14 +1,74 @@
 (()=>{
-const db=window.vibeSupabase;let user=null,selected=null,people=[];
+"use strict";
+const db=window.vibeSupabase;
+let user=null,selected=null,people=[],sending=false;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const name=p=>p.display_name||p.name||p.username||"Utilizador";
-const avatar=p=>p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(name(p).trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"V");
-function renderPeople(){ $("peopleList").innerHTML=people.length?people.map(p=>'<div class="person-row '+(selected?.id===p.id?"active":"")+'" data-person="'+esc(p.id)+'"><div class="avatar">'+avatar(p)+'</div><div><strong>'+esc(name(p))+'</strong><small>'+(p.username?"@"+esc(p.username.replace(/^@/,"")):"Abrir conversa")+'</small></div></div>').join(""):'<div class="chat-empty">Ainda não tens pessoas para mostrar. Segue alguém na página Explorar.</div>';}
-async function loadPeople(){const [fr,mr]=await Promise.all([db.from("follows").select("following_id").eq("follower_id",user.id),db.from("messages").select("sender_id,receiver_id,created_at").or('sender_id.eq.'+user.id+',receiver_id.eq.'+user.id).order("created_at",{ascending:false}).limit(100)]);const ids=new Set((fr.data||[]).map(x=>x.following_id));(mr.data||[]).forEach(m=>{const id=m.sender_id===user.id?m.receiver_id:m.sender_id;if(id&&id!==user.id)ids.add(id);});if(ids.size){const r=await db.from("profiles").select("id,display_name,name,username,avatar_url").in("id",[...ids]);people=r.data||[];}renderPeople();if(fr.error||mr.error)$("chatNotice").textContent="Algumas conversas podem não aparecer devido às permissões do Supabase.";}
-async function loadChat(){if(!selected)return;$("chatHeader").textContent=name(selected);$("messageInput").disabled=false;$("sendButton").disabled=false;$("chatMessages").innerHTML='<div class="chat-empty">A carregar mensagens…</div>';const {data,error}=await db.from("messages").select("*").or('and(sender_id.eq.'+user.id+',receiver_id.eq.'+selected.id+'),and(sender_id.eq.'+selected.id+',receiver_id.eq.'+user.id+')').order("created_at",{ascending:true}).limit(100);if(error){$("chatMessages").innerHTML='<div class="chat-empty">Não foi possível abrir esta conversa. '+esc(error.message)+'</div>';return;}if(!data?.length){$("chatMessages").innerHTML='<div class="chat-empty">Ainda não há mensagens. Envia a primeira!</div>';return;}$("chatMessages").innerHTML=data.map(m=>'<div class="bubble '+(m.sender_id===user.id?"me":"")+'">'+esc(String(m.content||"").replace(/^__VIBEHUB_MEDIA__\w+$/,"[Conteúdo multimédia]").replace(/^__VIBEHUB_POST__.+$/,"Publicação partilhada"))+(m.media_url?'<br><a href="'+esc(m.media_url)+'" target="_blank" rel="noopener">Ver anexo</a>':"")+'</div>').join("");$("chatMessages").scrollTop=$("chatMessages").scrollHeight;}
-$("peopleList").addEventListener("click",e=>{const row=e.target.closest("[data-person]");if(!row)return;selected=people.find(p=>p.id===row.dataset.person);renderPeople();loadChat();});
-$("messageForm").addEventListener("submit",async e=>{e.preventDefault();const content=$("messageInput").value.trim();if(!content||!selected)return;$("sendButton").disabled=true;const {error}=await db.from("messages").insert({sender_id:user.id,receiver_id:selected.id,content});$("sendButton").disabled=false;if(error){$("chatNotice").textContent="Não foi possível enviar: "+error.message;return;}$("messageInput").value="";await loadChat();});
-async function init(){if(!db){$("peopleList").innerHTML='<div class="chat-empty">Sem ligação à base de dados.</div>';return;}const session=await window.vibeSession();user=session?.user||null;if(!user){$("peopleList").innerHTML='<div class="chat-empty">Inicia sessão para consultar as tuas mensagens.<br><br><a class="btn primary" href="index.html">Abrir VibeHub</a></div>';return;}await loadPeople();}
-init();
+const initials=p=>name(p).trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"V";
+const avatar=p=>p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(p));
+const stamp=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleString("pt-PT",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});};
+function notice(message,isError=false){const el=$("chatNotice");if(el){el.textContent=message;el.style.color=isError?"#ff8c97":"";}}
+function renderPeople(){
+ const box=$("peopleList");
+ box.innerHTML=people.length?people.map(p=>'<button type="button" class="person-row '+(selected?.id===p.id?"active":"")+'" data-person="'+esc(p.id)+'"><span class="avatar">'+avatar(p)+'</span><span class="person-meta"><strong>'+esc(name(p))+'</strong><small>'+(p.username?"@"+esc(p.username.replace(/^@/,"")):"Abrir conversa")+'</small></span></button>').join(""):'<div class="chat-empty">Ainda não tens pessoas para mostrar. Segue alguém na página Explorar.</div>';
+}
+async function loadPeople(){
+ $("peopleList").innerHTML='<div class="chat-empty">A carregar conversas…</div>';
+ const [fr,mr]=await Promise.all([
+  db.from("follows").select("following_id").eq("follower_id",user.id),
+  db.from("messages").select("sender_id,receiver_id,created_at").or("sender_id.eq."+user.id+",receiver_id.eq."+user.id).order("created_at",{ascending:false}).limit(150)
+ ]);
+ const ids=new Set((fr.data||[]).map(x=>x.following_id));
+ (mr.data||[]).forEach(m=>{const id=m.sender_id===user.id?m.receiver_id:m.sender_id;if(id&&id!==user.id)ids.add(id);});
+ if(ids.size){
+  const r=await db.from("profiles").select("id,display_name,name,username,avatar_url").in("id",[...ids]);
+  if(r.error){notice("Não foi possível carregar os perfis: "+r.error.message,true);people=[];}
+  else people=r.data||[];
+ }else people=[];
+ people.sort((a,b)=>name(a).localeCompare(name(b),"pt"));
+ renderPeople();
+ if(fr.error||mr.error)notice("Algumas conversas podem não aparecer. Verifica as permissões das tabelas follows e messages.",true);
+}
+function displayMessage(m){
+ const mine=String(m.sender_id)===String(user.id);
+ const raw=String(m.content||"");
+ const shared=/^__VIBEHUB_POST__/.test(raw);
+ const mediaMarker=/^__VIBEHUB_MEDIA__/.test(raw);
+ const body=shared?"Publicação partilhada":mediaMarker?"":raw;
+ const media=m.media_url?'<a class="message-attachment" href="'+esc(m.media_url)+'" target="_blank" rel="noopener">Ver anexo</a>':"";
+ return '<article class="bubble '+(mine?"me":"")+'">'+(body?'<div>'+esc(body)+'</div>':"")+(media?'<div>'+media+'</div>':"")+'<time>'+esc(stamp(m.created_at))+'</time></article>';
+}
+async function loadChat(){
+ if(!selected)return;
+ $("chatHeader").innerHTML='<span class="avatar">'+avatar(selected)+'</span><span>'+esc(name(selected))+'</span>';
+ $("messageInput").disabled=false;$("sendButton").disabled=false;
+ $("chatMessages").innerHTML='<div class="chat-empty">A carregar mensagens…</div>';
+ const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:true}).limit(100);
+ if(error){$("chatMessages").innerHTML='<div class="chat-empty">Não foi possível abrir esta conversa. '+esc(error.message)+'</div>';return;}
+ $("chatMessages").innerHTML=data?.length?data.map(displayMessage).join(""):'<div class="chat-empty">Ainda não há mensagens. Envia a primeira!</div>';
+ $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+}
+$("peopleList").addEventListener("click",e=>{
+ const row=e.target.closest("[data-person]");if(!row)return;
+ selected=people.find(p=>String(p.id)===String(row.dataset.person))||null;
+ renderPeople();loadChat();
+});
+$("messageForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const content=$("messageInput").value.trim();
+ if(!content||!selected||sending)return;
+ sending=true;$("sendButton").disabled=true;$("sendButton").textContent="A enviar…";
+ const {error}=await db.from("messages").insert({sender_id:user.id,receiver_id:selected.id,content});
+ sending=false;$("sendButton").disabled=false;$("sendButton").textContent="Enviar";
+ if(error){notice("Não foi possível enviar: "+error.message,true);return;}
+ $("messageInput").value="";notice("Mensagem enviada.");await loadChat();
+});
+async function init(){
+ if(!db){$("peopleList").innerHTML='<div class="chat-empty">Sem ligação à base de dados.</div>';notice("Verifica a configuração do Supabase.",true);return;}
+ const session=await window.vibeSession();user=session?.user||null;
+ if(!user){$("peopleList").innerHTML='<div class="chat-empty">Inicia sessão para consultar as tuas mensagens.<br><br><a class="btn primary" href="index.html">Abrir VibeHub</a></div>';return;}
+ await loadPeople();
+}
+init().catch(e=>{notice("Ocorreu um erro ao abrir as mensagens: "+(e.message||"erro desconhecido"),true);});
 })();
