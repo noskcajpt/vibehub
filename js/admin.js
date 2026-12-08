@@ -3,126 +3,103 @@
 const db=window.vibeSupabase;
 const $=id=>document.getElementById(id);
 let role="user";
+let postsCache=[];
+let commentsByPost=new Map();
+let profilesById=new Map();
+let profileSearchTimer=null;
+let postSearchTimer=null;
 
-const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[char]));
-
-function withTimeout(promise,ms,message){
- return Promise.race([
-  promise,
-  new Promise((_,reject)=>setTimeout(()=>reject(new Error(message)),ms))
- ]);
+const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+const shortId=value=>String(value||"").slice(0,8);
+function withTimeout(promise,ms,message){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(message)),ms))]);}
+function profileLabel(id){const p=profilesById.get(id);return p?.display_name||p?.name||(p?.username?"@"+p.username:"Utilizador "+shortId(id));}
+function profileLine(id){const p=profilesById.get(id);return p?.username?"@"+p.username:"ID "+shortId(id);}
+function dateLabel(value){return value?new Date(value).toLocaleString("pt-PT"):"";}
+function postMarkup(post){
+ const comments=commentsByPost.get(post.id)||[];
+ return '<article class="staff-post"><div class="staff-post-head"><div class="staff-meta"><strong>'+esc(post.title||post.description||"Publicação sem título")+'</strong><small>Por '+esc(profileLabel(post.creator_id))+' · '+esc(dateLabel(post.created_at))+'</small>'+(post.description&&post.title?'<p>'+esc(post.description)+'</p>':"")+'</div><div class="staff-actions"><button class="btn danger" data-action="delete-post" data-id="'+esc(post.id)+'">Remover publicação</button></div></div><div class="staff-comments">'+(comments.length?comments.map(comment=>'<div class="staff-comment"><div class="staff-meta"><strong>'+esc(profileLabel(comment.user_id))+'</strong><small>'+esc(dateLabel(comment.created_at))+'</small><p>'+esc(comment.content)+'</p></div><button class="btn danger" data-action="delete-comment" data-id="'+esc(comment.id)+'">Remover</button></div>').join(""):'<p class="staff-empty">Ainda sem comentários.</p>')+'</div></article>';
 }
-
+function renderPosts(list=postsCache){$("staffPosts").innerHTML=list.map(postMarkup).join("")||'<p class="staff-empty">Sem publicações.</p>';}
+async function loadPostsAndComments(){
+ const box=$("staffPosts");
+ box.textContent="A carregar publicações e comentários…";
+ const [postResult,commentResult]=await Promise.all([
+  db.from("posts").select("id,title,description,creator_id,created_at").order("created_at",{ascending:false}).limit(100),
+  db.from("comments").select("id,post_id,user_id,content,created_at").order("created_at",{ascending:true}).limit(500)
+ ]);
+ if(postResult.error){box.textContent="Não foi possível carregar publicações: "+postResult.error.message;return;}
+ if(commentResult.error){box.textContent="Não foi possível carregar comentários: "+commentResult.error.message;return;}
+ postsCache=postResult.data||[];
+ commentsByPost=new Map();
+ for(const comment of commentResult.data||[]){if(!commentsByPost.has(comment.post_id))commentsByPost.set(comment.post_id,[]);commentsByPost.get(comment.post_id).push(comment);}
+ const ids=[...new Set([...postsCache.map(p=>p.creator_id),...(commentResult.data||[]).map(c=>c.user_id)].filter(Boolean))];
+ if(ids.length){
+  const people=await db.from("profiles").select("id,display_name,name,username,avatar_url").in("id",ids);
+  if(!people.error)for(const person of people.data||[])profilesById.set(person.id,person);
+ }
+ renderPosts();
+}
+async function searchProfiles(value){
+ const box=$("profileResults"),term=value.trim();
+ if(term.length<2){box.innerHTML='<p class="staff-empty">Escreve pelo menos 2 caracteres para pesquisar perfis.</p>';return;}
+ box.textContent="A pesquisar…";
+ const safe=term.replace(/[,%()]/g," ").trim();
+ const result=await db.from("profiles").select("id,display_name,name,username,avatar_url").or("username.ilike.%"+safe+"%,display_name.ilike.%"+safe+"%,name.ilike.%"+safe+"%").limit(30);
+ if(result.error){box.textContent="Erro na pesquisa: "+result.error.message;return;}
+ box.innerHTML=(result.data||[]).map(person=>'<div class="staff-row"><div class="staff-profile">'+(person.avatar_url?'<img class="staff-avatar" src="'+esc(person.avatar_url)+'" alt="">':'<span class="staff-avatar"></span>')+'<div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+'</strong><small>@'+esc(person.username||"sem-username")+' · '+esc(shortId(person.id))+'</small></div></div><a class="btn" href="perfil.html?id='+encodeURIComponent(person.id)+'">Ver perfil</a></div>').join("")||'<p class="staff-empty">Não foram encontrados perfis.</p>';
+}
+async function searchPosts(value){
+ const box=$("postResults"),term=value.trim();
+ if(term.length<2){box.innerHTML='<p class="staff-empty">Escreve pelo menos 2 caracteres para pesquisar publicações.</p>';return;}
+ box.textContent="A pesquisar…";
+ const safe=term.replace(/[,%()]/g," ").trim();
+ const result=await db.from("posts").select("id,title,description,creator_id,created_at").or("title.ilike.%"+safe+"%,description.ilike.%"+safe+"%").order("created_at",{ascending:false}).limit(30);
+ if(result.error){box.textContent="Erro na pesquisa: "+result.error.message;return;}
+ box.innerHTML=(result.data||[]).map(post=>'<div class="staff-row"><div class="staff-meta"><strong>'+esc(post.title||post.description||"Publicação sem título")+'</strong><small>Por '+esc(profileLabel(post.creator_id))+' · '+esc(dateLabel(post.created_at))+'</small></div><button class="btn" data-action="focus-post" data-id="'+esc(post.id)+'">Localizar</button></div>').join("")||'<p class="staff-empty">Não foram encontradas publicações.</p>';
+}
+async function loadUsers(){
+ const box=$("staffUsers"),result=await db.rpc("vh_admin_list_profiles");
+ if(result.error){box.textContent="Não foi possível carregar utilizadores: "+result.error.message;return;}
+ box.innerHTML=(result.data||[]).map(person=>'<div class="staff-row"><div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+'</strong><small>'+esc(person.username||"")+' · '+esc(person.id)+'</small></div><div class="staff-actions"><select class="field" data-role-user="'+esc(person.id)+'"><option value="user" '+(person.role==="user"?"selected":"")+'>Utilizador</option><option value="moderator" '+(person.role==="moderator"?"selected":"")+'>Moderador</option><option value="admin" '+(person.role==="admin"?"selected":"")+'>Administrador</option></select><button class="btn" data-action="save-role" data-id="'+esc(person.id)+'">Guardar</button></div></div>').join("")||"Sem utilizadores.";
+}
 async function init(){
  const status=$("staffStatus");
  try{
-  if(!db){
-   status.textContent="Não foi possível iniciar o Supabase. Atualiza a página.";
-   return;
-  }
+  if(!db){status.textContent="Não foi possível iniciar o Supabase. Atualiza a página.";return;}
   status.textContent="A confirmar a sessão…";
-  const session=await withTimeout(
-   window.vibeSession(),
-   10000,
-   "Tempo limite ao carregar a sessão. Inicia sessão novamente."
-  );
-  if(!session?.user){
-   status.textContent="Não foi encontrada uma sessão ativa. Inicia sessão novamente.";
-   return;
-  }
-
+  const session=await withTimeout(window.vibeSession(),10000,"Tempo limite ao carregar a sessão. Inicia sessão novamente.");
+  if(!session?.user){status.textContent="Não foi encontrada uma sessão ativa. Inicia sessão novamente.";return;}
   status.textContent="Sessão encontrada. A verificar permissões…";
-  const checks=await withTimeout(
-   Promise.all([db.rpc("vh_is_admin"),db.rpc("vh_is_moderator")]),
-   12000,
-   "Tempo limite ao verificar permissões. Atualiza a página."
-  );
-  const [adminCheck,moderatorCheck]=checks;
-  if(adminCheck.error||moderatorCheck.error){
-   status.textContent="Erro ao verificar permissões: "+(adminCheck.error?.message||moderatorCheck.error?.message);
-   return;
-  }
-
+  const [adminCheck,moderatorCheck]=await withTimeout(Promise.all([db.rpc("vh_is_admin"),db.rpc("vh_is_moderator")]),12000,"Tempo limite ao verificar permissões. Atualiza a página.");
+  if(adminCheck.error||moderatorCheck.error){status.textContent="Erro ao verificar permissões: "+(adminCheck.error?.message||moderatorCheck.error?.message);return;}
   role=adminCheck.data===true?"admin":moderatorCheck.data===true?"moderator":"user";
-  if(role!=="admin"&&role!=="moderator"){
-   status.textContent="Esta conta não tem permissões de administração. Confirma que entraste na conta Pampas.";
-   return;
-  }
-
-  status.textContent=role==="admin"
-   ?"Sessão de administrador. Podes moderar conteúdos e gerir papéis."
-   :"Sessão de moderador. Podes moderar conteúdos.";
-
-  await Promise.all([loadPosts(),loadComments()]);
-  if(role==="admin"){
-   $("rolePanel").hidden=false;
-   await loadUsers();
-  }
- }catch(error){
-  console.error("VibeHub admin:",error);
-  status.textContent="Falha ao validar a sessão/permissões: "+(error?.message||"erro desconhecido");
- }
+  if(role!=="admin"&&role!=="moderator"){status.textContent="Esta conta não tem permissões de administração. Confirma que entraste na conta Pampas.";return;}
+  status.textContent=role==="admin"?"Sessão de administrador. Podes moderar conteúdos e gerir papéis.":"Sessão de moderador. Podes moderar conteúdos.";
+  await loadPostsAndComments();
+  if(role==="admin"){$("rolePanel").hidden=false;await loadUsers();}
+ }catch(error){console.error("VibeHub admin:",error);status.textContent="Falha ao validar a sessão/permissões: "+(error?.message||"erro desconhecido");}
 }
-
-async function loadPosts(){
- const box=$("staffPosts");
- const result=await db.from("posts")
-  .select("id,title,creator_id,created_at")
-  .order("created_at",{ascending:false}).limit(50);
- if(result.error){box.textContent="Não foi possível carregar publicações: "+result.error.message;return;}
- box.innerHTML=(result.data||[]).map(post=>
-  '<div class="staff-row"><div class="staff-meta"><strong>'+esc(post.title)+'</strong><small>Autor: '+esc(post.creator_id)+' · '+new Date(post.created_at).toLocaleString("pt-PT")+'</small></div><div class="staff-actions"><button class="btn danger" data-action="delete-post" data-id="'+esc(post.id)+'">Remover</button></div></div>'
- ).join("")||"Sem publicações.";
-}
-
-async function loadComments(){
- const box=$("staffComments");
- const result=await db.from("comments")
-  .select("id,content,user_id,created_at")
-  .order("created_at",{ascending:false}).limit(50);
- if(result.error){box.textContent="Não foi possível carregar comentários: "+result.error.message;return;}
- box.innerHTML=(result.data||[]).map(comment=>
-  '<div class="staff-row"><div class="staff-meta"><strong>'+esc(comment.content)+'</strong><small>Autor: '+esc(comment.user_id)+' · '+new Date(comment.created_at).toLocaleString("pt-PT")+'</small></div><div class="staff-actions"><button class="btn danger" data-action="delete-comment" data-id="'+esc(comment.id)+'">Remover</button></div></div>'
- ).join("")||"Sem comentários.";
-}
-
-async function loadUsers(){
- const box=$("staffUsers");
- const result=await db.rpc("vh_admin_list_profiles");
- if(result.error){box.textContent="Não foi possível carregar utilizadores: "+result.error.message;return;}
- box.innerHTML=(result.data||[]).map(person=>
-  '<div class="staff-row"><div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+'</strong><small>'+esc(person.username||"")+' · '+esc(person.id)+'</small></div><div class="staff-actions"><select class="field" data-role-user="'+esc(person.id)+'"><option value="user" '+(person.role==="user"?"selected":"")+'>Utilizador</option><option value="moderator" '+(person.role==="moderator"?"selected":"")+'>Moderador</option><option value="admin" '+(person.role==="admin"?"selected":"")+'>Administrador</option></select><button class="btn" data-action="save-role" data-id="'+esc(person.id)+'">Guardar</button></div></div>'
- ).join("")||"Sem utilizadores.";
-}
-
+$("searchProfiles").addEventListener("input",()=>{clearTimeout(profileSearchTimer);profileSearchTimer=setTimeout(()=>searchProfiles($("searchProfiles").value),300);});
+$("searchPosts").addEventListener("input",()=>{clearTimeout(postSearchTimer);postSearchTimer=setTimeout(()=>searchPosts($("searchPosts").value),300);});
 document.addEventListener("click",async event=>{
- const button=event.target.closest("button[data-action]");
- if(!button)return;
- const id=button.dataset.id;
- const action=button.dataset.action;
-
+ const button=event.target.closest("button[data-action]");if(!button)return;
+ const id=button.dataset.id,action=button.dataset.action;
+ if(action==="focus-post"){const node=document.querySelector('.staff-post[data-post-id="'+CSS.escape(id)+'"]');if(node)node.scrollIntoView({behavior:"smooth",block:"center"});return;}
  if(action==="delete-post"||action==="delete-comment"){
   if(role!=="admin"&&role!=="moderator")return;
-  const kind=action==="delete-post"?"publicação":"comentário";
-  if(!confirm("Queres remover esta "+kind+"?"))return;
-  const table=action==="delete-post"?"posts":"comments";
-  const result=await db.from(table).delete().eq("id",id);
+  const isPost=action==="delete-post";
+  if(!confirm("Queres remover "+(isPost?"esta publicação e os comentários associados?":"este comentário")+"?"))return;
+  const table=isPost?"posts":"comments",result=await db.from(table).delete().eq("id",id);
   if(result.error){alert("Não foi possível remover: "+result.error.message);return;}
-  if(table==="posts")await loadPosts();else await loadComments();
+  if(isPost){await loadPostsAndComments();}else{await loadPostsAndComments();}
  }
-
  if(action==="save-role"){
   if(role!=="admin")return;
-  const select=document.querySelector('[data-role-user="'+CSS.escape(id)+'"]');
-  if(!select)return;
+  const select=document.querySelector('[data-role-user="'+CSS.escape(id)+'"]');if(!select)return;
   const result=await db.rpc("vh_admin_set_profile_role",{p_user_id:id,p_role:select.value});
   if(result.error){alert("Não foi possível alterar o papel: "+result.error.message);return;}
-  alert("Papel atualizado.");
-  await loadUsers();
+  alert("Papel atualizado.");await loadUsers();
  }
 });
-
 init();
 })();
