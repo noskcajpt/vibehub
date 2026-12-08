@@ -2256,6 +2256,14 @@ async function carregarChat(){
       return;
     }
 
+    for(const message of data){
+      if(String(message.media_url||"").startsWith("private:")){
+        const path=message.media_url.slice(8);
+        const signed=await supabaseClient.storage.from("private-messages").createSignedUrl(path,3600);
+        message.media_url=signed.data?.signedUrl||null;
+      }
+    }
+
     box.innerHTML=data.map(m=>{
       const marker=String(m.content||"").match(/^__VIBEHUB_POST__(.+)$/);
       let sharedPost=marker ? posts.find(p=>String(p.id)===String(marker[1])) : null;
@@ -2399,13 +2407,12 @@ async function sendChat(event){
 
     if(selectedChatFile){
       const safeName=selectedChatFile.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-      const path=`${currentUser.id}/chat-${Date.now()}-${safeName}`;
+      const path=`${currentUser.id}/${selectedChatUser.id}/chat-${Date.now()}-${safeName}`;
       const {error:uploadError}=await supabaseClient.storage
-        .from("media")
+        .from("private-messages")
         .upload(path,selectedChatFile,{cacheControl:"3600",upsert:false,contentType:selectedChatFile.type});
-      if(uploadError){showToast(uploadError.message);return;}
-      const {data}=supabaseClient.storage.from("media").getPublicUrl(path);
-      media_url=data?.publicUrl||null;
+      if(uploadError){showToast("Não foi possível guardar o anexo privado. Confirma a migração de segurança.");return;}
+      media_url="private:"+path;
       media_type=selectedChatFile.type.startsWith("video/")?"video":"image";
     }
 
