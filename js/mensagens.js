@@ -36,13 +36,19 @@ function displayMessage(m){
  const shared=/^__VIBEHUB_POST__/.test(raw);
  const mediaMarker=/^__VIBEHUB_MEDIA__/.test(raw);
  const body=shared?"Publicação partilhada":mediaMarker?"":raw;
- const media=m.media_url?'<a class="message-attachment" href="'+esc(m.media_url)+'" target="_blank" rel="noopener">Ver anexo</a>':"";
- return '<article class="bubble '+(mine?"me":"")+'">'+(body?'<div>'+esc(body)+'</div>':"")+(media?'<div>'+media+'</div>':"")+'<time>'+esc(stamp(m.created_at))+'</time></article>';
+ let media="";
+ if(m.media_url){
+  const url=esc(m.media_url);
+  if(m.media_type==="video") media='<video controls playsinline preload="metadata" src="'+url+'"></video>';
+  else if(m.media_type==="image") media='<a href="'+url+'" target="_blank" rel="noopener"><img src="'+url+'" alt="Imagem anexada" loading="lazy"></a>';
+  else media='<a href="'+url+'" target="_blank" rel="noopener">Ver anexo</a>';
+ }
+ return '<article class="bubble '+(mine?"me":"")+'">'+(body?'<div>'+esc(body)+'</div>':"")+(media?'<div class="message-attachment">'+media+'</div>':"")+'<time>'+esc(stamp(m.created_at))+'</time></article>';
 }
 async function loadChat(){
  if(!selected)return;
  $("chatHeader").innerHTML='<span class="avatar">'+avatar(selected)+'</span><span>'+esc(name(selected))+'</span>';
- $("messageInput").disabled=false;$("sendButton").disabled=false;
+ $("messageInput").disabled=false;$("sendButton").disabled=false;$("attachButton").disabled=false;
  $("chatMessages").innerHTML='<div class="chat-empty">A carregar mensagens…</div>';
  const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:true}).limit(100);
  if(error){$("chatMessages").innerHTML='<div class="chat-empty">Não foi possível abrir esta conversa. '+esc(error.message)+'</div>';return;}
@@ -55,15 +61,39 @@ $("peopleList").addEventListener("click",e=>{
  selected=people.find(p=>String(p.id)===String(row.dataset.person))||null;
  renderPeople();loadChat();
 });
+let selectedFile=null;
+$("attachButton").addEventListener("click",()=>$("attachmentInput").click());
+$("attachmentInput").addEventListener("change",()=>{
+ selectedFile=$("attachmentInput").files?.[0]||null;
+ const label=$("selectedAttachment");
+ if(!selectedFile){label.hidden=true;label.textContent="";return;}
+ if(selectedFile.size>10*1024*1024){notice("O ficheiro ultrapassa o limite de 10 MB.",true);selectedFile=null;$("attachmentInput").value="";label.hidden=true;return;}
+ label.textContent="Anexo: "+selectedFile.name+" (toca em Enviar para enviar)";
+ label.hidden=false;
+});
 $("messageForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const content=$("messageInput").value.trim();
- if(!content||!selected||sending)return;
- sending=true;$("sendButton").disabled=true;$("sendButton").textContent="A enviar…";
- const {error}=await db.from("messages").insert({sender_id:user.id,receiver_id:selected.id,content});
- sending=false;$("sendButton").disabled=false;$("sendButton").textContent="Enviar";
+ if((!content&&!selectedFile)||!selected||sending)return;
+ sending=true;$("sendButton").disabled=true;$("attachButton").disabled=true;$("sendButton").textContent="A enviar…";
+ let mediaUrl=null,mediaType=null;
+ if(selectedFile){
+  const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/quicktime","video/webm"];
+  if(!allowed.includes(selectedFile.type)){notice("Formato não suportado. Usa JPG, PNG, WEBP, GIF, MP4, MOV ou WEBM.",true);sending=false;$("sendButton").disabled=false;$("attachButton").disabled=false;$("sendButton").textContent="Enviar";return;}
+  mediaType=selectedFile.type.startsWith("video/")?"video":"image";
+  const safeName=selectedFile.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90)||"anexo";
+  const path=user.id+"/"+selected.id+"/chat-"+Date.now()+"-"+safeName;
+  const upload=await db.storage.from("private-messages").upload(path,selectedFile,{upsert:false,contentType:selectedFile.type});
+  if(upload.error){notice("Não foi possível carregar o anexo: "+upload.error.message,true);sending=false;$("sendButton").disabled=false;$("attachButton").disabled=false;$("sendButton").textContent="Enviar";return;}
+  mediaUrl="private:"+path;
+ }
+ const payload={sender_id:user.id,receiver_id:selected.id,content:content||(selectedFile?"__VIBEHUB_MEDIA__":"")};
+ if(mediaUrl){payload.media_url=mediaUrl;payload.media_type=mediaType;}
+ const {error}=await db.from("messages").insert(payload);
+ sending=false;$("sendButton").disabled=false;$("attachButton").disabled=false;$("sendButton").textContent="Enviar";
  if(error){notice("Não foi possível enviar: "+error.message,true);return;}
- $("messageInput").value="";notice("Mensagem enviada.");await loadChat();
+ $("messageInput").value="";$("attachmentInput").value="";selectedFile=null;$("selectedAttachment").hidden=true;$("selectedAttachment").textContent="";
+ notice("Mensagem enviada.");await loadChat();
 });
 async function init(){
  if(!db){$("peopleList").innerHTML='<div class="chat-empty">Sem ligação à base de dados.</div>';notice("Verifica a configuração do Supabase.",true);return;}
