@@ -1444,12 +1444,7 @@ const file=document.getElementById("editAvatarFile")?.files?.[0];
     }
 
     let result=await supabaseClient.from("profiles").update(payload).eq("id",currentUser.id).select("id,display_name,name,username,bio,avatar_url,note,notes,status_note,is_online,last_seen,created_at,updated_at").single();
-    if(result.error && /phone|schema cache|column/i.test(result.error.message||"")){
-      delete payload.phone;
-      result=await supabaseClient.from("profiles").update(payload).eq("id",currentUser.id).select().single();
-      if(result.error){msg.textContent=result.error.message;msg.className="msg error";return;}
-      if(phone){showToast("Perfil atualizado. Para ligar, adiciona a coluna phone no perfil.");}
-    }else if(result.error){msg.textContent=result.error.message;msg.className="msg error";return;}
+    if(result.error){msg.textContent=result.error.message;msg.className="msg error";return;}
 
     currentProfile=result.data;
     await carregarPosts();
