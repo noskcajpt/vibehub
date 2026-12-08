@@ -9,13 +9,15 @@ alter table public.profiles add constraint profiles_role_check check (role in ('
 create or replace function public.vh_protect_profile_role()
 returns trigger language plpgsql set search_path=public as $$
 begin
- if auth.uid() is not null and auth.uid()=old.id and new.role is distinct from old.role then
+ if tg_op='INSERT' then
+   if auth.uid() is not null and auth.uid()=new.id then new.role:='user'; end if;
+ elsif auth.uid() is not null and auth.uid()=old.id and new.role is distinct from old.role then
    raise exception 'Não podes alterar o teu próprio papel.';
  end if;
  return new;
-end; $$;
+end; $;
 drop trigger if exists vh_protect_profile_role_trigger on public.profiles;
-create trigger vh_protect_profile_role_trigger before update on public.profiles
+create trigger vh_protect_profile_role_trigger before insert or update on public.profiles
 for each row execute function public.vh_protect_profile_role();
 
 create table if not exists public.security_events(
