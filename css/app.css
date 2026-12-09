@@ -2507,3 +2507,30 @@ body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar.vh-nav-idle{
   visibility:visible!important;
   opacity:1!important;
 }
+
+
+/* HOME NAV — transição suave entre botão e barra completa. */
+body[data-page="home"] .vh-home-nav-toggle{
+  display:grid!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  transform:translateY(0) scale(1)!important;
+  transition:opacity .26s ease,transform .26s ease,visibility 0s linear 0s!important;
+}
+body[data-page="home"].vh-home-nav-open .vh-home-nav-toggle{
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  transform:translateY(-8px) scale(.9)!important;
+  transition:opacity .2s ease,transform .26s ease,visibility 0s linear .26s!important;
+}
+body[data-page="home"] aside.side.vh-glass-sidebar .vh-toggle{
+  display:none!important;
+}
+body[data-page="home"] aside.side.vh-glass-sidebar{
+  transition:opacity .26s ease,transform .26s ease,visibility 0s linear .26s!important;
+}
+body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar{
+  transition:opacity .26s ease,transform .26s ease,visibility 0s linear 0s!important;
+}
