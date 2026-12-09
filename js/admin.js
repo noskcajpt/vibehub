@@ -46,7 +46,7 @@ async function searchAll(value){
  box.textContent="A pesquisar…";
  const safe=term.replace(/[,%()]/g," ").trim();
  const [profiles,posts,comments]=await Promise.all([
-  db.from("profiles").select("id,display_name,name,username,avatar_url,role").or("username.ilike.%"+safe+"%,display_name.ilike.%"+safe+"%,name.ilike.%"+safe+"%").limit(20),
+  db.from("profiles").select("id,display_name,name,username,avatar_url").or("username.ilike.%"+safe+"%,display_name.ilike.%"+safe+"%,name.ilike.%"+safe+"%").limit(20),
   db.from("posts").select("id,title,description,creator_id,created_at").or("title.ilike.%"+safe+"%,description.ilike.%"+safe+"%").order("created_at",{ascending:false}).limit(20),
   db.from("comments").select("id,post_id,user_id,content,created_at").ilike("content","%"+safe+"%").order("created_at",{ascending:false}).limit(20)
  ]);
