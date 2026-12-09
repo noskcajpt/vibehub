@@ -1,0 +1,84 @@
+document.addEventListener("DOMContentLoaded", initMonetization);
+
+let moneyUser=null;
+const moneyDB=()=>window.vibeSupabase;
+const moneyEsc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+const moneyDate=value=>value?new Date(value).toLocaleDateString("pt-PT"):"—";
+const moneyAmount=(value,currency="EUR")=>new Intl.NumberFormat("pt-PT",{style:"currency",currency}).format(Number(value||0));
+
+async function initMonetization(){
+  const status=document.getElementById("monetizationStatus");
+  const session=await window.vibeSession?.();
+  moneyUser=session?.user||null;
+  if(!moneyUser){
+    status.textContent="Inicia sessão no VibeHub para consultar compras, assinaturas e vendas.";
+    document.querySelectorAll(".money-grid").forEach(x=>x.style.display="none");
+    return;
+  }
+  await Promise.all([loadPlan(),loadPurchases(),loadSubscriptions(),loadSales(),loadCreatorSubscriptions()]);
+  status.textContent="Sessão ativa. O painel está em modo de preparação: ainda não são aceites nem cobrados pagamentos.";
+}
+
+async function loadPlan(){
+  const db=moneyDB();
+  const price=document.getElementById("currentPlan");
+  const input=document.getElementById("monthlyPrice");
+  const {data,error}=await db.from("creator_subscription_plans")
+    .select("monthly_price,currency,enabled")
+    .eq("creator_id",moneyUser.id).maybeSingle();
+  if(error){price.textContent="Não foi possível carregar o plano.";return;}
+  if(data){
+    price.textContent=moneyAmount(data.monthly_price,data.currency);
+    input.value=Number(data.monthly_price).toFixed(2);
+  }else{
+    price.textContent="Sem plano definido";
+  }
+  document.getElementById("planForm").addEventListener("submit",savePlan);
+}
+
+async function savePlan(event){
+  event.preventDefault();
+  const db=moneyDB();
+  const msg=document.getElementById("monetizationStatus");
+  const amount=Number(document.getElementById("monthlyPrice").value);
+  if(!Number.isFinite(amount)||amount<0.5||amount>500){msg.textContent="Indica um preço mensal entre 0,50 € e 500 €.";return;}
+  msg.textContent="A guardar o plano como rascunho…";
+  const existing=await db.from("creator_subscription_plans").select("creator_id").eq("creator_id",moneyUser.id).maybeSingle();
+  let result;
+  if(existing.data){
+    result=await db.from("creator_subscription_plans").update({monthly_price:amount}).eq("creator_id",moneyUser.id);
+  }else{
+    result=await db.from("creator_subscription_plans").insert({creator_id:moneyUser.id,monthly_price:amount});
+  }
+  if(result.error){msg.textContent="Não foi possível guardar: "+result.error.message;return;}
+  document.getElementById("currentPlan").textContent=moneyAmount(amount);
+  msg.textContent="Preço guardado como rascunho. O plano continua desativado e não pode receber assinaturas.";
+}
+
+async function loadPurchases(){
+  const el=document.getElementById("purchaseList");
+  const {data,error}=await moneyDB().from("post_purchases").select("post_id,creator_id,amount,currency,status,purchased_at,created_at").eq("buyer_id",moneyUser.id).order("created_at",{ascending:false});
+  if(error){el.textContent="Não foi possível carregar as compras.";return;}
+  el.innerHTML=data?.length?data.map(x=>`<div class="money-item"><strong>Publicação ${moneyEsc(x.post_id.slice(0,8))}</strong><small>${moneyAmount(x.amount,x.currency)} · ${moneyEsc(x.status)} · ${moneyDate(x.purchased_at||x.created_at)}</small></div>`).join(""):'<div class="money-muted">Ainda não tens compras.</div>';
+}
+
+async function loadSubscriptions(){
+  const el=document.getElementById("subscriptionList");
+  const {data,error}=await moneyDB().from("creator_subscriptions").select("creator_id,amount,currency,status,current_period_end").eq("subscriber_id",moneyUser.id).order("created_at",{ascending:false});
+  if(error){el.textContent="Não foi possível carregar as assinaturas.";return;}
+  el.innerHTML=data?.length?data.map(x=>`<div class="money-item"><strong>Criador ${moneyEsc(x.creator_id.slice(0,8))}</strong><small>${moneyAmount(x.amount,x.currency)} / mês · ${moneyEsc(x.status)} · até ${moneyDate(x.current_period_end)}</small></div>`).join(""):'<div class="money-muted">Ainda não tens assinaturas.</div>';
+}
+
+async function loadSales(){
+  const el=document.getElementById("salesList");
+  const {data,error}=await moneyDB().from("post_purchases").select("post_id,buyer_id,amount,currency,status,purchased_at,created_at").eq("creator_id",moneyUser.id).order("created_at",{ascending:false});
+  if(error){el.textContent="Não foi possível carregar as vendas.";return;}
+  el.innerHTML=data?.length?data.map(x=>`<div class="money-item"><strong>Publicação ${moneyEsc(x.post_id.slice(0,8))}</strong><small>${moneyAmount(x.amount,x.currency)} · ${moneyEsc(x.status)} · ${moneyDate(x.purchased_at||x.created_at)}</small></div>`).join(""):'<div class="money-muted">Ainda não tens vendas.</div>';
+}
+
+async function loadCreatorSubscriptions(){
+  const el=document.getElementById("creatorSubscriptionList");
+  const {data,error}=await moneyDB().from("creator_subscriptions").select("subscriber_id,amount,currency,status,current_period_end").eq("creator_id",moneyUser.id).order("created_at",{ascending:false});
+  if(error){el.textContent="Não foi possível carregar os subscritores.";return;}
+  el.innerHTML=data?.length?data.map(x=>`<div class="money-item"><strong>Subscritor ${moneyEsc(x.subscriber_id.slice(0,8))}</strong><small>${moneyAmount(x.amount,x.currency)} / mês · ${moneyEsc(x.status)} · até ${moneyDate(x.current_period_end)}</small></div>`).join(""):'<div class="money-muted">Ainda não tens subscritores.</div>';
+}
