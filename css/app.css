@@ -1342,3 +1342,46 @@ main{
 .auth-consent{display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.5;color:var(--muted);margin:14px 0}
 .auth-consent input{margin-top:3px;accent-color:#7c5cff}
 .auth-consent a{color:#b6a7ff;text-decoration:underline}
+
+
+/* VIBEHUB GLASS NAV — barra lateral */
+.vibe-glass-sidebar{position:fixed;left:14px;top:12px;bottom:12px;width:250px;padding:12px;display:flex;flex-direction:column;gap:8px;border:1px solid rgba(255,255,255,.16);border-radius:26px;background:rgba(255,255,255,.055);-webkit-backdrop-filter:blur(22px) saturate(145%);backdrop-filter:blur(22px) saturate(145%);box-shadow:0 20px 50px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.10);z-index:55}
+.vibe-glass-sidebar .glass-sidebar-brand{height:48px;display:flex;align-items:center;gap:10px;padding:0 4px 8px;flex-shrink:0}
+.vibe-glass-sidebar .glass-mark{width:36px;height:36px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#987fff,#6543df);font-weight:950;color:#fff;box-shadow:0 5px 18px rgba(124,92,255,.32)}
+.vibe-glass-sidebar .glass-brand-copy{display:grid;gap:1px;min-width:0;flex:1}
+.vibe-glass-sidebar .glass-brand-copy strong{font-size:14px}.vibe-glass-sidebar .glass-brand-copy small{font-size:10px;color:var(--muted)}
+.vibe-glass-sidebar .glass-collapse{width:27px;height:27px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);color:#fff;font-size:19px;line-height:1;cursor:pointer}
+.vibe-glass-sidebar .glass-nav-search{height:40px;display:flex;align-items:center;gap:9px;padding:0 12px;border:1px solid rgba(255,255,255,.10);border-radius:13px;background:rgba(255,255,255,.055);color:#c7c0e8}
+.vibe-glass-sidebar .glass-nav-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-size:12px}
+.vibe-glass-sidebar .glass-nav-label{font-size:9px;letter-spacing:1.5px;font-weight:900;color:#8f899f;padding:9px 10px 3px}
+.vibe-glass-sidebar a{position:relative;display:flex;align-items:center;gap:13px;min-height:43px;padding:0 12px;border-radius:14px;color:#a9a5b7;font-size:13px;white-space:nowrap;transition:background .2s,color .2s}
+.vibe-glass-sidebar a span{width:23px;flex:0 0 23px;text-align:center;font-size:18px;color:#c7c1d9}
+.vibe-glass-sidebar a b{font-weight:650}
+.vibe-glass-sidebar a:hover{background:rgba(255,255,255,.07);color:#fff}
+.vibe-glass-sidebar a.active{color:#fff;background:linear-gradient(100deg,rgba(124,92,255,.28),rgba(255,255,255,.075));border:1px solid rgba(170,150,255,.28);box-shadow:inset 0 1px 8px rgba(255,255,255,.06),0 5px 16px rgba(0,0,0,.18)}
+.vibe-glass-sidebar a.active span{color:#c8baff}
+.vibe-glass-sidebar a[hidden]{display:none}
+body.nav-mini .vibe-glass-sidebar{width:76px;padding:12px 8px}
+body.nav-mini .vibe-glass-sidebar .glass-brand-copy,body.nav-mini .vibe-glass-sidebar .glass-nav-search input,body.nav-mini .vibe-glass-sidebar .glass-nav-label,body.nav-mini .vibe-glass-sidebar a b{display:none}
+body.nav-mini .vibe-glass-sidebar .glass-nav-search{justify-content:center;padding:0}
+body.nav-mini .vibe-glass-sidebar a{justify-content:center;padding:0}
+body.nav-mini .vibe-glass-sidebar a span{width:auto;flex-basis:auto}
+body.nav-mini .vibe-glass-sidebar .glass-collapse{margin-left:auto}
+header .nav{max-width:none;width:calc(100% - 278px);margin-left:278px}
+main{width:calc(100% - 278px);max-width:none;margin-left:278px;margin-right:0}
+body.nav-mini header .nav{width:calc(100% - 104px);margin-left:104px}
+body.nav-mini main{width:calc(100% - 104px);margin-left:104px}
+.vibe-bottom-nav{display:none}
+.btn,.actions button,.tab{transition:background .2s,border-color .2s,color .2s,transform .2s}
+.btn{background:rgba(255,255,255,.065);border-color:rgba(255,255,255,.15);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.btn:hover{background:rgba(255,255,255,.11);border-color:rgba(180,160,255,.42)}
+.btn.primary{background:linear-gradient(135deg,#8062ff,#6948e8);border-color:rgba(180,160,255,.5);box-shadow:0 7px 22px rgba(124,92,255,.22),inset 0 1px 0 rgba(255,255,255,.18)}
+@media(max-width:720px){
+ header .nav,body.nav-mini header .nav{width:100%;margin-left:0}
+ main,body.nav-mini main{width:100%;margin:0;max-width:100%}
+ .vibe-glass-sidebar{display:none}
+ .vibe-bottom-nav{display:grid;position:fixed;grid-template-columns:repeat(4,1fr);bottom:calc(8px + env(safe-area-inset-bottom));left:10px;right:10px;z-index:60;height:62px;padding:4px 5px;border:1px solid rgba(255,255,255,.16);border-radius:20px;background:rgba(24,22,34,.76);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);box-shadow:0 12px 35px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.10)}
+ .vibe-bottom-nav button{border:0;border-radius:13px;background:transparent;color:#a9a5b7;font-size:11px;font-weight:700}
+ .vibe-bottom-nav button.active{color:#fff;background:rgba(124,92,255,.23);box-shadow:inset 0 0 0 1px rgba(170,150,255,.22)}
+ main{padding-bottom:110px}
+}
