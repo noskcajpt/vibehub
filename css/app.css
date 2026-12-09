@@ -1773,3 +1773,33 @@ body[data-page="home"] .post-card:not(:has(.post-media)) .post-content{
   background:linear-gradient(145deg,#171321,#08090c)!important;
 }
 body[data-page="home"] .post-card .post-media video{background:#08090c}
+
+
+/* FEED MOBILE — centro real do ecrã e margem de 1 cm */
+@media(max-width:760px){
+ body[data-page="home"] .tabs.home-only{
+   position:sticky!important;
+   left:50%!important;
+   transform:translateX(-50%)!important;
+   width:max-content!important;
+   margin-left:0!important;
+   margin-right:0!important;
+ }
+ body[data-page="home"] .feed{
+   box-sizing:border-box!important;
+   display:grid!important;
+   grid-template-columns:minmax(0,1fr)!important;
+   width:calc(100vw - 2cm)!important;
+   max-width:calc(100vw - 2cm)!important;
+   margin-left:1cm!important;
+   margin-right:1cm!important;
+ }
+ body[data-page="home"] .feed>.post-card,
+ body[data-page="home"] .post-card{
+   box-sizing:border-box!important;
+   width:100%!important;
+   max-width:100%!important;
+   margin-left:0!important;
+   margin-right:0!important;
+ }
+}
