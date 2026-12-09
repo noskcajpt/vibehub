@@ -213,10 +213,17 @@
   ["pointerdown","touchstart","click","keydown","focusin","input"].forEach(evt=>{
     bar.addEventListener(evt,showNav,{passive:true});
   });
+  const closeHomeNav=()=>{
+    if(page!=="home"||!document.body.classList.contains("vh-home-nav-open"))return;
+    document.body.classList.remove("vh-home-nav-open");
+    homeNavToggle?.setAttribute("aria-expanded","false");
+    homeNavToggle?.setAttribute("aria-label","Abrir navegação");
+    if(navIdleTimer)clearTimeout(navIdleTimer);
+  };
   if(page==="home"){
     document.addEventListener("pointerdown",event=>{
-      if(document.body.classList.contains("vh-home-nav-open") && !bar.contains(event.target) && event.target!==homeNavToggle){
-        showNav();
+      if(document.body.classList.contains("vh-home-nav-open") && !bar.contains(event.target)){
+        closeHomeNav();
       }
     },{passive:true});
     document.addEventListener("keydown",event=>{
@@ -230,7 +237,7 @@
     if(legacyToggle){legacyToggle.textContent=mini?"›":"‹";legacyToggle.setAttribute("aria-label",mini?"Expandir menu":"Recolher menu");}
     tip.style.opacity="0";requestAnimationFrame(movePill);
   };
-  bar.querySelector(".vh-toggle").addEventListener("click",()=>{setMini(!bar.classList.contains("mini"));bar.dataset.userExpanded=bar.classList.contains("mini")?"":"1";});
+  bar.querySelector(".vh-toggle")?.addEventListener("click",()=>{setMini(!bar.classList.contains("mini"));bar.dataset.userExpanded=bar.classList.contains("mini")?"":"1";});
   items.forEach(a=>{if(a===active)a.classList.add("current");a.addEventListener("click",()=>{active=a;items.forEach(x=>x.classList.toggle("current",x===a));movePill();});});
   const input=bar.querySelector("#vhNavSearch");
   const searchBox=bar.querySelector(".vh-search");
