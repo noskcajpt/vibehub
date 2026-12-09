@@ -1367,8 +1367,8 @@ body.nav-mini .vibe-glass-sidebar .glass-nav-search{justify-content:center;paddi
 body.nav-mini .vibe-glass-sidebar a{justify-content:center;padding:0}
 body.nav-mini .vibe-glass-sidebar a span{width:auto;flex-basis:auto}
 body.nav-mini .vibe-glass-sidebar .glass-collapse{margin-left:auto}
-body[data-page="home"] header .nav{max-width:none;width:calc(100% - 258px);margin-left:258px}
-body[data-page="home"] main{width:calc(100% - 258px);max-width:none;margin-left:258px;margin-right:0}
+body[data-page="home"] header .nav{max-width:none;width:calc(100% - 208px);margin-left:208px}
+body[data-page="home"] main{width:calc(100% - 208px);max-width:none;margin-left:208px;margin-right:0}
 body[data-page="home"].nav-mini header .nav{width:calc(100% - 104px);margin-left:104px}
 body[data-page="home"].nav-mini main{width:calc(100% - 104px);margin-left:104px}
 .vibe-bottom-nav{display:none}
@@ -1403,7 +1403,7 @@ body[data-page="home"].nav-mini main{width:calc(100% - 104px);margin-left:104px}
 
 
 /* VIBEHUB — sidebar glass fiel ao ficheiro de referência */
-aside.side.vh-glass-sidebar{position:fixed!important;left:14px!important;top:12px!important;bottom:12px!important;width:210px!important;height:auto!important;margin:0!important;padding:10px!important;
+aside.side.vh-glass-sidebar{position:fixed!important;left:14px!important;top:12px!important;bottom:12px!important;width:180px!important;height:auto!important;margin:0!important;padding:10px!important;
  display:flex!important;flex-direction:column!important;gap:0!important;
  border:1px solid rgba(255,255,255,.20)!important;border-radius:28px!important;
  background:rgba(255,255,255,.075)!important;
@@ -1411,7 +1411,7 @@ aside.side.vh-glass-sidebar{position:fixed!important;left:14px!important;top:12p
  box-shadow:0 20px 50px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.16)!important;
  z-index:90!important;overflow:visible!important;transition:width .35s cubic-bezier(.2,.8,.2,1)!important;
 }
-aside.side.vh-glass-sidebar.mini{width:58px!important;padding:10px!important}
+aside.side.vh-glass-sidebar.mini{width:48px!important;padding:10px!important}
 .vh-glass-sidebar .row{position:relative;width:100%;min-height:38px;display:flex;align-items:center;border-radius:20px;white-space:nowrap;text-align:left;z-index:1;margin:0;padding:0;color:#fff}
 .vh-glass-sidebar .ic{flex:0 0 44px;width:44px;display:grid;place-items:center;transition:transform .2s}
 .vh-glass-sidebar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -1448,14 +1448,14 @@ aside.side.vh-glass-sidebar.mini{width:58px!important;padding:10px!important}
 .vh-glass-sidebar.mini .vh-brand .ic{flex-basis:44px}
 .vh-glass-sidebar.mini .vh-account{border-top:1px solid rgba(255,255,255,.16)}
 /* Conteúdo acompanha a largura real da barra, em desktop e telemóvel */
-body[data-page="home"] header .nav{max-width:none!important;width:calc(100% - 258px)!important;margin-left:258px!important}
-body[data-page="home"] main{width:calc(100% - 258px)!important;max-width:none!important;margin:0 0 0 258px!important;padding-bottom:28px}
-body[data-page="home"].vh-nav-mini header .nav{width:calc(100% - 88px)!important;margin-left:88px!important}
-body[data-page="home"].vh-nav-mini main{width:calc(100% - 88px)!important;margin-left:88px!important}
-body[data-page]:not([data-page="home"]) .top{width:calc(100% - 258px)!important;margin-left:258px!important;padding-left:22px!important;padding-right:22px!important}
-body[data-page]:not([data-page="home"]) .wrap{display:block!important;width:calc(100% - 258px)!important;max-width:none!important;margin:28px 0 30px 258px!important;padding:0 22px 40px!important}
-body[data-page]:not([data-page="home"]).vh-nav-mini .top{width:calc(100% - 88px)!important;margin-left:88px!important}
-body[data-page]:not([data-page="home"]).vh-nav-mini .wrap{width:calc(100% - 88px)!important;margin-left:88px!important}
+body[data-page="home"] header .nav{max-width:none!important;width:calc(100% - 208px)!important;margin-left:208px!important}
+body[data-page="home"] main{width:calc(100% - 208px)!important;max-width:none!important;margin:0 0 0 208px!important;padding-bottom:28px}
+body[data-page="home"].vh-nav-mini header .nav{width:calc(100% - 68px)!important;margin-left:68px!important}
+body[data-page="home"].vh-nav-mini main{width:calc(100% - 68px)!important;margin-left:68px!important}
+body[data-page]:not([data-page="home"]) .top{width:calc(100% - 208px)!important;margin-left:208px!important;padding-left:22px!important;padding-right:22px!important}
+body[data-page]:not([data-page="home"]) .wrap{display:block!important;width:calc(100% - 208px)!important;max-width:none!important;margin:28px 0 30px 208px!important;padding:0 22px 40px!important}
+body[data-page]:not([data-page="home"]).vh-nav-mini .top{width:calc(100% - 68px)!important;margin-left:68px!important}
+body[data-page]:not([data-page="home"]).vh-nav-mini .wrap{width:calc(100% - 68px)!important;margin-left:68px!important}
 nav.bottom,nav.vibe-bottom-nav{display:none!important}
 @media(max-width:760px){
  aside.side.vh-glass-sidebar{display:flex!important}
@@ -1463,9 +1463,9 @@ nav.bottom,nav.vibe-bottom-nav{display:none!important}
  body[data-page="home"] main{width:calc(100% - 104px)!important;margin-left:104px!important;padding-bottom:24px}
  body[data-page]:not([data-page="home"]) .top{width:calc(100% - 104px)!important;margin-left:104px!important;padding:0 12px!important}
  body[data-page]:not([data-page="home"]) .wrap{width:calc(100% - 104px)!important;margin:18px 0 24px 104px!important;padding:0 12px 35px!important}
- body[data-page="home"].vh-nav-mini header .nav,body[data-page="home"].vh-nav-mini main{width:calc(100% - 88px)!important;margin-left:88px!important}
- body[data-page]:not([data-page="home"]).vh-nav-mini .top{width:calc(100% - 88px)!important;margin-left:88px!important}
- body[data-page]:not([data-page="home"]).vh-nav-mini .wrap{width:calc(100% - 88px)!important;margin-left:88px!important}
+ body[data-page="home"].vh-nav-mini header .nav,body[data-page="home"].vh-nav-mini main{width:calc(100% - 68px)!important;margin-left:68px!important}
+ body[data-page]:not([data-page="home"]).vh-nav-mini .top{width:calc(100% - 68px)!important;margin-left:68px!important}
+ body[data-page]:not([data-page="home"]).vh-nav-mini .wrap{width:calc(100% - 68px)!important;margin-left:68px!important}
 }
 @media(max-width:380px){
  body[data-page="home"] header .nav{padding:0 8px!important}
