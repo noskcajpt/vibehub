@@ -151,7 +151,7 @@
       if(!term)continue;
       if(text.includes(term))score+=10;
       else{
-        const expanded=[term,...(aliases[term]||[]).map(normalize)];
+        const aliasKeys=Object.keys(aliases).filter(key=>{const d=editDistance(term,normalize(key));return d===0||(term.length>=7&&d<=1)||(term.length>=10&&d<=2);});const expanded=[term,...aliasKeys.flatMap(key=>aliases[key].map(normalize))];
         let best=0;
         for(const candidate of expanded){
           if(text.includes(candidate)){best=Math.max(best,8);continue;}
