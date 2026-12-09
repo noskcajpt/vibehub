@@ -269,3 +269,49 @@ aside.side.vh-glass-sidebar.vh-nav-idle:focus-within .vh-scroll,
 aside.side.vh-glass-sidebar.vh-nav-idle:focus-within .vh-account,
 aside.side.vh-glass-sidebar.vh-nav-idle:focus-within .vh-logout,
 aside.side.vh-glass-sidebar.vh-nav-idle:focus-within .vh-toggle{opacity:.9!important}
+
+/* Layout global: todas as páginas usam o ecrã inteiro; a navegação sobrepõe-se ao conteúdo */
+html,body{min-height:100%;width:100%;max-width:100%;overflow-x:hidden}
+body[data-page]{min-height:100vh;width:100%;max-width:100%;position:relative}
+body[data-page] main,
+body[data-page] main.content,
+body[data-page] main.wrap,
+body[data-page] .top,
+body[data-page] .wrap{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+body[data-page] main{min-height:100vh;padding-left:12px!important;padding-right:12px!important}
+body[data-page] main.content,
+body[data-page] main.wrap{padding-top:16px!important;padding-bottom:32px!important}
+body[data-page="home"] main{padding-left:6px!important;padding-right:6px!important}
+body[data-page] .top{padding-left:16px!important;padding-right:16px!important}
+body[data-page] .wrap{padding-left:16px!important;padding-right:16px!important}
+aside.side.vh-glass-sidebar{
+  position:fixed!important;left:0!important;z-index:99999!important;
+}
+/* Depois de 5 segundos, a barra inteira quase desaparece sem retirar espaço ao conteúdo */
+aside.side.vh-glass-sidebar.vh-nav-idle{
+  opacity:.025!important;
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  pointer-events:auto!important;
+}
+aside.side.vh-glass-sidebar.vh-nav-idle .vh-brand,
+aside.side.vh-glass-sidebar.vh-nav-idle .vh-search,
+aside.side.vh-glass-sidebar.vh-nav-idle .vh-scroll,
+aside.side.vh-glass-sidebar.vh-nav-idle .vh-account,
+aside.side.vh-glass-sidebar.vh-nav-idle .vh-logout,
+aside.side.vh-glass-sidebar.vh-nav-idle .vh-toggle{opacity:1!important}
+aside.side.vh-glass-sidebar.vh-nav-idle:hover,
+aside.side.vh-glass-sidebar.vh-nav-idle:focus-within{opacity:1!important}
+@media(max-width:760px){
+  body[data-page] main{padding-left:5px!important;padding-right:5px!important}
+  body[data-page] .top{padding-left:10px!important;padding-right:10px!important}
+  body[data-page] .wrap{padding-left:8px!important;padding-right:8px!important}
+}
