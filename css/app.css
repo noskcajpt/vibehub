@@ -2086,3 +2086,21 @@ body[data-page="home"] .tabs.home-only{
   transform:translateX(-50%)!important;
   z-index:100001!important;
 }
+
+
+/* VIBEHUB — alinhar a publicação à margem esquerda sem mover a margem direita */
+@media(max-width:760px){
+  body[data-page="home"] #feed.feed>.post-card{
+    box-sizing:border-box!important;
+    width:calc(100% + 12px)!important;
+    max-width:none!important;
+    margin-left:-12px!important;
+    margin-right:0!important;
+  }
+  body[data-page="home"] #feed.feed>.post-card .post-media,
+  body[data-page="home"] #feed.feed>.post-card .post-content{
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:100%!important;
+  }
+}
