@@ -96,7 +96,7 @@ async function init(){
   const [adminCheck,moderatorCheck]=await withTimeout(Promise.all([db.rpc("vh_is_admin"),db.rpc("vh_is_moderator")]),12000,"Tempo limite ao verificar permissões. Atualiza a página.");
   if(adminCheck.error||moderatorCheck.error){status.textContent="Erro ao verificar permissões: "+(adminCheck.error?.message||moderatorCheck.error?.message);return;}
   role=adminCheck.data===true?"admin":moderatorCheck.data===true?"moderator":"user";
-  if(role!=="admin"&&role!=="moderator"){status.textContent="Esta conta não tem permissões de administração. Confirma que entraste na conta Pampas.";return;}
+  if(role!=="admin"&&role!=="moderator"){status.textContent="Esta conta não tem permissões de administração. Confirma que estás na conta correta.";return;}
   status.textContent=role==="admin"?"Sessão de administrador. Podes moderar conteúdos e gerir papéis.":"Sessão de moderador. Podes moderar conteúdos.";
   await loadPostsAndComments();
   if(role==="admin"){$("rolePanel").hidden=false;await loadUsers();}
