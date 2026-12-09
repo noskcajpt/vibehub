@@ -2449,3 +2449,20 @@ body[data-page="home"] #feed .vh-video-mute .vh-sound{display:none}
 body[data-page="home"] #feed .vh-video-mute.is-unmuted .vh-sound{display:block}
 body[data-page="home"] #feed .post-card,
 body[data-page="home"] #feed .post-media img{cursor:default!important}
+
+
+/* HOME NAV: apenas botão fechado ou menu completo aberto; sem modo mini/invisível. */
+body[data-page="home"] aside.side.vh-glass-sidebar{display:none!important}
+body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  pointer-events:auto!important;position:fixed!important;left:8px!important;top:38px!important;
+  bottom:38px!important;width:230px!important;z-index:100002!important;
+  transform:none!important;
+}
+body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar.mini{
+  width:230px!important;
+}
+body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar.vh-nav-idle{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+}
+body[data-page="home"] .vh-home-nav-toggle{z-index:100003!important}
