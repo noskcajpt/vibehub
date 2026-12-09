@@ -2396,3 +2396,30 @@ body[data-page="home"] #feed.feed>.post-card{
   margin-left:auto!important;
   margin-right:auto!important;
 }
+
+
+/* HOME: botão flutuante abre a barra lateral original como camada sobreposta.
+   A barra fechada não ocupa espaço e o feed mantém as suas dimensões próprias. */
+body[data-page="home"] aside.side.vh-glass-sidebar{display:none!important}
+body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar{
+  display:flex!important;position:fixed!important;left:8px!important;top:38px!important;
+  bottom:38px!important;width:230px!important;height:auto!important;z-index:100002!important;
+}
+body[data-page="home"] .vh-home-nav-toggle{
+  position:fixed!important;top:66px!important;left:10px!important;z-index:100003!important;
+  display:grid!important;place-items:center!important;width:44px!important;height:44px!important;
+  padding:0!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:14px!important;
+  color:#fff!important;background:rgba(25,23,36,.82)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(145%)!important;backdrop-filter:blur(18px) saturate(145%)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.12)!important;cursor:pointer!important;
+}
+body[data-page="home"] .vh-home-nav-toggle svg{
+  width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;
+  stroke-width:2!important;stroke-linecap:round!important;
+}
+body[data-page="home"].vh-home-nav-open .vh-home-nav-toggle{left:248px!important}
+@media(max-width:760px){
+  body[data-page="home"] .vh-home-nav-toggle{top:64px!important;left:10px!important}
+  body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar{left:8px!important;top:38px!important;bottom:38px!important;width:230px!important}
+  body[data-page="home"].vh-home-nav-open .vh-home-nav-toggle{left:248px!important}
+}
