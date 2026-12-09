@@ -387,36 +387,29 @@ function renderPost(post){
   const access=post.access_type==="premium" || post.access_type==="exclusive";
   const mediaUrl=access ? post.displayMediaUrl : post.media_url;
   const isVideo=post.media_type==="video" || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(mediaUrl||"");
+  const creatorHead=`<div class="post-head creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')"><div class="avatar">${avatar}</div><div class="creator-meta"><div class="creator-name">${esc(post.creatorName||"Criador")}</div><div class="creator-handle">${esc(post.creatorUsername?"@"+post.creatorUsername.replace(/^@/,""):"")}</div></div></div>`;
   let media="";
 
   if(access && !mediaUrl){
     media=post.preview_url
-      ? `<div class="post-media premium-preview" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')"><img src="${esc(post.preview_url)}" alt="Pré-visualização desfocada de conteúdo Premium"><div class="premium-preview-overlay"><div class="premium-preview-lock">🔒</div><strong>Conteúdo Premium</strong><span>Desbloqueia para ver esta publicação</span></div></div>`
-      : `<div class="post-media premium-media" style="display:grid;place-items:center;min-height:180px;background:#171321;color:#d9c8ff"><div style="text-align:center;padding:24px"><div style="font-size:30px">🔒</div><strong>Conteúdo Premium</strong><div style="font-size:13px;margin-top:6px;color:#b9abc9">Desbloqueia para ver esta publicação</div></div></div>`;
+      ? `<div class="post-media premium-preview" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')"><img src="${esc(post.preview_url)}" alt="Pré-visualização desfocada de conteúdo Premium"><div class="premium-preview-overlay"><div class="premium-preview-lock">🔒</div><strong>Conteúdo Premium</strong><span>Desbloqueia para ver esta publicação</span></div>${creatorHead}</div>`
+      : `<div class="post-media premium-media" style="display:grid;place-items:center;min-height:180px;background:#171321;color:#d9c8ff"><div style="text-align:center;padding:24px"><div style="font-size:30px">🔒</div><strong>Conteúdo Premium</strong><div style="font-size:13px;margin-top:6px;color:#b9abc9">Desbloqueia para ver esta publicação</div></div>${creatorHead}</div>`;
   }else if(mediaUrl){
     media=isVideo
-      ? `<div class="post-media" onclick="event.stopPropagation();openPost('${esc(post.id)}')"><video preload="metadata" muted loop playsinline src="${esc(mediaUrl)}"></video>${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}</div>`
-      : `<div class="post-media" onclick="event.stopPropagation();openPost('${esc(post.id)}')"><img src="${esc(mediaUrl)}" alt="${esc(post.title||"Publicação")}">${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}</div>`;
+      ? `<div class="post-media" onclick="event.stopPropagation();openPost('${esc(post.id)}')"><video preload="metadata" muted loop playsinline src="${esc(mediaUrl)}"></video>${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}${creatorHead}</div>`
+      : `<div class="post-media" onclick="event.stopPropagation();openPost('${esc(post.id)}')"><img src="${esc(mediaUrl)}" alt="${esc(post.title||"Publicação")}">${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}${creatorHead}</div>`;
   }
 
-  const price=access && post.price!=null ? `<div class="creator-handle" style="margin-top:5px">${Number(post.price).toFixed(2).replace(".",",")} € · compra individual</div>` : "";
+  const price=access && post.price!=null ? `<span class="post-price">${Number(post.price).toFixed(2).replace(".",",")} € · compra individual</span>` : "";
   return `
     <article id="post-${esc(post.id)}" class="post-card ${access?"premium-post":""}" onclick="openPost('${esc(post.id)}')">
       ${media}
       <div class="post-content">
-        <div class="post-head">
-          <div class="avatar creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')">${avatar}</div>
-          <div class="creator-meta creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')">
-            <div class="creator-name">${esc(post.creatorName||"Criador")}</div>
-            <div class="creator-handle">${esc(post.creatorUsername?"@"+post.creatorUsername.replace(/^@/,""):"")}</div>
-          </div>
-        </div>
-        <h2 class="post-title">${esc(post.title||"Sem título")}</h2>
-        ${price}
+        <div class="post-caption"><strong class="caption-name">${esc(post.creatorName||"Criador")}</strong><span class="caption-text">${esc(post.title||"Sem título")}</span></div>
+        <div class="post-caption-footer">${price}${access ? `<button class="btn primary access-action" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')">${mediaUrl?"Ver conteúdo":"Obter acesso"}</button>` : ""}</div>
         <div class="actions">
           <button class="${post.likedByMe?"liked":""}" onclick="event.stopPropagation();toggleLike(this,'${esc(post.id)}')" aria-label="Gostar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0-2.7-2-4.8-4.6-4.8-1.7 0-3.3.9-4.2 2.3C11.1 4.9 9.5 4 7.8 4 5.2 4 3.2 6.1 3.2 8.8c0 5.2 4.8 8.2 8.8 11.2 4-3 8.8-6 8.8-11.2Z"/></svg><span class="like-count">${Number(post.likeCount||0)}</span></button>
           <button onclick="event.stopPropagation();openComments('${esc(post.id)}')" aria-label="Comentários"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.6-.8L4 20l1.2-3.8A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/></svg><span>${Number(post.commentCount||0)}</span></button>
-          ${access ? `<button class="btn primary access-action" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')">${mediaUrl?"Ver conteúdo":"Obter acesso"}</button>` : ""}
           <button class="share-icon" onclick="event.stopPropagation();sharePost('${esc(post.id)}')" aria-label="Partilhar" title="Partilhar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.2"></circle><circle cx="6" cy="12" r="2.2"></circle><circle cx="18" cy="19" r="2.2"></circle><path d="M8 11l7.8-4.2M8 13l7.8 4.2"></path></svg></button>
         </div>
       </div>
