@@ -1468,7 +1468,7 @@ async function savePostEdit(event,postId){
       if(up.error)throw up.error;
       if(bucket==="premium-media"){
         payload.media_url=path;
-        previewPath=`premium-previews/${currentUser.id}/${stamp}-edit-preview.jpg`;
+        previewPath=`${currentUser.id}/premium-previews/${stamp}-edit-preview.jpg`;
         msg.textContent="A preparar pré-visualização desfocada...";
         payload.preview_url=await uploadPremiumPreview(file,previewPath);
       }else{
@@ -1614,7 +1614,7 @@ async function createPost(event){
 
     let media_url=filePath,preview_url=null;
     if(access_type==="premium"){
-      previewPath=`premium-previews/${currentUser.id}/${stamp}-preview.jpg`;
+      previewPath=`${currentUser.id}/premium-previews/${stamp}-preview.jpg`;
       msg.textContent="A preparar pré-visualização desfocada...";
       preview_url=await uploadPremiumPreview(file,previewPath);
     }else{
