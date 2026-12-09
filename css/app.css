@@ -2278,3 +2278,93 @@ body[data-page="home"] #feed.feed>.post-card .post-content{
   body[data-page="home"] main{padding:12px 10px 32px!important}
   body[data-page="home"] #feed.feed>.post-card{width:100%!important;max-width:100%!important}
 }
+
+
+/* FEED COMPACTO — apresentação inspirada no Instagram */
+body[data-page="home"] #feed.feed{gap:14px!important}
+body[data-page="home"] #feed.feed>.post-card{
+  border-radius:14px!important;
+  overflow:hidden!important;
+}
+body[data-page="home"] #feed.feed>.post-card .post-media{
+  position:relative!important;
+  width:100%!important;
+  max-height:520px!important;
+  overflow:hidden!important;
+  background:#080a0d!important;
+}
+body[data-page="home"] #feed.feed>.post-card .post-media>img,
+body[data-page="home"] #feed.feed>.post-card .post-media>video{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  max-height:520px!important;
+  object-fit:contain!important;
+}
+body[data-page="home"] #feed.feed>.post-card .post-head{
+  position:absolute!important;
+  top:10px!important;
+  left:10px!important;
+  z-index:5!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  margin:0!important;
+  padding:6px 10px 6px 6px!important;
+  max-width:calc(100% - 20px)!important;
+  border-radius:999px!important;
+  background:rgba(8,10,13,.68)!important;
+  backdrop-filter:blur(10px)!important;
+  cursor:pointer!important;
+}
+body[data-page="home"] #feed.feed>.post-card .post-head .avatar{
+  width:32px!important;height:32px!important;flex:0 0 32px!important;
+  border:1px solid rgba(255,255,255,.35)!important;
+}
+body[data-page="home"] #feed.feed>.post-card .post-head .creator-name{
+  color:#fff!important;font-size:12px!important;line-height:1.2!important;
+}
+body[data-page="home"] #feed.feed>.post-card .post-head .creator-handle{
+  color:rgba(255,255,255,.78)!important;font-size:10px!important;margin-top:1px!important;
+}
+body[data-page="home"] #feed.feed>.post-card .post-content{
+  padding:10px 13px 8px!important;
+}
+body[data-page="home"] #feed.feed>.post-card .post-caption{
+  display:block!important;
+  margin:0!important;
+  color:#f5f5f7!important;
+  font-size:13px!important;
+  line-height:1.4!important;
+  overflow-wrap:anywhere!important;
+}
+body[data-page="home"] #feed.feed>.post-card .caption-name{
+  font-weight:800!important;margin-right:5px!important;
+}
+body[data-page="home"] #feed.feed>.post-card .caption-text{color:#e3e5e9!important}
+body[data-page="home"] #feed.feed>.post-card .post-caption-footer{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;margin-top:7px!important;min-height:0!important;
+}
+body[data-page="home"] #feed.feed>.post-card .post-price{
+  color:var(--muted)!important;font-size:11px!important;
+}
+body[data-page="home"] #feed.feed>.post-card .access-action{
+  margin:0!important;padding:5px 10px!important;font-size:11px!important;
+  min-height:28px!important;border-radius:8px!important;
+}
+body[data-page="home"] #feed.feed>.post-card .actions{
+  display:flex!important;align-items:center!important;gap:12px!important;
+  margin:8px -13px 0!important;padding:5px 11px!important;
+  min-height:34px!important;border-top:1px solid rgba(255,255,255,.08)!important;
+  background:rgba(255,255,255,.018)!important;
+}
+body[data-page="home"] #feed.feed>.post-card .actions button{
+  display:inline-flex!important;align-items:center!important;gap:5px!important;
+  padding:3px 5px!important;min-height:24px!important;
+  font-size:11px!important;border-radius:6px!important;
+}
+body[data-page="home"] #feed.feed>.post-card .actions button svg{
+  width:15px!important;height:15px!important;
+}
+body[data-page="home"] #feed.feed>.post-card .actions .share-icon{margin-left:auto!important}
