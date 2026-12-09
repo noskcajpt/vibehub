@@ -21,8 +21,7 @@
     ["explorar","explorar.html","search","Explorar"],
     ["criar","criar.html","plus","Criar"],
     ["mensagens","mensagens.html","chat","Mensagens"],
-    ["notificacoes","notificacoes.html","bell","Notificações"],
-    ["perfil","perfil.html","user","O meu perfil"]
+    ["notificacoes","notificacoes.html","bell","Notificações"]
   ];
   const shortcuts = [
     ["monetizacao","monetizacao.html","crown","Monetização"],
@@ -41,7 +40,7 @@
     '<div class="vh-scroll"><nav class="vh-nav" aria-label="Páginas"><h6>PRINCIPAL</h6>'+main.map(link).join("")+
     '<div class="vh-nav-divider"></div><h6>ATALHOS</h6>'+shortcuts.map(link).join("")+
     '<div class="vh-pill" aria-hidden="true"></div></nav></div>'+
-    '<a class="row vh-account" href="perfil.html" data-tip="O meu perfil"><span class="ic"><span class="vh-avatar">V</span></span><span class="txt"><b>A tua conta</b><small>Ver perfil</small></span></a>'+
+    '<button class="row vh-account" type="button" data-tip="O meu perfil" aria-label="Abrir o meu perfil"><span class="ic"><span class="vh-avatar">V</span></span></button>'+
     '<button class="row vh-logout" type="button" data-tip="Terminar sessão"><span class="ic">'+svg("logout")+'</span><span class="txt">Terminar sessão</span></button>';
 
   const items=[...bar.querySelectorAll(".vh-item")];
@@ -72,7 +71,22 @@
   }
 
   const account=bar.querySelector(".vh-account");
-  if(account&&page==="perfil")account.classList.add("current-account");
+  const accountAvatar=bar.querySelector(".vh-avatar");
+  const refreshAccountAvatar=async()=>{
+    try{
+      const session=await window.vibeSession?.();
+      if(!session?.user||!db){accountAvatar.textContent="V";return;}
+      const {data}=await db.from("profiles").select("display_name,name,username,avatar_url").eq("id",session.user.id).maybeSingle();
+      const label=data?.display_name||data?.name||data?.username||"V";
+      accountAvatar.innerHTML=data?.avatar_url?'<img src="'+String(data.avatar_url).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" alt="">':String(label).trim().split(/\\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+    }catch(_){accountAvatar.textContent="V";}
+  };
+  refreshAccountAvatar();
+  window.addEventListener("vh:profile-updated",refreshAccountAvatar);
+  account.addEventListener("click",()=>{
+    if(typeof window.openMyProfile==="function") window.openMyProfile();
+    else location.href="perfil.html";
+  });
   const pill=bar.querySelector(".vh-pill"),tip=document.createElement("div");tip.className="vh-tip";tip.setAttribute("role","tooltip");document.body.appendChild(tip);
   let active=items.find(a=>a.dataset.pageLink===page)||null;
   const movePill=()=>{if(!active||active.hidden){pill.style.opacity="0";return;}pill.style.transform="translateY("+active.offsetTop+"px)";pill.style.opacity="1";};
