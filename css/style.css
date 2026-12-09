@@ -31,7 +31,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
  .chat-compose{padding:10px;gap:7px}
  .chat-compose .field{font-size:16px}
  .chat-compose .btn{padding:9px 12px}
- .footer{padding-bottom:68px}
+ .footer{padding-bottom:88px}
 }
 @media(max-width:380px){
  .top-actions .muted{display:none}
@@ -40,8 +40,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 
 /* VIBEHUB GLASS NAV — menu lateral e navegação móvel */
-body[data-page] .top{margin-left:208px;width:calc(100% - 208px);padding-left:22px;padding-right:22px}
-body[data-page] .wrap{display:block;margin:28px 22px 30px 208px;max-width:none;padding:0 22px 100px}
+body[data-page] .top{margin-left:258px;width:calc(100% - 258px);padding-left:22px;padding-right:22px}
+body[data-page] .wrap{display:block;margin:28px 22px 30px 258px;max-width:none;padding:0 22px 100px}
 .side.glass-sidebar{
  position:fixed;left:14px;top:12px;bottom:12px;width:230px;height:auto;margin:0;
  display:flex;flex-direction:column;gap:8px;padding:12px;
@@ -114,7 +114,7 @@ body[data-page].nav-mini .wrap{margin-left:104px}
 
 
 /* VIBEHUB — sidebar glass fiel ao ficheiro de referência */
-aside.side.vh-glass-sidebar{position:fixed!important;left:14px!important;top:12px!important;bottom:12px!important;width:180px!important;height:auto!important;margin:0!important;padding:10px!important;
+aside.side.vh-glass-sidebar{position:fixed!important;left:14px!important;top:38px!important;bottom:38px!important;width:230px!important;height:auto!important;margin:0!important;padding:10px!important;
  display:flex!important;flex-direction:column!important;gap:0!important;
  border:1px solid rgba(255,255,255,.20)!important;border-radius:28px!important;
  background:rgba(255,255,255,.075)!important;
@@ -122,7 +122,7 @@ aside.side.vh-glass-sidebar{position:fixed!important;left:14px!important;top:12p
  box-shadow:0 20px 50px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.16)!important;
  z-index:90!important;overflow:visible!important;transition:width .35s cubic-bezier(.2,.8,.2,1)!important;
 }
-aside.side.vh-glass-sidebar.mini{width:48px!important;padding:10px!important}
+aside.side.vh-glass-sidebar.mini{width:58px!important;padding:10px!important}
 .vh-glass-sidebar .row{position:relative;width:100%;min-height:38px;display:flex;align-items:center;border-radius:20px;white-space:nowrap;text-align:left;z-index:1;margin:0;padding:0;color:#fff}
 .vh-glass-sidebar .ic{flex:0 0 44px;width:44px;display:grid;place-items:center;transition:transform .2s}
 .vh-glass-sidebar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -159,14 +159,14 @@ aside.side.vh-glass-sidebar.mini{width:48px!important;padding:10px!important}
 .vh-glass-sidebar.mini .vh-brand .ic{flex-basis:44px}
 .vh-glass-sidebar.mini .vh-account{border-top:1px solid rgba(255,255,255,.16)}
 /* Conteúdo acompanha a largura real da barra, em desktop e telemóvel */
-body[data-page="home"] header .nav{max-width:none!important;width:calc(100% - 208px)!important;margin-left:208px!important}
-body[data-page="home"] main{width:calc(100% - 208px)!important;max-width:none!important;margin:0 0 0 208px!important;padding-bottom:28px}
-body[data-page="home"].vh-nav-mini header .nav{width:calc(100% - 68px)!important;margin-left:68px!important}
-body[data-page="home"].vh-nav-mini main{width:calc(100% - 68px)!important;margin-left:68px!important}
-body[data-page]:not([data-page="home"]) .top{width:calc(100% - 208px)!important;margin-left:208px!important;padding-left:22px!important;padding-right:22px!important}
-body[data-page]:not([data-page="home"]) .wrap{display:block!important;width:calc(100% - 208px)!important;max-width:none!important;margin:28px 0 30px 208px!important;padding:0 22px 40px!important}
-body[data-page]:not([data-page="home"]).vh-nav-mini .top{width:calc(100% - 68px)!important;margin-left:68px!important}
-body[data-page]:not([data-page="home"]).vh-nav-mini .wrap{width:calc(100% - 68px)!important;margin-left:68px!important}
+body[data-page="home"] header .nav{max-width:none!important;width:calc(100% - 258px)!important;margin-left:258px!important}
+body[data-page="home"] main{width:calc(100% - 258px)!important;max-width:none!important;margin:0 0 0 258px!important;padding-bottom:28px}
+body[data-page="home"].vh-nav-mini header .nav{width:calc(100% - 88px)!important;margin-left:88px!important}
+body[data-page="home"].vh-nav-mini main{width:calc(100% - 88px)!important;margin-left:88px!important}
+body[data-page]:not([data-page="home"]) .top{width:calc(100% - 258px)!important;margin-left:258px!important;padding-left:22px!important;padding-right:22px!important}
+body[data-page]:not([data-page="home"]) .wrap{display:block!important;width:calc(100% - 258px)!important;max-width:none!important;margin:28px 0 30px 258px!important;padding:0 22px 40px!important}
+body[data-page]:not([data-page="home"]).vh-nav-mini .top{width:calc(100% - 88px)!important;margin-left:88px!important}
+body[data-page]:not([data-page="home"]).vh-nav-mini .wrap{width:calc(100% - 88px)!important;margin-left:88px!important}
 nav.bottom,nav.vibe-bottom-nav{display:none!important}
 @media(max-width:760px){
  aside.side.vh-glass-sidebar{display:flex!important}
@@ -174,9 +174,9 @@ nav.bottom,nav.vibe-bottom-nav{display:none!important}
  body[data-page="home"] main{width:calc(100% - 104px)!important;margin-left:104px!important;padding-bottom:24px}
  body[data-page]:not([data-page="home"]) .top{width:calc(100% - 104px)!important;margin-left:104px!important;padding:0 12px!important}
  body[data-page]:not([data-page="home"]) .wrap{width:calc(100% - 104px)!important;margin:18px 0 24px 104px!important;padding:0 12px 35px!important}
- body[data-page="home"].vh-nav-mini header .nav,body[data-page="home"].vh-nav-mini main{width:calc(100% - 68px)!important;margin-left:68px!important}
- body[data-page]:not([data-page="home"]).vh-nav-mini .top{width:calc(100% - 68px)!important;margin-left:68px!important}
- body[data-page]:not([data-page="home"]).vh-nav-mini .wrap{width:calc(100% - 68px)!important;margin-left:68px!important}
+ body[data-page="home"].vh-nav-mini header .nav,body[data-page="home"].vh-nav-mini main{width:calc(100% - 88px)!important;margin-left:88px!important}
+ body[data-page]:not([data-page="home"]).vh-nav-mini .top{width:calc(100% - 88px)!important;margin-left:88px!important}
+ body[data-page]:not([data-page="home"]).vh-nav-mini .wrap{width:calc(100% - 88px)!important;margin-left:88px!important}
 }
 @media(max-width:380px){
  body[data-page="home"] header .nav{padding:0 8px!important}
