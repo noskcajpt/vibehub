@@ -1891,3 +1891,72 @@ body[data-page="home"] #feed.feed .post-card .post-content{
 body[data-page="home"] #feed.feed .post-card:not(:has(.post-media)) .post-content{
   min-height:180px!important;
 }
+
+
+/* FEED NORMAL — repor o cartão quadrado original, com imagem e informação em duas áreas */
+body[data-page="home"] #feed.feed{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  width:100%!important;
+  max-width:800px!important;
+  margin:0 auto!important;
+  padding:0!important;
+  gap:16px!important;
+}
+body[data-page="home"] #feed.feed>.post-card:not(.premium-post){
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:800px!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:1 / 1!important;
+  margin:0 auto!important;
+  padding:0!important;
+  border-radius:18px!important;
+  overflow:hidden!important;
+}
+body[data-page="home"] #feed.feed>.post-card:not(.premium-post) .post-media{
+  position:relative!important;
+  inset:auto!important;
+  display:block!important;
+  flex:0 0 50%!important;
+  width:100%!important;
+  height:50%!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+  overflow:hidden!important;
+}
+body[data-page="home"] #feed.feed>.post-card:not(.premium-post) .post-media img,
+body[data-page="home"] #feed.feed>.post-card:not(.premium-post) .post-media video{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-height:none!important;
+  object-fit:cover!important;
+}
+body[data-page="home"] #feed.feed>.post-card:not(.premium-post) .post-content{
+  position:relative!important;
+  inset:auto!important;
+  display:flex!important;
+  flex:0 0 50%!important;
+  flex-direction:column!important;
+  justify-content:flex-start!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:50%!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-y:auto!important;
+  padding:0 20px 15px!important;
+  background:var(--card)!important;
+}
+aside.side.vh-glass-sidebar{
+  left:8px!important;
+  top:38px!important;
+  bottom:38px!important;
+}
