@@ -1495,3 +1495,15 @@ nav.bottom,nav.vibe-bottom-nav{display:none!important}
 /* Indicador de mensagens não lidas na navegação principal */
 .vh-glass-sidebar .vh-message-dot{position:absolute;left:34px;top:7px;width:9px;height:9px;border-radius:50%;background:#a78bfa;border:2px solid #171522;box-shadow:0 0 10px rgba(167,139,250,.8);z-index:3}
 .vh-glass-sidebar .vh-message-dot[hidden]{display:none!important}
+
+/* Mesmos controlos da navegação nas páginas principal e secundárias */
+/* Navegação VibeHub — organização aprovada */
+.vh-glass-sidebar .vh-nav-divider{height:1px;background:rgba(255,255,255,.16);margin:10px 12px 7px}
+.vh-glass-sidebar .vh-logout{width:100%;min-height:42px;margin-top:8px;padding:0 12px;border:1px solid rgba(255,255,255,.18);border-radius:15px;background:rgba(255,255,255,.035);color:#fff;cursor:pointer;font:inherit;text-align:left}
+.vh-glass-sidebar .vh-logout:hover{background:rgba(124,92,255,.18);border-color:rgba(167,139,250,.5)}
+.vh-glass-sidebar .vh-logout .txt{font-size:13px}
+.vh-glass-sidebar .vh-item[data-page-link="admin"][hidden]{display:none!important}
+.vh-glass-sidebar .vh-item[data-page-link="admin"] .ic{color:#c7baff}
+.vh-glass-sidebar.mini .vh-logout{justify-content:center;padding:0}
+.vh-glass-sidebar.mini .vh-logout .txt{display:none}
+
