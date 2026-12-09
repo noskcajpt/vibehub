@@ -35,7 +35,6 @@
 
   let homeScrollY = 0;
   const lockHomeBackground = () => {
-    if (page !== "home") return;
     homeScrollY = window.scrollY || window.pageYOffset || 0;
     document.documentElement.style.overflow = "hidden";
     document.body.style.position = "fixed";
@@ -45,7 +44,6 @@
     document.body.style.width = "100%";
   };
   const unlockHomeBackground = () => {
-    if (page !== "home") return;
     document.documentElement.style.overflow = "";
     document.body.style.position = "";
     document.body.style.top = "";
@@ -66,10 +64,10 @@
     '<button class="row vh-logout" type="button" data-tip="Terminar sessão"><span class="ic">'+svg("logout")+'</span><span class="txt">Terminar sessão</span></button>';
 
   // Na página inicial, remover por completo a seta antiga de recolher/expandir.
-  if(page==="home") bar.querySelector(".vh-toggle")?.remove();
+  bar.querySelector(".vh-toggle")?.remove();
 
-  // Na página inicial, a navegação original abre apenas quando o botão flutuante é acionado.
-  const homeNavToggle = page === "home" ? document.createElement("button") : null;
+  // Em todas as páginas, a navegação original abre como camada sobreposta através do botão flutuante.
+  const homeNavToggle = document.createElement("button");
   if (homeNavToggle) {
     homeNavToggle.type = "button";
     homeNavToggle.className = "vh-home-nav-toggle";
@@ -227,14 +225,10 @@
     bar.classList.remove("vh-nav-idle");
     if(navIdleTimer)clearTimeout(navIdleTimer);
     navIdleTimer=window.setTimeout(()=>{
-      if(page==="home"){
-        closeHomeNav();
-        bar.classList.remove("vh-nav-idle","mini");
-        bar.style.setProperty("width","230px","important");
-        document.body.classList.remove("vh-nav-mini");
-      }else{
-        bar.classList.add("vh-nav-idle");
-      }
+      closeHomeNav();
+      bar.classList.remove("vh-nav-idle","mini");
+      bar.style.setProperty("width","230px","important");
+      document.body.classList.remove("vh-nav-mini");
     },10000);
   };
   // Só a interação direta com a própria barra a faz reaparecer.
@@ -242,14 +236,14 @@
     bar.addEventListener(evt,showNav,{passive:true});
   });
   const closeHomeNav=()=>{
-    if(page!=="home"||!document.body.classList.contains("vh-home-nav-open"))return;
+    if(!document.body.classList.contains("vh-home-nav-open"))return;
     document.body.classList.remove("vh-home-nav-open");
     unlockHomeBackground();
     homeNavToggle?.setAttribute("aria-expanded","false");
     homeNavToggle?.setAttribute("aria-label","Abrir navegação");
     if(navIdleTimer)clearTimeout(navIdleTimer);
   };
-  if(page==="home"){
+  {
     document.addEventListener("pointerdown",event=>{
       if(document.body.classList.contains("vh-home-nav-open") && !bar.contains(event.target)){
         closeHomeNav();
