@@ -2585,3 +2585,13 @@ body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar .vh-scroll{
   overscroll-behavior:contain!important;
   touch-action:pan-y!important;
 }
+
+
+/* FULLSCREEN HOME — o início e o feed expandem até às quatro margens do ecrã. */
+html,body{width:100%;max-width:100%;min-height:100%;margin:0!important;overflow-x:hidden!important}
+body[data-page="home"]{width:100%;min-height:100vh;min-height:100dvh}
+body[data-page="home"]>main{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;min-height:100vh;min-height:100dvh;margin:0!important;padding:0 8px 28px!important}
+body[data-page="home"] #feed.feed{width:100%!important;max-width:none!important;min-width:0!important;margin-left:0!important;margin-right:0!important}
+body[data-page="home"] #feed.feed>.post-card{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+body[data-page="home"] .guest-gate{width:100%;max-width:none;min-height:100dvh}
+@media(max-width:760px){body[data-page="home"]>main{padding:0 5px 24px!important}body[data-page="home"] #feed.feed,body[data-page="home"] #feed.feed>.post-card{width:100%!important;max-width:none!important}}
