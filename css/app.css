@@ -1345,7 +1345,7 @@ main{
 
 
 /* VIBEHUB GLASS NAV — barra lateral */
-.vibe-glass-sidebar{position:fixed;left:14px;top:12px;bottom:12px;width:250px;padding:12px;display:flex;flex-direction:column;gap:8px;border:1px solid rgba(255,255,255,.16);border-radius:26px;background:rgba(255,255,255,.055);-webkit-backdrop-filter:blur(22px) saturate(145%);backdrop-filter:blur(22px) saturate(145%);box-shadow:0 20px 50px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.10);z-index:55}
+.vibe-glass-sidebar{position:fixed;left:14px;top:12px;bottom:12px;width:230px;padding:12px;display:flex;flex-direction:column;gap:8px;border:1px solid rgba(255,255,255,.16);border-radius:26px;background:rgba(255,255,255,.055);-webkit-backdrop-filter:blur(22px) saturate(145%);backdrop-filter:blur(22px) saturate(145%);box-shadow:0 20px 50px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.10);z-index:55}
 .vibe-glass-sidebar .glass-sidebar-brand{height:48px;display:flex;align-items:center;gap:10px;padding:0 4px 8px;flex-shrink:0}
 .vibe-glass-sidebar .glass-mark{width:36px;height:36px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#987fff,#6543df);font-weight:950;color:#fff;box-shadow:0 5px 18px rgba(124,92,255,.32)}
 .vibe-glass-sidebar .glass-brand-copy{display:grid;gap:1px;min-width:0;flex:1}
@@ -1367,8 +1367,8 @@ body.nav-mini .vibe-glass-sidebar .glass-nav-search{justify-content:center;paddi
 body.nav-mini .vibe-glass-sidebar a{justify-content:center;padding:0}
 body.nav-mini .vibe-glass-sidebar a span{width:auto;flex-basis:auto}
 body.nav-mini .vibe-glass-sidebar .glass-collapse{margin-left:auto}
-body[data-page="home"] header .nav{max-width:none;width:calc(100% - 278px);margin-left:278px}
-body[data-page="home"] main{width:calc(100% - 278px);max-width:none;margin-left:278px;margin-right:0}
+body[data-page="home"] header .nav{max-width:none;width:calc(100% - 258px);margin-left:258px}
+body[data-page="home"] main{width:calc(100% - 258px);max-width:none;margin-left:258px;margin-right:0}
 body[data-page="home"].nav-mini header .nav{width:calc(100% - 104px);margin-left:104px}
 body[data-page="home"].nav-mini main{width:calc(100% - 104px);margin-left:104px}
 .vibe-bottom-nav{display:none}
@@ -1405,7 +1405,7 @@ body[data-page="home"].nav-mini main{width:calc(100% - 104px);margin-left:104px}
 /* VIBEHUB — sidebar glass fiel ao ficheiro de referência */
 aside.side.vh-glass-sidebar{
  position:fixed!important;left:14px!important;top:12px!important;bottom:12px!important;
- width:250px;height:auto!important;margin:0!important;padding:10px!important;
+ width:230px;height:auto!important;margin:0!important;padding:10px!important;
  display:flex!important;flex-direction:column!important;gap:0!important;
  border:1px solid rgba(255,255,255,.20)!important;border-radius:28px!important;
  background:rgba(255,255,255,.075)!important;
@@ -1450,12 +1450,12 @@ aside.side.vh-glass-sidebar.mini{width:66px!important;padding:10px!important}
 .vh-glass-sidebar.mini .vh-brand .ic{flex-basis:44px}
 .vh-glass-sidebar.mini .vh-account{border-top:1px solid rgba(255,255,255,.16)}
 /* Conteúdo acompanha a largura real da barra, em desktop e telemóvel */
-body[data-page="home"] header .nav{max-width:none!important;width:calc(100% - 278px)!important;margin-left:278px!important}
-body[data-page="home"] main{width:calc(100% - 278px)!important;max-width:none!important;margin:0 0 0 278px!important;padding-bottom:28px}
+body[data-page="home"] header .nav{max-width:none!important;width:calc(100% - 258px)!important;margin-left:258px!important}
+body[data-page="home"] main{width:calc(100% - 258px)!important;max-width:none!important;margin:0 0 0 258px!important;padding-bottom:28px}
 body[data-page="home"].vh-nav-mini header .nav{width:calc(100% - 104px)!important;margin-left:104px!important}
 body[data-page="home"].vh-nav-mini main{width:calc(100% - 104px)!important;margin-left:104px!important}
-body[data-page]:not([data-page="home"]) .top{width:calc(100% - 278px)!important;margin-left:278px!important;padding-left:22px!important;padding-right:22px!important}
-body[data-page]:not([data-page="home"]) .wrap{display:block!important;width:calc(100% - 278px)!important;max-width:none!important;margin:28px 0 30px 278px!important;padding:0 22px 40px!important}
+body[data-page]:not([data-page="home"]) .top{width:calc(100% - 258px)!important;margin-left:258px!important;padding-left:22px!important;padding-right:22px!important}
+body[data-page]:not([data-page="home"]) .wrap{display:block!important;width:calc(100% - 258px)!important;max-width:none!important;margin:28px 0 30px 258px!important;padding:0 22px 40px!important}
 body[data-page]:not([data-page="home"]).vh-nav-mini .top{width:calc(100% - 104px)!important;margin-left:104px!important}
 body[data-page]:not([data-page="home"]).vh-nav-mini .wrap{width:calc(100% - 104px)!important;margin-left:104px!important}
 nav.bottom,nav.vibe-bottom-nav{display:none!important}
