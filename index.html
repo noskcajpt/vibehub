@@ -6,7 +6,7 @@
 <meta name="google" content="notranslate">
 <title>VibeHub</title>
 
-<link rel="stylesheet" href="css/app.css?v=20261209-search1">
+<link rel="stylesheet" href="css/app.css?v=20261209-feedglass1">
 </head>
 
 <body data-page="home">
@@ -17,18 +17,9 @@
 
     <input id="search" class="search" type="search" placeholder="Pesquisar..." oninput="render()">
 
-    <button id="notificationsBtn" class="header-icon" type="button" title="Notificações" onclick="openNotifications()" style="display:none" aria-label="Notificações">
-      <svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
-      <span id="notificationCount" class="notification-dot"></span>
-    </button>
-
     <div id="authButtons" class="auth-buttons">
       <button class="btn ghost" type="button" onclick="openModal('login')">Entrar</button>
       <button class="btn primary" type="button" onclick="openModal('signup')">Criar conta</button>
-    </div>
-
-    <div id="userArea" class="user-area">
-      <a class="user-profile-btn" href="monetizacao.html" title="Monetização" aria-label="Monetização" style="display:grid;place-items:center;font-weight:800">€</a>
     </div>
   </div>
 </header>
@@ -51,7 +42,7 @@
 
   <div class="tabs home-only">
     <button id="tabAll" class="tab active" onclick="setTab('all')">Para ti</button>
-    <button id="tabFollowing" class="tab" onclick="setTab('following')">A seguir</button>
+    <button id="tabFollowing" class="tab" onclick="setTab('following')">Seguir</button>
     <button id="tabPopular" class="tab" onclick="setTab('popular')">Popular</button>
   </div>
 
