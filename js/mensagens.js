@@ -108,6 +108,10 @@ async function init(){
  const session=await window.vibeSession();user=session?.user||null;
  if(!user){$("peopleList").innerHTML='<div class="chat-empty">Inicia sessão para consultar as tuas mensagens.<br><br><a class="btn primary" href="index.html">Abrir VibeHub</a></div>';return;}
  await loadPeople();
+ // Ao entrar na área de mensagens, limpa o aviso das mensagens novas.
+ const cleared=await db.from("notifications").update({is_read:true})
+  .eq("user_id",user.id).eq("type","message").eq("is_read",false);
+ if(!cleared.error) window.dispatchEvent(new Event("vh:messages-read"));
 }
 init().catch(e=>{notice("Ocorreu um erro ao abrir as mensagens: "+(e.message||"erro desconhecido"),true);});
 })();
