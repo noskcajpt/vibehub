@@ -117,11 +117,11 @@
   const editDistance=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 3;let prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur;}return prev[b.length];};
   const pageCache=new Map();
   let searchTimer=null;
-  const getLabel=el=>normalize(el.getAttribute("data-search")||el.getAttribute("aria-label")||el.getAttribute("title")||el.innerText||el.textContent);
+  const getLabel=el=>normalize(el.getAttribute("data-search")||el.getAttribute("aria-label")||el.getAttribute("title")||el.getAttribute("data-tip")||el.value||el.innerText||el.textContent);
   const collectCurrent=()=>{
     const found=[];
     document.querySelectorAll("button,a,[role=button],input[type=button],input[type=submit]").forEach(el=>{
-      if(el.closest(".vh-glass-sidebar")||el.hidden||el.disabled)return;
+      if(el.closest(".vh-search-results")||el.hidden||el.disabled)return;
       const label=getLabel(el);if(!label||label.length<2)return;
       found.push({label,raw:(el.getAttribute("data-search")||el.getAttribute("aria-label")||el.getAttribute("title")||el.innerText||el.textContent).trim(),page:location.pathname.split("/").pop()||"index.html",current:true,element:el});
     });
@@ -135,7 +135,7 @@
         const html=await response.text();const doc=new DOMParser().parseFromString(html,"text/html");
         const entries=[];
         doc.querySelectorAll("button,a,[role=button],input[type=button],input[type=submit]").forEach(el=>{
-          if(el.closest(".vh-glass-sidebar")||el.hidden||el.disabled)return;
+          if(el.closest(".vh-search-results")||el.hidden||el.disabled)return;
           const raw=el.getAttribute("data-search")||el.getAttribute("aria-label")||el.getAttribute("title")||el.innerText||el.textContent||el.value||"";
           const label=normalize(raw);if(!label||label.length<2)return;
           entries.push({label,raw:String(raw).replace(/\s+/g," ").trim(),page:file,current:false});
