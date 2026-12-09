@@ -6,14 +6,13 @@
     ["mensagens","mensagens.html","✉","Mensagens"],
     ["notificacoes","notificacoes.html","♧","Notificações"],
     ["perfil","perfil.html","◉","Perfil"],
-    ["premium","premium.html","✧","Premium"],
     ["definicoes","definicoes.html","⚙","Definições"]
   ];
-  const page = document.body.dataset.page || (location.pathname.endsWith("index.html") || location.pathname === "/" ? "home" : "");
+  const page = document.body.dataset.page || (location.pathname.endsWith("index.html") || location.pathname === "/" || location.pathname.endsWith("/") ? "home" : "");
   let side = document.querySelector(".side");
   if (!side && page === "home") {
     side = document.createElement("aside");
-    side.className = "side glass-sidebar";
+    side.className = "vibe-glass-sidebar";
     side.setAttribute("aria-label","Navegação principal");
     side.innerHTML = links.map(([key,url,icon,label]) =>
       '<a href="'+url+'" data-link="'+key+'"><span aria-hidden="true">'+icon+'</span><b>'+label+'</b></a>'
@@ -22,6 +21,8 @@
   }
   if (side) {
     side.classList.add("glass-sidebar");
+    const premiumLink = side.querySelector('a[data-link="premium"]');
+    if (premiumLink) premiumLink.remove();
     const brand = document.createElement("div");
     brand.className = "glass-sidebar-brand";
     brand.innerHTML = '<span class="glass-mark">V</span><span class="glass-brand-copy"><strong>VibeHub</strong><small>A tua comunidade</small></span><button class="glass-collapse" type="button" aria-label="Recolher menu" title="Recolher menu">‹</button>';
