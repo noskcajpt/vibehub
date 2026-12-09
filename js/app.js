@@ -377,11 +377,13 @@ function renderPost(post){
   let media="";
 
   if(access && !mediaUrl){
-    media=`<div class="post-media premium-media" style="display:grid;place-items:center;min-height:180px;background:#171321;color:#d9c8ff"><div style="text-align:center;padding:24px"><div style="font-size:30px">🔒</div><strong>Conteúdo Premium</strong><div style="font-size:13px;margin-top:6px;color:#b9abc9">Desbloqueia para ver esta publicação</div></div></div>`;
+    media=post.preview_url
+      ? `<div class="post-media premium-preview" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')"><img src="${esc(post.preview_url)}" alt="Pré-visualização desfocada de conteúdo Premium"><div class="premium-preview-overlay"><div class="premium-preview-lock">🔒</div><strong>Conteúdo Premium</strong><span>Desbloqueia para ver esta publicação</span></div></div>`
+      : `<div class="post-media premium-media" style="display:grid;place-items:center;min-height:180px;background:#171321;color:#d9c8ff"><div style="text-align:center;padding:24px"><div style="font-size:30px">🔒</div><strong>Conteúdo Premium</strong><div style="font-size:13px;margin-top:6px;color:#b9abc9">Desbloqueia para ver esta publicação</div></div></div>`;
   }else if(mediaUrl){
     media=isVideo
-      ? `<div class="post-media ${access?"premium-media":""}" onclick="event.stopPropagation();openPost('${esc(post.id)}')"><video preload="metadata" muted loop playsinline src="${esc(mediaUrl)}"></video>${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}</div>`
-      : `<div class="post-media ${access?"premium-media":""}" onclick="event.stopPropagation();openPost('${esc(post.id)}')"><img src="${esc(mediaUrl)}" alt="${esc(post.title||"Publicação")}">${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}</div>`;
+      ? `<div class="post-media" onclick="event.stopPropagation();openPost('${esc(post.id)}')"><video preload="metadata" muted loop playsinline src="${esc(mediaUrl)}"></video>${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}</div>`
+      : `<div class="post-media" onclick="event.stopPropagation();openPost('${esc(post.id)}')"><img src="${esc(mediaUrl)}" alt="${esc(post.title||"Publicação")}">${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}</div>`;
   }
 
   const price=access && post.price!=null ? `<div class="creator-handle" style="margin-top:5px">${Number(post.price).toFixed(2).replace(".",",")} € · compra individual</div>` : "";
@@ -913,7 +915,9 @@ function postHTML(post){
   const isVideo=post.media_type==="video" || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(mediaUrl||"");
   const media=mediaUrl
     ? `<div class="post-media">${isVideo?`<video controls preload="metadata" src="${esc(mediaUrl)}"></video>`:`<img src="${esc(mediaUrl)}" alt="${esc(post.title||"Publicação")}">`}</div>`
-    : access ? `<div class="post-media premium-media" style="display:grid;place-items:center;min-height:180px"><div style="padding:24px;text-align:center">🔒<br><strong>Conteúdo Premium</strong><p>Compra individual ou assinatura mensal para desbloquear.</p></div></div>` : "";
+    : access && post.preview_url
+      ? `<div class="post-media premium-preview"><img src="${esc(post.preview_url)}" alt="Pré-visualização desfocada de conteúdo Premium"><div class="premium-preview-overlay"><div class="premium-preview-lock">🔒</div><strong>Conteúdo Premium</strong><span>Compra individual ou assinatura mensal para desbloquear.</span></div></div>`
+      : access ? `<div class="post-media premium-media" style="display:grid;place-items:center;min-height:180px"><div style="padding:24px;text-align:center">🔒<br><strong>Conteúdo Premium</strong><p>Compra individual ou assinatura mensal para desbloquear.</p></div></div>` : "";
   return `
     <div class="modal-head"><h2>${esc(post.title||"Publicação")}</h2><button class="close" onclick="closeModal()">×</button></div>
     <article class="post-card">${media}<div class="post-content">
@@ -1450,21 +1454,27 @@ async function savePostEdit(event,postId){
   if(payload.access_type==="premium")payload.price=price;
   else payload.price=null;
   msg.textContent="A guardar...";msg.className="msg";
-  let uploadedBucket=null,uploadedPath=null;
+  let uploadedBucket=null,uploadedPath=null,previewPath=null;
+  if(payload.access_type!=="premium")payload.preview_url=null;
   try{
     if(file){
       if(!file.type.startsWith("image/")&&!file.type.startsWith("video/"))throw new Error("Escolhe uma foto ou vídeo válido.");
+      const stamp=Date.now();
       const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-      const path=`${currentUser.id}/${Date.now()}-edit-${safe}`;
+      const path=`${currentUser.id}/${stamp}-edit-${safe}`;
       const bucket=payload.access_type==="premium"?"premium-media":"media";
       uploadedBucket=bucket;uploadedPath=path;
       const up=await supabaseClient.storage.from(bucket).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
       if(up.error)throw up.error;
       if(bucket==="premium-media"){
         payload.media_url=path;
+        previewPath=`premium-previews/${currentUser.id}/${stamp}-edit-preview.jpg`;
+        msg.textContent="A preparar pré-visualização desfocada...";
+        payload.preview_url=await uploadPremiumPreview(file,previewPath);
       }else{
         const pub=supabaseClient.storage.from("media").getPublicUrl(path);
         payload.media_url=pub.data?.publicUrl||null;
+        payload.preview_url=null;
       }
       payload.media_type=file.type.startsWith("video/")?"video":"image";
       if(!payload.media_url)throw new Error("Não foi possível preparar a mídia.");
@@ -1478,6 +1488,7 @@ async function savePostEdit(event,postId){
     showToast("Publicação atualizada!");
   }catch(e){
     if(uploadedBucket&&uploadedPath)await supabaseClient.storage.from(uploadedBucket).remove([uploadedPath]).catch(()=>{});
+    if(previewPath)await supabaseClient.storage.from("media").remove([previewPath]).catch(()=>{});
     msg.textContent=e.message||"Não foi possível atualizar.";
     msg.className="msg error";
   }
@@ -1527,6 +1538,53 @@ function togglePostPrice(){
   }
 }
 
+async function uploadPremiumPreview(file,previewPath){
+  const objectUrl=URL.createObjectURL(file);
+  let source=null;
+  try{
+    const isVideo=file.type.startsWith("video/");
+    let width=0,height=0;
+    if(isVideo){
+      source=document.createElement("video");
+      source.muted=true;source.playsInline=true;source.preload="auto";
+      source.src=objectUrl;
+      await new Promise((resolve,reject)=>{
+        source.onloadeddata=resolve;
+        source.onerror=()=>reject(new Error("Não foi possível criar a pré-visualização deste vídeo."));
+      });
+      width=source.videoWidth;height=source.videoHeight;
+    }else{
+      source=new Image();
+      source.src=objectUrl;
+      await new Promise((resolve,reject)=>{
+        source.onload=resolve;
+        source.onerror=()=>reject(new Error("Não foi possível criar a pré-visualização desta imagem."));
+      });
+      width=source.naturalWidth;height=source.naturalHeight;
+    }
+    if(!width||!height)throw new Error("A mídia não tem dimensões válidas para a pré-visualização.");
+    const maxSide=640,scale=Math.min(1,maxSide/Math.max(width,height));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(width*scale));
+    canvas.height=Math.max(1,Math.round(height*scale));
+    const ctx=canvas.getContext("2d");
+    if(!ctx)throw new Error("O navegador não conseguiu preparar a pré-visualização.");
+    ctx.filter="blur(18px)";
+    ctx.drawImage(source,0,0,canvas.width,canvas.height);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.72));
+    if(!blob)throw new Error("Não foi possível exportar a pré-visualização.");
+    const {error}=await supabaseClient.storage.from("media").upload(previewPath,blob,{
+      cacheControl:"3600",upsert:false,contentType:"image/jpeg"
+    });
+    if(error)throw error;
+    const {data}=supabaseClient.storage.from("media").getPublicUrl(previewPath);
+    if(!data?.publicUrl)throw new Error("Não foi possível obter a pré-visualização pública.");
+    return data.publicUrl;
+  }finally{
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 async function createPost(event){
   event.preventDefault();
   const msg=document.getElementById("postMsg");
@@ -1542,10 +1600,11 @@ async function createPost(event){
   if(access_type==="premium"&&(!Number.isFinite(price)||price<0.50||price>500)){msg.textContent="Define um preço entre 0,50 € e 500 €.";msg.className="msg error";return;}
 
   msg.textContent="A enviar a mídia...";msg.className="msg";
-  let uploadedBucket=null,uploadedPath=null;
+  let uploadedBucket=null,uploadedPath=null,previewPath=null;
   try{
+    const stamp=Date.now();
     const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-    const filePath=`${currentUser.id}/${Date.now()}-${safeName}`;
+    const filePath=`${currentUser.id}/${stamp}-${safeName}`;
     const bucket=access_type==="premium"?"premium-media":"media";
     uploadedBucket=bucket;uploadedPath=filePath;
     const {error:uploadError}=await supabaseClient.storage.from(bucket).upload(filePath,file,{
@@ -1553,8 +1612,12 @@ async function createPost(event){
     });
     if(uploadError)throw uploadError;
 
-    let media_url=filePath;
-    if(access_type!=="premium"){
+    let media_url=filePath,preview_url=null;
+    if(access_type==="premium"){
+      previewPath=`premium-previews/${currentUser.id}/${stamp}-preview.jpg`;
+      msg.textContent="A preparar pré-visualização desfocada...";
+      preview_url=await uploadPremiumPreview(file,previewPath);
+    }else{
       const {data:publicData}=supabaseClient.storage.from("media").getPublicUrl(filePath);
       media_url=publicData?.publicUrl||null;
       if(!media_url)throw new Error("Não foi possível obter o endereço da mídia.");
@@ -1562,7 +1625,7 @@ async function createPost(event){
 
     msg.textContent="A publicar...";
     const payload={
-      creator_id:currentUser.id,title,description:null,media_url,
+      creator_id:currentUser.id,title,description:null,media_url,preview_url,
       media_type:file.type.startsWith("video/")?"video":"image",
       access_type
     };
@@ -1573,11 +1636,10 @@ async function createPost(event){
     closeModal();
     await carregarPosts();
     render();
-    showToast(access_type==="premium"?"Publicação Premium criada em armazenamento privado.":"Publicação criada!");
+    showToast(access_type==="premium"?"Publicação Premium criada com pré-visualização desfocada.":"Publicação criada!");
   }catch(error){
-    if(uploadedBucket&&uploadedPath){
-      await supabaseClient.storage.from(uploadedBucket).remove([uploadedPath]).catch(()=>{});
-    }
+    if(uploadedBucket&&uploadedPath)await supabaseClient.storage.from(uploadedBucket).remove([uploadedPath]).catch(()=>{});
+    if(previewPath)await supabaseClient.storage.from("media").remove([previewPath]).catch(()=>{});
     msg.textContent=error.message||"Erro ao publicar.";
     msg.className="msg error";
   }
