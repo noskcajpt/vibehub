@@ -53,7 +53,7 @@ async function searchAll(value){
  if(profiles.error||posts.error||comments.error){box.textContent="Erro na pesquisa: "+(profiles.error?.message||posts.error?.message||comments.error?.message);return;}
  const foundProfiles=profiles.data||[],foundPosts=posts.data||[],foundComments=comments.data||[];
  const relatedPostIds=[...new Set(foundComments.map(c=>c.post_id).filter(Boolean))];
- const relatedUserIds=[...new Set(foundComments.map(c=>c.user_id).filter(Boolean))];
+ const relatedUserIds=[...new Set([...foundComments.map(c=>c.user_id),...foundPosts.map(p=>p.creator_id)].filter(Boolean))];
  if(relatedPostIds.length){
   const related=await db.from("posts").select("id,title,description,creator_id,created_at").in("id",relatedPostIds);
   if(!related.error)for(const post of related.data||[])if(!postsCache.some(p=>p.id===post.id))postsCache.push(post);
