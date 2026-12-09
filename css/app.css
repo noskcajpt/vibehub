@@ -1847,3 +1847,47 @@ body[data-page="home"] .post-card .post-media video{
   body[data-page="home"] .feed>.post-card,
   body[data-page="home"] .post-card{width:100vw!important;max-width:100vw!important}
 }
+
+/* FEED — fotografia inteira, largura total e altura proporcional original */
+body[data-page="home"] main{
+  width:100vw!important;max-width:100vw!important;
+  margin:0!important;padding:0!important;
+}
+body[data-page="home"] #feed.feed{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  width:100vw!important;max-width:100vw!important;
+  margin:0!important;padding:0!important;gap:14px!important;
+}
+body[data-page="home"] #feed.feed>.post-card,
+body[data-page="home"] #feed.feed .post-card{
+  display:block!important;box-sizing:border-box!important;
+  width:100vw!important;max-width:100vw!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  aspect-ratio:auto!important;overflow:visible!important;
+  margin:0!important;padding:0!important;border-radius:0!important;
+}
+body[data-page="home"] #feed.feed .post-card .post-media{
+  position:relative!important;inset:auto!important;
+  display:block!important;box-sizing:border-box!important;
+  width:100vw!important;max-width:100vw!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  aspect-ratio:auto!important;overflow:visible!important;
+}
+body[data-page="home"] #feed.feed .post-card .post-media img,
+body[data-page="home"] #feed.feed .post-card .post-media video{
+  display:block!important;box-sizing:border-box!important;
+  width:100vw!important;max-width:100vw!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  aspect-ratio:auto!important;object-fit:contain!important;
+}
+body[data-page="home"] #feed.feed .post-card .post-content{
+  position:relative!important;inset:auto!important;
+  display:block!important;width:100vw!important;max-width:100vw!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;box-sizing:border-box!important;
+  padding:12px 14px 18px!important;
+  background:#0b0d10!important;
+}
+body[data-page="home"] #feed.feed .post-card:not(:has(.post-media)) .post-content{
+  min-height:180px!important;
+}
