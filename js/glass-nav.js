@@ -239,4 +239,20 @@
   syncResponsiveNav();
   window.addEventListener("resize",syncResponsiveNav);
   requestAnimationFrame(()=>requestAnimationFrame(movePill));
+
+  // Separadores fixos: após 30s sem tocar neles ficam 50% transparentes.
+  const homeTabs=document.querySelector("body[data-page='home'] .tabs.home-only");
+  if(homeTabs){
+    let tabsIdleTimer=null;
+    const showTabs=()=>{
+      homeTabs.classList.remove("vh-tabs-idle");
+      if(tabsIdleTimer)clearTimeout(tabsIdleTimer);
+      tabsIdleTimer=window.setTimeout(()=>homeTabs.classList.add("vh-tabs-idle"),30000);
+    };
+    ["pointerdown","touchstart","click","keydown","focusin"].forEach(evt=>{
+      homeTabs.addEventListener(evt,showTabs,{passive:true});
+    });
+    showTabs();
+  }
+
 })();
