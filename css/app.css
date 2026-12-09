@@ -2534,3 +2534,28 @@ body[data-page="home"] aside.side.vh-glass-sidebar{
 body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar{
   transition:opacity .26s ease,transform .26s ease,visibility 0s linear 0s!important;
 }
+
+
+/* HOME NAV — impedir que o fundo role enquanto a navegação está aberta. */
+html:has(body[data-page="home"].vh-home-nav-open),
+body[data-page="home"].vh-home-nav-open{
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+}
+body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar{
+  position:fixed!important;
+  overflow:hidden!important;
+  overscroll-behavior:contain!important;
+  touch-action:pan-y!important;
+}
+body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar .vh-scroll{
+  min-height:0!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  touch-action:pan-y!important;
+}
+body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar > :not(.vh-scroll){
+  flex-shrink:0!important;
+}
