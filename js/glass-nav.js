@@ -145,7 +145,7 @@
     }));
   };
   const scoreEntry=(entry,terms)=>{
-    const text=entry.label+" "+normalize(pageNames[entry.page]||"");
+    const text=entry.label;
     let score=0;
     for(const term of terms){
       if(!term)continue;
@@ -168,7 +168,7 @@
     results.replaceChildren();
     if(!query){results.hidden=true;movePill();return;}
     await loadPageIndex();
-    const all=[...collectCurrent(),...pageFiles.flatMap(file=>pageCache.get(file)||[])];
+    const all=[...collectCurrent(),...pageFiles.flatMap(file=>pageCache.get(file)||[]),...pageFiles.map(file=>({label:normalize(pageNames[file]||file),raw:pageNames[file]||file,page:file,current:false,isPage:true}))];
     const terms=query.split(" ").filter(Boolean);
     const unique=new Map();
     all.forEach(entry=>{
