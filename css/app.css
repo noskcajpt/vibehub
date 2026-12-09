@@ -1507,3 +1507,6 @@ nav.bottom,nav.vibe-bottom-nav{display:none!important}
 .vh-glass-sidebar.mini .vh-logout{justify-content:center;padding:0}
 .vh-glass-sidebar.mini .vh-logout .txt{display:none}
 
+
+/* Remove o contorno nativo do botão de perfil mantendo o separador superior */
+.vh-glass-sidebar .vh-account{border:0;border-top:1px solid rgba(255,255,255,.16)}
