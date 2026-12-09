@@ -439,3 +439,28 @@ body[data-page]:not([data-page="home"]).vh-home-nav-open aside.side.vh-glass-sid
     left:8px!important;top:38px!important;bottom:38px!important;width:230px!important;
   }
 }
+
+
+/* FULLSCREEN GLOBAL — todas as páginas secundárias ocupam o viewport completo. */
+html,body{width:100%;min-width:0;max-width:100%;min-height:100%;margin:0!important;overflow-x:hidden!important}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body[data-page]{width:100%;min-height:100vh;min-height:100dvh}
+body[data-page] .top{flex:0 0 auto;width:100%!important;max-width:none!important;margin:0!important}
+body[data-page] .wrap{display:block!important;flex:1 0 auto;width:100%!important;max-width:none!important;min-height:calc(100vh - 70px);min-height:calc(100dvh - 70px);margin:0!important;padding:24px 16px 36px!important}
+body[data-page] main.content,body[data-page] main.wrap,body[data-page] .wrap>main{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;min-height:100%!important;margin:0!important;padding:0!important}
+body[data-page] .content>*{max-width:none}
+body[data-page] .panel{width:100%!important;max-width:none!important;min-width:0!important}
+body[data-page] .footer{flex:0 0 auto;width:100%;margin-top:auto}
+body[data-page] .grid,body[data-page] .money-grid,body[data-page] .results{width:100%;max-width:none}
+body[data-page] .chat-layout{width:100%;min-height:calc(100dvh - 220px)}
+body[data-page] .chat-layout.chat-open .chat-window{min-height:calc(100dvh - 180px)}
+body[data-page] .chat-layout.chat-open .chat-messages{max-height:none;min-height:0}
+body[data-page] .people{max-height:none;overflow-y:auto}
+body[data-page] .chat-list,body[data-page] .chat-window{min-height:0}
+body[data-page] aside.side.vh-glass-sidebar{position:fixed!important}
+@media(max-width:760px){body[data-page] .wrap{min-height:calc(100vh - 60px);min-height:calc(100dvh - 60px);padding:16px 8px 92px!important}body[data-page] .top{height:60px}body[data-page] .panel{border-radius:15px}body[data-page] .chat-layout{min-height:calc(100dvh - 150px)}body[data-page] .chat-layout.chat-open .chat-window{min-height:calc(100dvh - 100px)}}
+body:not([data-page]){width:100%;min-height:100vh;min-height:100dvh}
+body:not([data-page]) .top{width:100%;max-width:none;margin:0}
+body:not([data-page]) main.wrap{display:block!important;width:100%!important;max-width:none!important;min-height:calc(100vh - 70px);min-height:calc(100dvh - 70px);margin:0!important;padding:24px 16px 40px!important}
+body:not([data-page]) main.wrap>.panel{width:100%!important;max-width:none!important}
+@media(max-width:760px){body:not([data-page]) main.wrap{min-height:calc(100dvh - 60px);padding:16px 8px 28px!important}}
