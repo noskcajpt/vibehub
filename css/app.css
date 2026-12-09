@@ -1577,3 +1577,44 @@ body[data-page="home"] #creatorBox{display:none!important}
  body[data-page="home"] main{padding-left:6px!important;padding-right:6px!important}
  body[data-page="home"] .feed,body[data-page="home"] .post-card{width:100%!important}
 }
+
+
+/* FEED — conteúdo da publicação ocupa toda a área do cartão */
+body[data-page="home"] .post-card:not(.premium-post){
+  position:relative!important;
+  display:block!important;
+  overflow:hidden!important;
+  background:#08090c!important;
+}
+body[data-page="home"] .post-card:not(.premium-post) .post-media{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:100%!important;
+  z-index:0!important;
+}
+body[data-page="home"] .post-card:not(.premium-post) .post-media img,
+body[data-page="home"] .post-card:not(.premium-post) .post-media video{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+}
+body[data-page="home"] .post-card:not(.premium-post) .post-content{
+  position:relative!important;
+  z-index:2!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:flex-end!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:100%!important;
+  padding:22px 20px 17px!important;
+  overflow-y:auto!important;
+  background:linear-gradient(to bottom,rgba(5,6,9,.04) 20%,rgba(5,6,9,.30) 55%,rgba(5,6,9,.94) 100%)!important;
+}
+body[data-page="home"] .post-card:not(.premium-post):not(:has(.post-media)) .post-content{
+  justify-content:center!important;
+  background:linear-gradient(145deg,#171321,#08090c)!important;
+}
