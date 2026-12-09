@@ -18,7 +18,7 @@ function dateLabel(value){return value?new Date(value).toLocaleString("pt-PT"):"
 function flashLocated(node){if(!node)return;node.scrollIntoView({behavior:"smooth",block:"center"});node.classList.remove("staff-flash");void node.offsetWidth;node.classList.add("staff-flash");setTimeout(()=>node.classList.remove("staff-flash"),3000);}
 function postMarkup(post){
  const comments=commentsByPost.get(post.id)||[];
- return '<article class="staff-post" data-post-id="'+esc(post.id)+'"><div class="staff-post-head"><div class="staff-meta"><strong>'+esc(post.title||post.description||"Publicação sem título")+'</strong><small>Por '+esc(profileLabel(post.creator_id))+' · '+esc(dateLabel(post.created_at))+'</small>'+(post.description&&post.title?'<p>'+esc(post.description)+'</p>':"")+'</div><div class="staff-actions"><button class="btn danger" data-action="delete-post" data-id="'+esc(post.id)+'">Remover publicação</button></div></div><div class="staff-comments">'+(comments.length?comments.map(comment=>'<div class="staff-comment"><div class="staff-meta"><strong>'+esc(profileLabel(comment.user_id))+'</strong><small>'+esc(dateLabel(comment.created_at))+'</small><p>'+esc(comment.content)+'</p></div><button class="btn danger" data-action="delete-comment" data-id="'+esc(comment.id)+'">Remover</button></div>').join(""):'<p class="staff-empty">Ainda sem comentários.</p>')+'</div></article>';
+ return '<article class="staff-post" data-post-id="'+esc(post.id)+'"><div class="staff-post-head"><div class="staff-meta"><strong>'+esc(post.title||post.description||"Publicação sem título")+'</strong><small>Por '+esc(profileLabel(post.creator_id))+' · '+esc(dateLabel(post.created_at))+'</small>'+(post.description&&post.title?'<p>'+esc(post.description)+'</p>':"")+'</div><div class="staff-actions"><button class="btn danger" data-action="delete-post" data-id="'+esc(post.id)+'">Remover publicação</button></div></div><div class="staff-comments">'+(comments.length?comments.map(comment=>'<div class="staff-comment" data-comment-id="'+esc(comment.id)+'"><div class="staff-meta"><strong>'+esc(profileLabel(comment.user_id))+'</strong><small>'+esc(dateLabel(comment.created_at))+'</small><p>'+esc(comment.content)+'</p></div><button class="btn danger" data-action="delete-comment" data-id="'+esc(comment.id)+'">Remover</button></div>').join(""):'<p class="staff-empty">Ainda sem comentários.</p>')+'</div></article>';
 }
 function renderPosts(list=postsCache){$("staffPosts").innerHTML=list.map(postMarkup).join("")||'<p class="staff-empty">Sem publicações.</p>';}
 async function loadPostsAndComments(){
@@ -64,17 +64,17 @@ async function searchAll(value){
  }
  const sections=[];
  if(foundProfiles.length){
-  const profileItems=foundProfiles.map(person=>'<div class="staff-row"><div class="staff-profile">'+(person.avatar_url?'<img class="staff-avatar" src="'+esc(person.avatar_url)+'" alt="">':'<span class="staff-avatar"></span>')+'<div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+'</strong><small>@'+esc(person.username||"sem-username")+' · '+esc(shortId(person.id))+'</small></div></div><button class="btn" data-action="focus-profile" data-id="'+esc(person.id)+'">Localizar</button></div>').join("");
+  const profileItems=foundProfiles.map(person=>'<div class="staff-row" id="search-profile-'+esc(person.id)+'"><div class="staff-profile">'+(person.avatar_url?'<img class="staff-avatar" src="'+esc(person.avatar_url)+'" alt="">':'<span class="staff-avatar"></span>')+'<div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+'</strong><small>@'+esc(person.username||"sem-username")+' · '+esc(shortId(person.id))+'</small></div></div><button class="btn" data-action="focus-profile" data-id="'+esc(person.id)+'">Localizar</button></div>').join("");
   sections.push('<section class="staff-search-section"><h3>Perfis encontrados</h3>'+profileItems+'</section>');
  }
  if(foundPosts.length){
-  const postItems=foundPosts.map(post=>'<div class="staff-row"><div class="staff-meta"><strong>'+esc(post.title||post.description||"Publicação sem título")+'</strong><small>Por '+esc(profileLabel(post.creator_id))+' · '+esc(dateLabel(post.created_at))+'</small></div><button class="btn" data-action="focus-post" data-id="'+esc(post.id)+'">Localizar</button></div>').join("");
+  const postItems=foundPosts.map(post=>'<div class="staff-row" id="search-post-'+esc(post.id)+'"><div class="staff-meta"><strong>'+esc(post.title||post.description||"Publicação sem título")+'</strong><small>Por '+esc(profileLabel(post.creator_id))+' · '+esc(dateLabel(post.created_at))+'</small></div><button class="btn" data-action="focus-post" data-id="'+esc(post.id)+'">Localizar</button></div>').join("");
   sections.push('<section class="staff-search-section"><h3>Publicações encontradas</h3>'+postItems+'</section>');
  }
  if(foundComments.length){
   const commentItems=foundComments.map(comment=>{
    const parent=postsCache.find(p=>p.id===comment.post_id);
-   return '<div class="staff-row"><div class="staff-meta"><strong>'+esc(profileLabel(comment.user_id))+'</strong><p>'+esc(comment.content)+'</p><small>Na publicação: '+esc(parent?.title||parent?.description||"Publicação")+' · '+esc(dateLabel(comment.created_at))+'</small></div><button class="btn" data-action="focus-comment" data-id="'+esc(comment.id)+'">Localizar</button></div>';
+   return '<div class="staff-row" id="search-comment-'+esc(comment.id)+'"><div class="staff-meta"><strong>'+esc(profileLabel(comment.user_id))+'</strong><p>'+esc(comment.content)+'</p><small>Na publicação: '+esc(parent?.title||parent?.description||"Publicação")+' · '+esc(dateLabel(comment.created_at))+'</small></div><button class="btn" data-action="focus-comment" data-id="'+esc(comment.id)+'">Localizar</button></div>';
   }).join("");
   sections.push('<section class="staff-search-section"><h3>Comentários encontrados</h3>'+commentItems+'</section>');
  }
@@ -106,9 +106,9 @@ $("staffSearch").addEventListener("input",()=>{clearTimeout(profileSearchTimer);
 document.addEventListener("click",async event=>{
  const button=event.target.closest("button[data-action]");if(!button)return;
  const id=button.dataset.id,action=button.dataset.action;
- if(action==="focus-post"){const node=document.querySelector('.staff-post[data-post-id="'+CSS.escape(id)+'"]');flashLocated(node);return;}
- if(action==="focus-profile"){const node=document.getElementById("user-"+id);flashLocated(node);return;}
- if(action==="focus-comment"){const node=Array.from(document.querySelectorAll(".staff-comment")).find(item=>item.dataset.commentId===id);flashLocated(node);return;}
+ if(action==="focus-post"){const node=document.querySelector('.staff-post[data-post-id="'+CSS.escape(id)+'"]')||$("search-post-"+id);flashLocated(node);return;}
+ if(action==="focus-profile"){const node=document.getElementById("user-"+id)||$("search-profile-"+id);flashLocated(node);return;}
+ if(action==="focus-comment"){const node=document.querySelector('.staff-comment[data-comment-id="'+CSS.escape(id)+'"]')||$("search-comment-"+id);flashLocated(node);return;}
  if(action==="delete-post"||action==="delete-comment"){
   if(role!=="admin"&&role!=="moderator")return;
   const isPost=action==="delete-post";
