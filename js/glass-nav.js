@@ -1,6 +1,6 @@
 (() => {
   const page = document.body.dataset.page || (location.pathname.endsWith("/") || location.pathname.endsWith("index.html") ? "home" : "");
-  const supported = ["home","explorar","criar","mensagens","notificacoes","perfil","monetizacao","definicoes","admin"];
+  const supported = ["home","explorar","criar","mensagens","notificacoes","perfil","monetizacao","definicoes","admin","premium"];
   if (!supported.includes(page)) return;
 
   const icons = {
