@@ -1566,3 +1566,14 @@ body[data-page="home"] .creator-box{max-width:none!important;width:100%!importan
   body[data-page="home"] .post-card{height:min(78vh,760px)!important;min-height:480px!important;border-radius:17px!important}
 }
 @media(max-width:390px){body[data-page="home"] .tabs.home-only .tab{padding:9px 10px;font-size:11px}}
+
+
+/* FEED — largura máxima disponível sem margens laterais */
+body[data-page="home"] main{padding-left:8px!important;padding-right:8px!important}
+body[data-page="home"] .feed{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;grid-template-columns:minmax(0,1fr)!important}
+body[data-page="home"] .post-card{width:100%!important;max-width:none!important}
+body[data-page="home"] #creatorBox{display:none!important}
+@media(max-width:760px){
+ body[data-page="home"] main{padding-left:6px!important;padding-right:6px!important}
+ body[data-page="home"] .feed,body[data-page="home"] .post-card{width:100%!important}
+}
