@@ -72,7 +72,7 @@ body[data-page] .wrap{display:block;margin:28px 22px 30px 278px;max-width:none;p
 body.nav-mini .side.glass-sidebar{width:76px;padding:12px 8px}
 body.nav-mini .glass-brand-copy,body.nav-mini .glass-nav-search input,body.nav-mini .glass-nav-label,body.nav-mini .side.glass-sidebar a b{display:none}
 body.nav-mini .glass-nav-search{justify-content:center;padding:0}
-body.nav-mini .side.glass-sidebar a{justify-content:center;padding:0}
+body.nav-mini .side.glass-sidebar a{justify-content:center;padding:0;font-size:0}
 body.nav-mini .side.glass-sidebar a span{width:auto;flex-basis:auto}
 body.nav-mini .glass-collapse{margin-left:auto}
 body[data-page].nav-mini .top{margin-left:104px;width:calc(100% - 104px)}
