@@ -3,26 +3,6 @@
   const supported = ["home","explorar","criar","mensagens","notificacoes","perfil","monetizacao","definicoes","admin","premium"];
   if (!supported.includes(page)) return;
 
-  // Na página inicial, a navegação lateral não é criada.
-  // Mantém apenas o comportamento de transparência dos separadores do feed.
-  if (page === "home") {
-    document.querySelectorAll("aside.side.vh-glass-sidebar, .vh-tip").forEach(el => el.remove());
-    const homeTabs = document.querySelector("body[data-page='home'] .tabs.home-only");
-    if (homeTabs) {
-      let tabsIdleTimer = null;
-      const showTabs = () => {
-        homeTabs.classList.remove("vh-tabs-idle");
-        if (tabsIdleTimer) clearTimeout(tabsIdleTimer);
-        tabsIdleTimer = window.setTimeout(() => homeTabs.classList.add("vh-tabs-idle"), 30000);
-      };
-      ["pointerdown", "touchstart", "click", "keydown", "focusin"].forEach(evt => {
-        homeTabs.addEventListener(evt, showTabs, { passive: true });
-      });
-      showTabs();
-    }
-    return;
-  }
-
   const icons = {
     home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5M9 21v-6h6v6"/>',
     search:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/>',
