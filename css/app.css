@@ -2201,3 +2201,83 @@ body[data-page="home"] aside.side.vh-glass-sidebar{
   body[data-page="home"] #feed.feed{width:100%!important;padding:0!important}
   body[data-page="home"] #feed.feed>.post-card{width:100%!important;max-width:100%!important}
 }
+
+
+/* MODO SIMPLES: remover a barra lateral e deixar o feed independente */
+body[data-page="home"] aside.side.vh-glass-sidebar{
+  display:none!important;
+}
+body[data-page="home"] main{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:1100px!important;
+  margin:0 auto!important;
+  padding:16px 12px 40px!important;
+}
+body[data-page="home"] #feed.feed{
+  position:static!important;
+  inset:auto!important;
+  transform:none!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0 auto!important;
+  padding:0!important;
+  gap:18px!important;
+}
+body[data-page="home"] #feed.feed>.post-card,
+body[data-page="home"] #feed.feed>.post-card:not(.premium-post){
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+  display:flex!important;
+  flex-direction:column!important;
+  width:100%!important;
+  max-width:760px!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+  margin:0 auto!important;
+  padding:0!important;
+  border-radius:16px!important;
+  overflow:hidden!important;
+}
+body[data-page="home"] #feed.feed>.post-card .post-media{
+  position:relative!important;
+  inset:auto!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+  overflow:hidden!important;
+}
+body[data-page="home"] #feed.feed>.post-card .post-media img,
+body[data-page="home"] #feed.feed>.post-card .post-media video{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  object-fit:contain!important;
+}
+body[data-page="home"] #feed.feed>.post-card .post-content{
+  position:relative!important;
+  inset:auto!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+  padding:14px 16px 18px!important;
+}
+@media(max-width:760px){
+  body[data-page="home"] main{padding:12px 10px 32px!important}
+  body[data-page="home"] #feed.feed>.post-card{width:100%!important;max-width:100%!important}
+}
