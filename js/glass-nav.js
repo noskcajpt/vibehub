@@ -100,11 +100,10 @@
     if(navIdleTimer)clearTimeout(navIdleTimer);
     navIdleTimer=window.setTimeout(()=>bar.classList.add("vh-nav-idle"),5000);
   };
-  ["pointerdown","pointermove","touchstart","keydown","wheel","scroll","click","focusin"].forEach(evt=>{
-    window.addEventListener(evt,showNav,{passive:true,capture:true});
+  // Só a interação direta com a própria barra a faz reaparecer.
+  ["pointerdown","touchstart","click","keydown","focusin"].forEach(evt=>{
+    bar.addEventListener(evt,showNav,{passive:true});
   });
-  bar.addEventListener("mouseenter",showNav);
-  bar.addEventListener("focusin",showNav);
   showNav();
   const setMini=mini=>{
     bar.classList.toggle("mini",mini);bar.style.setProperty("width",mini?"58px":"230px","important");document.body.classList.toggle("vh-nav-mini",mini);
