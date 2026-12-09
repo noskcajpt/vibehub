@@ -15,12 +15,8 @@ function renderPeople(){
 }
 async function loadPeople(){
  $("peopleList").innerHTML='<div class="chat-empty">A carregar conversas…</div>';
- const [fr,mr]=await Promise.all([
-  db.from("follows").select("following_id").eq("follower_id",user.id),
-  db.from("messages").select("sender_id,receiver_id,created_at").or("sender_id.eq."+user.id+",receiver_id.eq."+user.id).order("created_at",{ascending:false}).limit(150)
- ]);
- const ids=new Set((fr.data||[]).map(x=>x.following_id));
- (mr.data||[]).forEach(m=>{const id=m.sender_id===user.id?m.receiver_id:m.sender_id;if(id&&id!==user.id)ids.add(id);});
+ const fr=await db.from("follows").select("following_id").eq("follower_id",user.id);
+ const ids=new Set((fr.data||[]).map(x=>x.following_id).filter(Boolean));
  if(ids.size){
   const r=await db.from("profiles").select("id,display_name,name,username,avatar_url").in("id",[...ids]);
   if(r.error){notice("Não foi possível carregar os perfis: "+r.error.message,true);people=[];}
@@ -28,7 +24,7 @@ async function loadPeople(){
  }else people=[];
  people.sort((a,b)=>name(a).localeCompare(name(b),"pt"));
  renderPeople();
- if(fr.error||mr.error)notice("Algumas conversas podem não aparecer. Verifica as permissões das tabelas follows e messages.",true);
+ if(fr.error)notice("Não foi possível carregar as pessoas que segues. Verifica as permissões da tabela follows.",true);
 }
 function safeAttachmentURL(value){
  try{
@@ -67,6 +63,7 @@ async function loadChat(){
 $("peopleList").addEventListener("click",e=>{
  const row=e.target.closest("[data-person]");if(!row)return;
  selected=people.find(p=>String(p.id)===String(row.dataset.person))||null;
+ $("chatWindow").hidden=!selected;
  renderPeople();loadChat();
 });
 let selectedFile=null;
