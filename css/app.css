@@ -2559,3 +2559,29 @@ body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar .vh-scroll{
 body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar > :not(.vh-scroll){
   flex-shrink:0!important;
 }
+
+
+/* HOME NAV — desfocar todo o conteúdo atrás do menu e manter o menu nítido. */
+body[data-page="home"].vh-home-nav-open::before{
+  content:"";
+  position:fixed!important;
+  inset:0!important;
+  z-index:100001!important;
+  pointer-events:none!important;
+  background:rgba(5,8,7,.22)!important;
+  -webkit-backdrop-filter:blur(7px)!important;
+  backdrop-filter:blur(7px)!important;
+}
+body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar{
+  z-index:100002!important;
+  position:fixed!important;
+  left:8px!important;
+  top:38px!important;
+  bottom:38px!important;
+  overflow:hidden!important;
+}
+body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar .vh-scroll{
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  touch-action:pan-y!important;
+}
