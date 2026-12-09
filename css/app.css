@@ -2417,9 +2417,11 @@ body[data-page="home"] .vh-home-nav-toggle svg{
   width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;
   stroke-width:2!important;stroke-linecap:round!important;
 }
-body[data-page="home"].vh-home-nav-open .vh-home-nav-toggle{left:248px!important}
 @media(max-width:760px){
   body[data-page="home"] .vh-home-nav-toggle{top:64px!important;left:10px!important}
   body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar{left:8px!important;top:38px!important;bottom:38px!important;width:230px!important}
-  body[data-page="home"].vh-home-nav-open .vh-home-nav-toggle{left:248px!important}
 }
+/* No início, o menu expandido desaparece após inatividade; fica apenas o botão. */
+body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar.vh-nav-idle{display:none!important}
+body[data-page="home"] .vh-home-nav-toggle{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab!important}
+body[data-page="home"] .vh-home-nav-toggle:active{cursor:grabbing!important}
