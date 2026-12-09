@@ -30,6 +30,14 @@ async function loadPeople(){
  renderPeople();
  if(fr.error||mr.error)notice("Algumas conversas podem não aparecer. Verifica as permissões das tabelas follows e messages.",true);
 }
+function safeAttachmentURL(value){
+ try{
+  const url=new URL(String(value||""));
+  if(url.protocol!=="https:"||url.hostname!=="nxurfosepxatjsbfqnks.supabase.co")return "";
+  if(!url.pathname.startsWith("/storage/v1/object/sign/private-messages/"))return "";
+  return url.href;
+ }catch{return "";}
+}
 function displayMessage(m){
  const mine=String(m.sender_id)===String(user.id);
  const raw=String(m.content||"");
@@ -38,10 +46,10 @@ function displayMessage(m){
  const body=shared?"Publicação partilhada":mediaMarker?"":raw;
  let media="";
  if(m.media_url){
-  const url=esc(m.media_url);
-  if(m.media_type==="video") media='<video controls playsinline preload="metadata" src="'+url+'"></video>';
-  else if(m.media_type==="image") media='<a href="'+url+'" target="_blank" rel="noopener"><img src="'+url+'" alt="Imagem anexada" loading="lazy"></a>';
-  else media='<a href="'+url+'" target="_blank" rel="noopener">Ver anexo</a>';
+  const url=safeAttachmentURL(m.media_url);
+  if(url&&m.media_type==="video")media='<video controls playsinline preload="metadata" src="'+esc(url)+'"></video>';
+  else if(url&&m.media_type==="image")media='<a href="'+esc(url)+'" target="_blank" rel="noopener"><img src="'+esc(url)+'" alt="Imagem anexada" loading="lazy"></a>';
+  else media='<span class="muted">Anexo indisponível.</span>';
  }
  return '<article class="bubble '+(mine?"me":"")+'">'+(body?'<div>'+esc(body)+'</div>':"")+(media?'<div class="message-attachment">'+media+'</div>':"")+'<time>'+esc(stamp(m.created_at))+'</time></article>';
 }
