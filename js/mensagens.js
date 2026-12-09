@@ -51,7 +51,7 @@ function displayMessage(m){
 }
 async function loadChat(){
  if(!selected)return;
- $("chatHeader").innerHTML='<span class="avatar">'+avatar(selected)+'</span><span>'+esc(name(selected))+'</span>';
+ $("chatHeader").innerHTML='<button type="button" class="chat-back" id="backToPeople" aria-label="Voltar à lista">← Voltar</button><span class="avatar">'+avatar(selected)+'</span><strong class="chat-person-name">'+esc(name(selected))+'</strong>';
  $("messageInput").disabled=false;$("sendButton").disabled=false;$("attachButton").setAttribute("aria-disabled","false");$("attachButton").setAttribute("tabindex","0");
  $("chatMessages").innerHTML='<div class="chat-empty">A carregar mensagens…</div>';
  const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:true}).limit(100);
@@ -64,7 +64,21 @@ $("peopleList").addEventListener("click",e=>{
  const row=e.target.closest("[data-person]");if(!row)return;
  selected=people.find(p=>String(p.id)===String(row.dataset.person))||null;
  $("chatWindow").hidden=!selected;
+ $("chatLayout").classList.toggle("chat-open",!!selected);
  renderPeople();loadChat();
+});
+$("chatHeader").addEventListener("click",e=>{
+ const back=e.target.closest("#backToPeople");
+ if(!back)return;
+ selected=null;
+ $("chatWindow").hidden=true;
+ $("chatLayout").classList.remove("chat-open");
+ $("messageInput").disabled=true;
+ $("sendButton").disabled=true;
+ $("attachButton").setAttribute("aria-disabled","true");
+ $("attachButton").setAttribute("tabindex","-1");
+ $("chatMessages").innerHTML='<div class="chat-empty">Seleciona uma pessoa para abrir a conversa.</div>';
+ renderPeople();
 });
 let selectedFile=null;
 
