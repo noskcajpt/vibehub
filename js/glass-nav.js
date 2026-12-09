@@ -53,6 +53,67 @@
     homeNavToggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
     document.body.appendChild(homeNavToggle);
     document.body.classList.remove("vh-home-nav-open");
+    // O botão pode ser arrastado para qualquer ponto visível do ecrã.
+    let dragStart = null;
+    let dragged = false;
+    const savedPosition = (() => {
+      try { return JSON.parse(localStorage.getItem("vh-home-nav-button-position") || "null"); }
+      catch (_) { return null; }
+    })();
+    const placeToggle = (x, y, save = false) => {
+      const maxX = Math.max(0, window.innerWidth - homeNavToggle.offsetWidth);
+      const maxY = Math.max(0, window.innerHeight - homeNavToggle.offsetHeight);
+      const left = Math.min(maxX, Math.max(0, x));
+      const top = Math.min(maxY, Math.max(0, y));
+      homeNavToggle.style.setProperty("left", left + "px", "important");
+      homeNavToggle.style.setProperty("top", top + "px", "important");
+      homeNavToggle.style.setProperty("right", "auto", "important");
+      homeNavToggle.style.setProperty("bottom", "auto", "important");
+      if (save) {
+        try { localStorage.setItem("vh-home-nav-button-position", JSON.stringify({left, top})); } catch (_) {}
+      }
+    };
+    if (savedPosition && Number.isFinite(savedPosition.left) && Number.isFinite(savedPosition.top)) {
+      requestAnimationFrame(() => placeToggle(savedPosition.left, savedPosition.top));
+    }
+    homeNavToggle.addEventListener("pointerdown", event => {
+      if (event.button !== undefined && event.button !== 0) return;
+      const rect = homeNavToggle.getBoundingClientRect();
+      dragStart = {x:event.clientX, y:event.clientY, left:rect.left, top:rect.top};
+      dragged = false;
+      homeNavToggle.setPointerCapture?.(event.pointerId);
+    });
+    homeNavToggle.addEventListener("pointermove", event => {
+      if (!dragStart) return;
+      const dx = event.clientX - dragStart.x;
+      const dy = event.clientY - dragStart.y;
+      if (!dragged && Math.hypot(dx, dy) < 7) return;
+      dragged = true;
+      placeToggle(dragStart.left + dx, dragStart.top + dy, false);
+    });
+    const finishDrag = () => {
+      if (!dragStart) return;
+      if (dragged) {
+        const rect = homeNavToggle.getBoundingClientRect();
+        placeToggle(rect.left, rect.top, true);
+        homeNavToggle.dataset.dragged = "1";
+      }
+      dragStart = null;
+    };
+    homeNavToggle.addEventListener("pointerup", finishDrag);
+    homeNavToggle.addEventListener("pointercancel", finishDrag);
+    homeNavToggle.addEventListener("click", event => {
+      if (homeNavToggle.dataset.dragged === "1") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        delete homeNavToggle.dataset.dragged;
+      }
+    }, true);
+    window.addEventListener("resize", () => {
+      const rect = homeNavToggle.getBoundingClientRect();
+      placeToggle(rect.left, rect.top, true);
+    });
+
     homeNavToggle.addEventListener("click", () => {
       const open = document.body.classList.toggle("vh-home-nav-open");
       homeNavToggle.setAttribute("aria-expanded", String(open));
@@ -127,7 +188,14 @@
   const showNav=()=>{
     bar.classList.remove("vh-nav-idle");
     if(navIdleTimer)clearTimeout(navIdleTimer);
-    navIdleTimer=window.setTimeout(()=>bar.classList.add("vh-nav-idle"),5000);
+    navIdleTimer=window.setTimeout(()=>{
+      bar.classList.add("vh-nav-idle");
+      if(page==="home" && document.body.classList.contains("vh-home-nav-open")){
+        document.body.classList.remove("vh-home-nav-open");
+        homeNavToggle?.setAttribute("aria-expanded","false");
+        homeNavToggle?.setAttribute("aria-label","Abrir navegação");
+      }
+    },5000);
   };
   // Só a interação direta com a própria barra a faz reaparecer.
   ["pointerdown","touchstart","click","keydown","focusin"].forEach(evt=>{
