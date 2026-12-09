@@ -285,9 +285,10 @@ async function sendPostToUser(postId,userId,button){
     button.textContent="A enviar...";
   }
 
-  const mediaUrl=post.media_url||null;
-  const mediaType=post.media_type ||
-    (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(post.media_url||"") ? "video" : "image");
+  const isPremium=post.access_type==="premium"||post.access_type==="exclusive";
+  const mediaUrl=isPremium?null:(post.media_url||null);
+  const mediaType=mediaUrl ? (post.media_type ||
+    (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(post.media_url||"") ? "video" : "image")) : null;
 
   try{
     /*
@@ -1386,7 +1387,7 @@ function editPostHTML(post){
     <div class="form-group"><label>Mídia atual</label><div class="media-name">${post.media_url?"A publicação já tem uma foto/vídeo. Podes manter ou trocar.":"Sem mídia"}</div></div>
     <div class="form-group"><label>Trocar foto ou vídeo</label><label class="media-picker" for="editPostMediaFile">Adicionar foto ou vídeo</label><input id="editPostMediaFile" type="file" accept="image/*,video/*" hidden onchange="showEditMedia(this)"><div id="editPostMediaName" class="media-name">Manter mídia atual</div></div>
     <div class="form-group"><label>Tipo</label><select id="editPostAccess" onchange="toggleEditPostPrice()"><option value="free" ${access==="free"?"selected":""}>Público</option><option value="premium" ${access==="premium"?"selected":""}>Exclusivo</option></select></div>
-    <div id="editPostPriceGroup" class="form-group" style="display:${access==="premium"?"block":"none"}"><label>Preço</label><input id="editPostPrice" maxlength="40" value="${esc(post.price||"")}" placeholder="ex.: 4,99 €"></div>
+    <div id="editPostPriceGroup" class="form-group" style="display:${access==="premium"?"block":"none"}"><label>Preço</label><input id="editPostPrice" type="number" min="0.50" max="500" step="0.01" value="${esc(post.price||"")}" placeholder="4,99"></div>
     <div id="editPostMsg" class="msg"></div>
     <div class="form-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn primary">Guardar alterações</button></div>
   </form>`;
@@ -1402,29 +1403,49 @@ async function savePostEdit(event,postId){
   if(!post||!currentUser||String(post.creator_id)!==String(currentUser.id))return;
   const payload={title:document.getElementById("editPostTitle").value.trim(),access_type:document.getElementById("editPostAccess").value};
   const file=document.getElementById("editPostMediaFile")?.files?.[0];
-  const price=document.getElementById("editPostPrice")?.value.trim()||"";
-  if(payload.access_type==="premium"&&price)payload.price=price;
-  if(payload.access_type==="free")payload.price=null;
+  const priceValue=document.getElementById("editPostPrice")?.value||"";
+  const price=payload.access_type==="premium"?Number(priceValue):null;
+  const wasPremium=post.access_type==="premium"||post.access_type==="exclusive";
+  if(payload.access_type==="premium"&&(!Number.isFinite(price)||price<0.50||price>500)){
+    msg.textContent="Define um preço entre 0,50 € e 500 €.";msg.className="msg error";return;
+  }
+  if(payload.access_type!==(wasPremium?"premium":"free")&&!file){
+    msg.textContent="Para mudar entre público e Premium, substitui também a foto ou vídeo para o guardar no local correto.";msg.className="msg error";return;
+  }
+  if(payload.access_type==="premium")payload.price=price;
+  else payload.price=null;
   msg.textContent="A guardar...";msg.className="msg";
+  let uploadedBucket=null,uploadedPath=null;
   try{
     if(file){
       if(!file.type.startsWith("image/")&&!file.type.startsWith("video/"))throw new Error("Escolhe uma foto ou vídeo válido.");
       const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
       const path=`${currentUser.id}/${Date.now()}-edit-${safe}`;
-      const up=await supabaseClient.storage.from("media").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+      const bucket=payload.access_type==="premium"?"premium-media":"media";
+      uploadedBucket=bucket;uploadedPath=path;
+      const up=await supabaseClient.storage.from(bucket).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
       if(up.error)throw up.error;
-      const pub=supabaseClient.storage.from("media").getPublicUrl(path);
-      payload.media_url=pub.data?.publicUrl||post.media_url;
+      if(bucket==="premium-media"){
+        payload.media_url=path;
+      }else{
+        const pub=supabaseClient.storage.from("media").getPublicUrl(path);
+        payload.media_url=pub.data?.publicUrl||null;
+      }
       payload.media_type=file.type.startsWith("video/")?"video":"image";
+      if(!payload.media_url)throw new Error("Não foi possível preparar a mídia.");
     }
-    let result=await supabaseClient.from("posts").update(payload).eq("id",postId).eq("creator_id",currentUser.id);
-    if(result.error&&payload.price!==undefined&&/price.*column|column.*price|schema cache/i.test(result.error.message||"")){delete payload.price;result=await supabaseClient.from("posts").update(payload).eq("id",postId).eq("creator_id",currentUser.id);}
+    const result=await supabaseClient.from("posts").update(payload).eq("id",postId).eq("creator_id",currentUser.id);
     if(result.error)throw result.error;
     await carregarPosts();
     closeModal();
     renderManagePosts();
+    render();
     showToast("Publicação atualizada!");
-  }catch(e){msg.textContent=e.message||"Não foi possível atualizar.";msg.className="msg error";}
+  }catch(e){
+    if(uploadedBucket&&uploadedPath)await supabaseClient.storage.from(uploadedBucket).remove([uploadedPath]).catch(()=>{});
+    msg.textContent=e.message||"Não foi possível atualizar.";
+    msg.className="msg error";
+  }
 }
 
 async function deletePost(postId){
