@@ -103,8 +103,116 @@
   bar.querySelector(".vh-toggle").addEventListener("click",()=>{setMini(!bar.classList.contains("mini"));bar.dataset.userExpanded=bar.classList.contains("mini")?"":"1";});
   items.forEach(a=>{if(a===active)a.classList.add("current");a.addEventListener("click",()=>{active=a;items.forEach(x=>x.classList.toggle("current",x===a));movePill();});});
   const input=bar.querySelector("#vhNavSearch");
-  input.addEventListener("input",()=>{const q=input.value.trim().toLocaleLowerCase("pt-PT");items.forEach(a=>{a.hidden=!a.dataset.tip.toLocaleLowerCase("pt-PT").includes(q);});movePill();});
+  const searchBox=bar.querySelector(".vh-search");
+  const results=document.createElement("div");
+  results.className="vh-search-results";
+  results.hidden=true;
+  results.setAttribute("role","listbox");
+  searchBox.insertAdjacentElement("afterend",results);
+
+  const pageFiles=["index.html","explorar.html","criar.html","mensagens.html","notificacoes.html","perfil.html","monetizacao.html","definicoes.html","admin.html","premium.html"];
+  const pageNames={"index.html":"Início","explorar.html":"Explorar","criar.html":"Criar","mensagens.html":"Mensagens","notificacoes.html":"Notificações","perfil.html":"Perfil","monetizacao.html":"Monetização","definicoes.html":"Definições","admin.html":"Área de moderação","premium.html":"Premium"};
+  const aliases={"administracao":["área de moderação","admin","moderação","painel de administração"],"administração":["área de moderação","admin","moderação"],"moderar":["área de moderação","moderação","admin"],"mensagem":["mensagens","chat"],"conversa":["mensagens","chat"],"pesquisa":["pesquisar","explorar"],"publicar":["criar","publicação"],"configuração":["definições","configurações"],"configuracao":["definições","configurações"],"conta":["perfil","definições"]};
+  const normalize=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt-PT").replace(/[^a-z0-9]+/g," ").trim();
+  const editDistance=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 3;let prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur;}return prev[b.length];};
+  const pageCache=new Map();
+  let searchTimer=null;
+  const getLabel=el=>normalize(el.getAttribute("data-search")||el.getAttribute("aria-label")||el.getAttribute("title")||el.innerText||el.textContent);
+  const collectCurrent=()=>{
+    const found=[];
+    document.querySelectorAll("button,a,[role=button],input[type=button],input[type=submit]").forEach(el=>{
+      if(el.closest(".vh-glass-sidebar")||el.hidden||el.disabled)return;
+      const label=getLabel(el);if(!label||label.length<2)return;
+      found.push({label,raw:(el.getAttribute("data-search")||el.getAttribute("aria-label")||el.getAttribute("title")||el.innerText||el.textContent).trim(),page:location.pathname.split("/").pop()||"index.html",current:true,element:el});
+    });
+    return found;
+  };
+  const loadPageIndex=async()=>{
+    await Promise.all(pageFiles.map(async file=>{
+      if(pageCache.has(file))return;
+      try{
+        const response=await fetch(file,{cache:"no-cache"});if(!response.ok)return;
+        const html=await response.text();const doc=new DOMParser().parseFromString(html,"text/html");
+        const entries=[];
+        doc.querySelectorAll("button,a,[role=button],input[type=button],input[type=submit]").forEach(el=>{
+          if(el.closest(".vh-glass-sidebar")||el.hidden||el.disabled)return;
+          const raw=el.getAttribute("data-search")||el.getAttribute("aria-label")||el.getAttribute("title")||el.innerText||el.textContent||el.value||"";
+          const label=normalize(raw);if(!label||label.length<2)return;
+          entries.push({label,raw:String(raw).replace(/\s+/g," ").trim(),page:file,current:false});
+        });
+        pageCache.set(file,entries);
+      }catch(_){}
+    }));
+  };
+  const scoreEntry=(entry,terms)=>{
+    const text=entry.label+" "+normalize(pageNames[entry.page]||"");
+    let score=0;
+    for(const term of terms){
+      if(!term)continue;
+      if(text.includes(term))score+=10;
+      else{
+        const expanded=[term,...(aliases[term]||[]).map(normalize)];
+        let best=0;
+        for(const candidate of expanded){
+          if(text.includes(candidate)){best=Math.max(best,8);continue;}
+          for(const word of text.split(" ")){const d=editDistance(candidate,word);if(d<=1&&candidate.length>=5)best=Math.max(best,5);else if(d<=2&&candidate.length>=8)best=Math.max(best,3);}
+        }
+        score+=best;
+      }
+    }
+    return score;
+  };
+  const showResults=async()=>{
+    const query=normalize(input.value);
+    items.forEach(a=>{a.hidden=!!query&&!normalize(a.dataset.tip).includes(query);});
+    results.replaceChildren();
+    if(!query){results.hidden=true;movePill();return;}
+    await loadPageIndex();
+    const all=[...collectCurrent(),...pageFiles.flatMap(file=>pageCache.get(file)||[])];
+    const terms=query.split(" ").filter(Boolean);
+    const unique=new Map();
+    all.forEach(entry=>{
+      const key=entry.page+"|"+entry.label;
+      const score=scoreEntry(entry,terms);
+      if(score>0&&(!unique.has(key)||score>unique.get(key).score))unique.set(key,{...entry,score});
+    });
+    const ranked=[...unique.values()].sort((a,b)=>b.score-a.score).slice(0,12);
+    if(!ranked.length){
+      const empty=document.createElement("div");empty.className="vh-search-empty";empty.textContent="Não encontrei botões ou páginas correspondentes.";results.appendChild(empty);
+    }else ranked.forEach(entry=>{
+      const btn=document.createElement("button");btn.type="button";btn.className="vh-search-result";
+      const name=document.createElement("strong");name.textContent=entry.raw||entry.label;
+      const where=document.createElement("small");where.textContent=(pageNames[entry.page]||entry.page)+(entry.current?" · nesta página":"");
+      btn.append(name,where);
+      btn.addEventListener("click",()=>{
+        if(entry.current&&entry.element?.isConnected){
+          entry.element.scrollIntoView({behavior:"smooth",block:"center"});
+          entry.element.classList.add("vh-search-target");
+          window.setTimeout(()=>entry.element?.classList.remove("vh-search-target"),2200);
+        }else{
+          try{sessionStorage.setItem("vh-search-target",JSON.stringify({page:entry.page,label:entry.label}));}catch(_){}
+          location.href=entry.page;
+        }
+        results.hidden=true;input.value="";
+      });
+      results.appendChild(btn);
+    });
+    results.hidden=false;
+    movePill();
+  };
+  input.addEventListener("input",()=>{window.clearTimeout(searchTimer);searchTimer=window.setTimeout(showResults,120);});
+  input.addEventListener("focus",()=>{if(input.value.trim())showResults();});
+  document.addEventListener("click",e=>{if(!bar.contains(e.target))results.hidden=true;});
   bar.querySelector(".vh-search").addEventListener("click",()=>{if(bar.classList.contains("mini")){setMini(false);input.focus();}});
+  const findPendingTarget=()=>{
+    try{
+      const pending=JSON.parse(sessionStorage.getItem("vh-search-target")||"null");
+      if(!pending||pending.page!==(location.pathname.split("/").pop()||"index.html"))return;
+      const seek=()=>{const match=[...document.querySelectorAll("button,a,[role=button]")].find(el=>!el.closest(".vh-glass-sidebar")&&normalize(getLabel(el))===pending.label);if(match){match.scrollIntoView({behavior:"smooth",block:"center"});match.classList.add("vh-search-target");window.setTimeout(()=>match.classList.remove("vh-search-target"),2200);sessionStorage.removeItem("vh-search-target");return true;}return false;};
+      if(!seek()){const observer=new MutationObserver(()=>{if(seek())observer.disconnect();});observer.observe(document.body,{childList:true,subtree:true});window.setTimeout(()=>observer.disconnect(),8000);}
+    }catch(_){}
+  };
+  findPendingTarget();
   bar.querySelectorAll("[data-tip]").forEach(el=>{
     el.addEventListener("mouseenter",()=>{if(!bar.classList.contains("mini"))return;const r=el.getBoundingClientRect();tip.textContent=el.dataset.tip;tip.style.left=(r.right+12)+"px";tip.style.top=(r.top+r.height/2)+"px";tip.style.opacity="1";});
     el.addEventListener("mouseleave",()=>tip.style.opacity="0");
