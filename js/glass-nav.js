@@ -43,6 +43,35 @@
     '<button class="row vh-account" type="button" data-tip="O meu perfil" aria-label="Abrir o meu perfil"><span class="ic"><span class="vh-avatar">V</span></span></button>'+
     '<button class="row vh-logout" type="button" data-tip="Terminar sessão"><span class="ic">'+svg("logout")+'</span><span class="txt">Terminar sessão</span></button>';
 
+  // Na página inicial, a navegação original abre apenas quando o botão flutuante é acionado.
+  const homeNavToggle = page === "home" ? document.createElement("button") : null;
+  if (homeNavToggle) {
+    homeNavToggle.type = "button";
+    homeNavToggle.className = "vh-home-nav-toggle";
+    homeNavToggle.setAttribute("aria-label", "Abrir navegação");
+    homeNavToggle.setAttribute("aria-expanded", "false");
+    homeNavToggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+    document.body.appendChild(homeNavToggle);
+    document.body.classList.remove("vh-home-nav-open");
+    homeNavToggle.addEventListener("click", () => {
+      const open = document.body.classList.toggle("vh-home-nav-open");
+      homeNavToggle.setAttribute("aria-expanded", String(open));
+      homeNavToggle.setAttribute("aria-label", open ? "Fechar navegação" : "Abrir navegação");
+      if (open) {
+        bar.dataset.userExpanded = "1";
+        setMini(false);
+        showNav();
+      }
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && document.body.classList.contains("vh-home-nav-open")) {
+        document.body.classList.remove("vh-home-nav-open");
+        homeNavToggle.setAttribute("aria-expanded", "false");
+        homeNavToggle.setAttribute("aria-label", "Abrir navegação");
+      }
+    });
+  }
+
   const items=[...bar.querySelectorAll(".vh-item")];
   const adminLink=bar.querySelector('[data-page-link="admin"]');
   const db=window.vibeSupabase;
