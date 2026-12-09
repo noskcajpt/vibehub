@@ -95,7 +95,7 @@
   let active=items.find(a=>a.dataset.pageLink===page)||null;
   const movePill=()=>{if(!active||active.hidden){pill.style.opacity="0";return;}pill.style.transform="translateY("+active.offsetTop+"px)";pill.style.opacity="1";};
   const setMini=mini=>{
-    bar.classList.toggle("mini",mini);document.body.classList.toggle("vh-nav-mini",mini);
+    bar.classList.toggle("mini",mini);bar.style.setProperty("width",mini?"52px":"195px","important");document.body.classList.toggle("vh-nav-mini",mini);
     bar.querySelector(".vh-toggle").textContent=mini?"›":"‹";
     bar.querySelector(".vh-toggle").setAttribute("aria-label",mini?"Expandir menu":"Recolher menu");
     tip.style.opacity="0";requestAnimationFrame(movePill);
