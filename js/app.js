@@ -487,12 +487,47 @@ async function carregarPosts(){
 
 async function carregarMediaPremium(){
   if(!supabaseClient || !currentUser || !posts.length)return;
+
   const premium=posts.filter(p=>
     (p.access_type==="premium" || p.access_type==="exclusive") &&
     p.media_url &&
     !/^https?:\/\//i.test(String(p.media_url))
   );
-  await Promise.all(premium.map(async post=>{
+  if(!premium.length)return;
+
+  // A aplicação só pede URLs temporários para compras pagas,
+  // assinaturas ativas ou publicações do próprio criador.
+  let purchasedPostIds=new Set();
+  let subscribedCreatorIds=new Set();
+  try{
+    const now=new Date().toISOString();
+    const [purchasesRes,subscriptionsRes]=await Promise.all([
+      supabaseClient.from("post_purchases")
+        .select("post_id")
+        .eq("buyer_id",currentUser.id)
+        .eq("status","paid"),
+      supabaseClient.from("creator_subscriptions")
+        .select("creator_id")
+        .eq("subscriber_id",currentUser.id)
+        .eq("status","active")
+        .gt("current_period_end",now)
+    ]);
+    if(purchasesRes.error)throw purchasesRes.error;
+    if(subscriptionsRes.error)throw subscriptionsRes.error;
+    purchasedPostIds=new Set((purchasesRes.data||[]).map(x=>String(x.post_id)));
+    subscribedCreatorIds=new Set((subscriptionsRes.data||[]).map(x=>String(x.creator_id)));
+  }catch(e){
+    console.warn("Não foi possível confirmar os acessos Premium:",e?.message||e);
+    // Em caso de erro, mantém apenas o acesso do próprio criador.
+  }
+
+  const entitled=premium.filter(post=>
+    String(post.creator_id)===String(currentUser.id) ||
+    purchasedPostIds.has(String(post.id)) ||
+    subscribedCreatorIds.has(String(post.creator_id))
+  );
+
+  await Promise.all(entitled.map(async post=>{
     try{
       const {data,error}=await supabaseClient.storage
         .from("premium-media")
