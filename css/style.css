@@ -207,3 +207,15 @@ nav.bottom,nav.vibe-bottom-nav{display:none!important}
 .vh-glass-sidebar.mini .vh-logout{justify-content:center;padding:0}
 .vh-glass-sidebar.mini .vh-logout .txt{display:none}
 @media(max-height:650px){.vh-glass-sidebar .vh-item{min-height:34px}.vh-glass-sidebar .vh-nav h6{margin-top:6px;margin-bottom:3px}}
+
+/* Botão único de perfil no fundo da navegação */
+.vh-glass-sidebar .vh-account{
+  width:100%;min-height:54px;justify-content:center;margin-top:8px;
+  padding:7px 0;border-top:1px solid rgba(255,255,255,.16);
+  border-radius:0;background:transparent;cursor:pointer;color:#fff;
+}
+.vh-glass-sidebar .vh-account .ic{flex:0 0 42px;width:42px}
+.vh-glass-sidebar .vh-avatar{width:38px;height:38px;overflow:hidden;border:2px solid rgba(255,255,255,.35)}
+.vh-glass-sidebar .vh-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.vh-glass-sidebar .vh-account:hover{background:rgba(255,255,255,.09);border-radius:18px}
+.vh-glass-sidebar.mini .vh-account{justify-content:center}
