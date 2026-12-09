@@ -370,162 +370,58 @@ function renderPost(post){
   const avatar=post.avatar_url
     ? `<img src="${esc(post.avatar_url)}" alt="">`
     : initials(post.creatorName || "V");
-
-  const access =
-    post.access_type==="premium" ||
-    post.access_type==="exclusive";
-
-  const price=post.price ? ` · ${esc(post.price)}` : "";
-
+  const access=post.access_type==="premium" || post.access_type==="exclusive";
+  const mediaUrl=access ? post.displayMediaUrl : post.media_url;
+  const isVideo=post.media_type==="video" || /\\.(mp4|webm|mov|m4v)(\\?|$)/i.test(mediaUrl||"");
   let media="";
 
-  if(post.media_url){
-    const isVideo=post.media_type==="video" || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(post.media_url);
-
+  if(access && !mediaUrl){
+    media=`<div class="post-media premium-media" style="display:grid;place-items:center;min-height:180px;background:#171321;color:#d9c8ff"><div style="text-align:center;padding:24px"><div style="font-size:30px">🔒</div><strong>Conteúdo Premium</strong><div style="font-size:13px;margin-top:6px;color:#b9abc9">Desbloqueia para ver esta publicação</div></div></div>`;
+  }else if(mediaUrl){
     media=isVideo
-      ? `
-        <div class="post-media ${access ? "premium-media" : ""}"
-             onclick="event.stopPropagation();${access ? "postAction('premium')" : `openPost('${esc(post.id)}')`}">
-          <video
-            preload="metadata"
-            autoplay
-            muted
-            loop
-            playsinline
-            src="${esc(post.media_url)}">
-          </video>
-
-          ${access ? `
-            <div class="premium-badge">
-              🔒 PREMIUM
-            </div>
-          ` : ""}
-        </div>
-      `
-      : `
-        <div class="post-media ${access ? "premium-media" : ""}"
-             onclick="event.stopPropagation();${access ? "postAction('premium')" : `openPost('${esc(post.id)}')`}">
-          <img
-            src="${esc(post.media_url)}"
-            alt="${esc(post.title || "Publicação")}"
-          >
-
-          ${access ? `
-            <div class="premium-badge">
-              🔒 PREMIUM
-            </div>
-          ` : ""}
-        </div>
-      `;
+      ? `<div class="post-media ${access?"premium-media":""}" onclick="event.stopPropagation();openPost('${esc(post.id)}')"><video preload="metadata" muted loop playsinline src="${esc(mediaUrl)}"></video>${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}</div>`
+      : `<div class="post-media ${access?"premium-media":""}" onclick="event.stopPropagation();openPost('${esc(post.id)}')"><img src="${esc(mediaUrl)}" alt="${esc(post.title||"Publicação")}">${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}</div>`;
   }
 
+  const price=access && post.price!=null ? `<div class="creator-handle" style="margin-top:5px">${Number(post.price).toFixed(2).replace(".",",")} € · compra individual</div>` : "";
   return `
-    <article id="post-${esc(post.id)}" class="post-card ${access ? "premium-post" : ""}" onclick="openPost('${esc(post.id)}')">
-
+    <article id="post-${esc(post.id)}" class="post-card ${access?"premium-post":""}" onclick="openPost('${esc(post.id)}')">
       ${media}
-
       <div class="post-content">
-
         <div class="post-head">
-
-          <div class="avatar creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')">
-            ${avatar}
-          </div>
-
+          <div class="avatar creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')">${avatar}</div>
           <div class="creator-meta creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')">
-            <div class="creator-name">
-              ${esc(post.creatorName || "Criador")}
-            </div>
-
-            <div class="creator-handle">
-              ${esc(post.creatorUsername ? "@"+post.creatorUsername.replace(/^@/,"") : "")}
-            </div>
+            <div class="creator-name">${esc(post.creatorName||"Criador")}</div>
+            <div class="creator-handle">${esc(post.creatorUsername?"@"+post.creatorUsername.replace(/^@/,""):"")}</div>
           </div>
-
         </div>
-
-        <h2 class="post-title">
-          ${esc(post.title || "Sem título")}
-        </h2>
-
-        ${
-          ""
-        }
-
+        <h2 class="post-title">${esc(post.title||"Sem título")}</h2>
+        ${price}
         <div class="actions">
-
-          <button
-            class="${post.likedByMe ? "liked" : ""}"
-            onclick="event.stopPropagation();toggleLike(this,'${esc(post.id)}')"
-            aria-label="Gostar">
-
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M20.8 8.8c0-2.7-2-4.8-4.6-4.8-1.7 0-3.3.9-4.2 2.3C11.1 4.9 9.5 4 7.8 4 5.2 4 3.2 6.1 3.2 8.8c0 5.2 4.8 8.2 8.8 11.2 4-3 8.8-6 8.8-11.2Z"/>
-            </svg>
-
-            <span class="like-count">
-              ${Number(post.likeCount || 0)}
-            </span>
-          </button>
-
-          <button
-            onclick="event.stopPropagation();openComments('${esc(post.id)}')"
-            aria-label="Comentários">
-
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.6-.8L4 20l1.2-3.8A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/>
-            </svg>
-
-            <span>
-              ${Number(post.commentCount || 0)}
-            </span>
-          </button>
-
-          ${
-            access
-            ? `
-              <button
-                class="btn primary access-action"
-                onclick="event.stopPropagation();postAction('premium')">
-                Obter acesso
-              </button>
-            `
-            : ""
-          }
-
-          <button class="share-icon" onclick="event.stopPropagation();sharePost('${esc(post.id)}')" aria-label="Partilhar" title="Partilhar">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="18" cy="5" r="2.2"></circle>
-              <circle cx="6" cy="12" r="2.2"></circle>
-              <circle cx="18" cy="19" r="2.2"></circle>
-              <path d="M8 11l7.8-4.2M8 13l7.8 4.2"></path>
-            </svg>
-          </button>
-
+          <button class="${post.likedByMe?"liked":""}" onclick="event.stopPropagation();toggleLike(this,'${esc(post.id)}')" aria-label="Gostar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0-2.7-2-4.8-4.6-4.8-1.7 0-3.3.9-4.2 2.3C11.1 4.9 9.5 4 7.8 4 5.2 4 3.2 6.1 3.2 8.8c0 5.2 4.8 8.2 8.8 11.2 4-3 8.8-6 8.8-11.2Z"/></svg><span class="like-count">${Number(post.likeCount||0)}</span></button>
+          <button onclick="event.stopPropagation();openComments('${esc(post.id)}')" aria-label="Comentários"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.6-.8L4 20l1.2-3.8A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/></svg><span>${Number(post.commentCount||0)}</span></button>
+          ${access ? `<button class="btn primary access-action" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')">${mediaUrl?"Ver conteúdo":"Obter acesso"}</button>` : ""}
+          <button class="share-icon" onclick="event.stopPropagation();sharePost('${esc(post.id)}')" aria-label="Partilhar" title="Partilhar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.2"></circle><circle cx="6" cy="12" r="2.2"></circle><circle cx="18" cy="19" r="2.2"></circle><path d="M8 11l7.8-4.2M8 13l7.8 4.2"></path></svg></button>
         </div>
-
       </div>
     </article>
   `;
 }
 
-  
 function openPost(postId){
   const post=posts.find(p=>String(p.id)===String(postId));
   if(!post)return;
-
   const access=post.access_type==="premium" || post.access_type==="exclusive";
   if(access){
-    postAction("premium");
+    if(post.displayMediaUrl){
+      openModal("media",{...post,media_url:post.displayMediaUrl});
+    }else{
+      postAction("premium",post.id);
+    }
     return;
   }
-
-  // Publicação pública: abrir diretamente a foto/vídeo original.
-  if(post.media_url){
-    openModal("media",post);
-  }else{
-    openModal("post",post);
-  }
+  if(post.media_url)openModal("media",post);
+  else openModal("post",post);
 }
 
 function goToOriginalPost(postId){
@@ -572,8 +468,11 @@ async function carregarPosts(){
       avatar_url:p.avatar_url || p.creator_avatar_url || "",
       likeCount:Number(p.like_count ?? p.likes ?? 0),
       commentCount:Number(p.comment_count ?? p.comments_count ?? 0),
+      displayMediaUrl:(p.access_type==="premium" || p.access_type==="exclusive") ? null : p.media_url,
       likedByMe:false
     }));
+
+    await carregarMediaPremium();
 
     // Os contadores vêm da base de dados e são recalculados sempre que
     // a página é carregada, por isso não desaparecem depois de atualizar.
@@ -583,6 +482,27 @@ async function carregarPosts(){
     console.error(error);
     posts=[];
   }
+}
+
+async function carregarMediaPremium(){
+  if(!supabaseClient || !currentUser || !posts.length)return;
+  const premium=posts.filter(p=>
+    (p.access_type==="premium" || p.access_type==="exclusive") &&
+    p.media_url &&
+    !/^https?:\\/\\//i.test(String(p.media_url))
+  );
+  await Promise.all(premium.map(async post=>{
+    try{
+      const {data,error}=await supabaseClient.storage
+        .from("premium-media")
+        .createSignedUrl(post.media_url,300);
+      if(!error && data?.signedUrl){
+        post.displayMediaUrl=data.signedUrl;
+      }
+    }catch(e){
+      console.warn("Conteúdo Premium bloqueado:",e?.message||e);
+    }
+  }));
 }
 
 async function carregarContadoresPosts(){
@@ -771,6 +691,7 @@ function openModal(type,data=null){
   else if(type==="notifications") card.innerHTML=notificationsHTML();
   else if(type==="creator") card.innerHTML=creatorHTML(data);
   else if(type==="media") card.innerHTML=mediaViewerHTML(data);
+  else if(type==="premium") card.innerHTML=premiumPurchaseHTML(data);
   else if(type==="post") card.innerHTML=postHTML(data);
   else if(type==="share") card.innerHTML=awaitShareHTML(data);
   else if(type==="editPost") card.innerHTML=editPostHTML(data);
@@ -914,46 +835,24 @@ function profileHTML(){
 
 function createPostHTML(){
   return `
-    <div class="modal-head">
-      <h2>Criar publicação</h2>
-      <button class="close" onclick="closeModal()">×</button>
-    </div>
+    <div class="modal-head"><h2>Criar publicação</h2><button class="close" onclick="closeModal()">×</button></div>
     <form onsubmit="createPost(event)">
-      <div class="form-group">
-        <label>Título</label>
-        <input id="postTitle" maxlength="150" required>
-      </div>
+      <div class="form-group"><label>Título</label><input id="postTitle" maxlength="150" required></div>
       <div class="form-group">
         <label>Adicionar mídia</label>
-        <label class="media-picker" for="postMediaFile">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="16" rx="3"></rect>
-            <circle cx="8.5" cy="9" r="1.5"></circle>
-            <path d="m4.5 17 4.5-4 3.2 2.8 2.2-2 5.1 4.2"></path>
-          </svg>
-          Adicionar foto ou vídeo
-        </label>
+        <label class="media-picker" for="postMediaFile">Adicionar foto ou vídeo</label>
         <input id="postMediaFile" type="file" accept="image/*,video/*" hidden onchange="showSelectedMedia(this)">
         <div id="postMediaName" class="media-name">Nenhum ficheiro selecionado</div>
       </div>
-      <div class="form-group">
-        <label>Tipo</label>
-        <select id="postAccess" onchange="togglePostPrice()">
-          <option value="free">Público</option>
-          <option value="premium">Exclusivo</option>
-        </select>
-      </div>
+      <div class="form-group"><label>Tipo</label><select id="postAccess" onchange="togglePostPrice()"><option value="free">Público</option><option value="premium">Premium · exclusivo</option></select></div>
       <div id="postPriceGroup" class="form-group" style="display:none">
-        <label>Preço</label>
-        <input id="postPrice" maxlength="40" placeholder="ex.: 4,99 €">
+        <label>Preço da compra individual (€)</label>
+        <input id="postPrice" type="number" min="0.50" max="500" step="0.01" placeholder="4,99">
+        <small style="color:var(--muted)">A assinatura mensal do teu perfil será configurada separadamente.</small>
       </div>
       <div id="postMsg" class="msg"></div>
-      <div class="form-actions">
-        <button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button>
-        <button class="btn primary" type="submit">Publicar</button>
-      </div>
-    </form>
-  `;
+      <div class="form-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn primary" type="submit">Publicar</button></div>
+    </form>`;
 }
 
 function mediaViewerHTML(post){
@@ -972,62 +871,19 @@ function mediaViewerHTML(post){
 }
 
 function postHTML(post){
-  if(!post){
-    return `
-      <div class="modal-head">
-        <h2>Publicação</h2>
-        <button class="close" onclick="closeModal()">×</button>
-      </div>
-      <div class="empty">Publicação não encontrada.</div>
-    `;
-  }
-
-  const avatar=post.avatar_url
-    ? `<img src="${esc(post.avatar_url)}" alt="">`
-    : initials(post.creatorName || "V");
+  if(!post)return `<div class="empty">Publicação não encontrada.</div>`;
   const access=post.access_type==="premium" || post.access_type==="exclusive";
-  const isVideo=post.media_type==="video" || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(post.media_url||"");
-
-  const media=post.media_url ? `
-    <div class="post-media ${access?"premium-media":""}">
-      ${isVideo
-        ? `<video ${access?"":"controls"} preload="metadata" src="${esc(post.media_url)}"></video>`
-        : `<img src="${esc(post.media_url)}" alt="${esc(post.title||"Publicação")}">`}
-      ${access ? `<div class="premium-badge">🔒 PREMIUM</div>` : ""}
-    </div>` : "";
-
+  const mediaUrl=access ? post.displayMediaUrl : post.media_url;
+  const isVideo=post.media_type==="video" || /\\.(mp4|webm|mov|m4v)(\\?|$)/i.test(mediaUrl||"");
+  const media=mediaUrl
+    ? `<div class="post-media">${isVideo?`<video controls preload="metadata" src="${esc(mediaUrl)}"></video>`:`<img src="${esc(mediaUrl)}" alt="${esc(post.title||"Publicação")}">`}</div>`
+    : access ? `<div class="post-media premium-media" style="display:grid;place-items:center;min-height:180px"><div style="padding:24px;text-align:center">🔒<br><strong>Conteúdo Premium</strong><p>Compra individual ou assinatura mensal para desbloquear.</p></div></div>` : "";
   return `
-    <div class="modal-head">
-      <h2>Publicação</h2>
-      <button class="close" onclick="closeModal()">×</button>
-    </div>
-
-    <article class="post-card" style="aspect-ratio:1/1">
-      ${media}
-      <div class="post-content">
-        <div class="post-head">
-          <div class="avatar">${avatar}</div>
-          <div class="creator-meta">
-            <div class="creator-name">${esc(post.creatorName || "Criador")}</div>
-            <div class="creator-handle">${esc(post.creatorUsername ? "@"+post.creatorUsername.replace(/^@/,"") : "")}</div>
-          </div>
-        </div>
-
-        <h2 class="post-title">${esc(post.title || "Sem título")}</h2>
-
-        ${access ? `
-          <div class="exclusive-box">
-            <strong>Conteúdo exclusivo</strong>
-            <button class="btn primary access-action" onclick="postAction('premium')">Obter acesso</button>
-          </div>` : ""}
-
-        <div class="actions">
-          <button aria-label="Gostar">♥ <span>${Number(post.likeCount||0)}</span></button>
-          <button aria-label="Comentários">💬 <span>${Number(post.commentCount||0)}</span></button>
-        </div>
-      </div>
-    </article>
-  `;
+    <div class="modal-head"><h2>${esc(post.title||"Publicação")}</h2><button class="close" onclick="closeModal()">×</button></div>
+    <article class="post-card">${media}<div class="post-content">
+      <h2 class="post-title">${esc(post.title||"Sem título")}</h2>
+      ${access?`<div class="exclusive-box"><strong>Conteúdo exclusivo</strong><button class="btn primary access-action" onclick="postAction('premium','${esc(post.id)}')">${mediaUrl?"Ver conteúdo":"Ver opções de acesso"}</button></div>`:""}
+    </div></article>`;
 }
 
 function commentsHTML(postId){
@@ -1485,17 +1341,11 @@ function renderManagePosts(){
   const mine=posts.filter(p=>String(p.creator_id||"")===String(currentUser?.id||""));
   if(!mine.length){grid.innerHTML=`<div class="empty" style="grid-column:1/-1">Ainda não tens publicações.</div>`;return;}
   grid.innerHTML=mine.map(p=>{
-    const isVideo=p.media_type==="video" || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(p.media_url||"");
-    const media=p.media_url ? (isVideo?`<video src="${esc(p.media_url)}" muted preload="metadata"></video>`:`<img src="${esc(p.media_url)}" alt="">`) : "";
-    const type=(p.access_type==="premium"||p.access_type==="exclusive")?"Exclusivo":"Público";
-    return `<div class="manage-card">
-      <div class="manage-card-media">${media}<div class="manage-card-overlay"><div class="manage-card-title">${esc(p.title||"Sem título")}</div><div class="manage-card-type">${type}</div></div></div>
-      <button class="manage-dots" type="button" onclick="toggleManageMenu(this);return false;" aria-label="Opções">⋯</button>
-      <div class="manage-menu">
-        <button type="button" onclick="event.stopPropagation(); editPost('${esc(p.id)}')">Editar</button>
-        <button type="button" class="danger" onclick="event.stopPropagation(); deletePost('${esc(p.id)}')">Eliminar</button>
-      </div>
-    </div>`;
+    const url=(p.access_type==="premium"||p.access_type==="exclusive")?p.displayMediaUrl:p.media_url;
+    const isVideo=p.media_type==="video"||/\\.(mp4|webm|mov|m4v)(\\?|$)/i.test(url||"");
+    const media=url?(isVideo?`<video src="${esc(url)}" muted preload="metadata"></video>`:`<img src="${esc(url)}" alt="">`):`<div style="padding:25px;text-align:center">🔒 Premium</div>`;
+    const type=(p.access_type==="premium"||p.access_type==="exclusive")?"Premium":"Público";
+    return `<div class="manage-card"><div class="manage-card-media">${media}<div class="manage-card-overlay"><div class="manage-card-title">${esc(p.title||"Sem título")}</div><div class="manage-card-type">${type}</div></div></div><button class="manage-dots" type="button" onclick="toggleManageMenu(this);return false;" aria-label="Opções">⋯</button><div class="manage-menu"><button type="button" onclick="event.stopPropagation(); editPost('${esc(p.id)}')">Editar</button><button type="button" class="danger" onclick="event.stopPropagation(); deletePost('${esc(p.id)}')">Eliminar</button></div></div>`;
   }).join("");
 }
 
@@ -1623,105 +1473,56 @@ function togglePostPrice(){
 
 async function createPost(event){
   event.preventDefault();
-
   const msg=document.getElementById("postMsg");
-
-  if(!supabaseClient||!currentUser){
-    msg.textContent="Entra na tua conta primeiro.";
-    msg.className="msg error";
-    return;
-  }
-
+  if(!supabaseClient||!currentUser){msg.textContent="Entra na tua conta primeiro.";msg.className="msg error";return;}
   const title=document.getElementById("postTitle").value.trim();
   const access_type=document.getElementById("postAccess").value;
   const fileInput=document.getElementById("postMediaFile");
-  const file=fileInput && fileInput.files ? fileInput.files[0] : null;
-  const price=access_type==="premium"
-    ? document.getElementById("postPrice").value.trim()
-    : "";
+  const file=fileInput?.files?.[0]||null;
+  const priceValue=document.getElementById("postPrice")?.value||"";
+  const price=access_type==="premium"?Number(priceValue):null;
+  if(!file){msg.textContent="Adiciona uma foto ou vídeo.";msg.className="msg error";return;}
+  if(!file.type.startsWith("image/")&&!file.type.startsWith("video/")){msg.textContent="Escolhe uma foto ou vídeo válido.";msg.className="msg error";return;}
+  if(access_type==="premium"&&(!Number.isFinite(price)||price<0.50||price>500)){msg.textContent="Define um preço entre 0,50 € e 500 €.";msg.className="msg error";return;}
 
-  if(!file){
-    msg.textContent="Adiciona uma foto ou vídeo.";
-    msg.className="msg error";
-    return;
-  }
-
-  if(!file.type.startsWith("image/") && !file.type.startsWith("video/")){
-    msg.textContent="Escolhe uma foto ou vídeo válido.";
-    msg.className="msg error";
-    return;
-  }
-
-  msg.textContent="A enviar a mídia...";
-  msg.className="msg";
-
+  msg.textContent="A enviar a mídia...";msg.className="msg";
+  let uploadedBucket=null,uploadedPath=null;
   try{
     const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
     const filePath=`${currentUser.id}/${Date.now()}-${safeName}`;
+    const bucket=access_type==="premium"?"premium-media":"media";
+    uploadedBucket=bucket;uploadedPath=filePath;
+    const {error:uploadError}=await supabaseClient.storage.from(bucket).upload(filePath,file,{
+      cacheControl:"3600",upsert:false,contentType:file.type
+    });
+    if(uploadError)throw uploadError;
 
-    const {error:uploadError}=await supabaseClient.storage
-      .from("media")
-      .upload(filePath,file,{
-        cacheControl:"3600",
-        upsert:false,
-        contentType:file.type
-      });
-
-    if(uploadError){
-      msg.textContent=uploadError.message;
-      msg.className="msg error";
-      return;
-    }
-
-    const {data:publicData}=supabaseClient.storage
-      .from("media")
-      .getPublicUrl(filePath);
-
-    const media_url=publicData?.publicUrl || null;
-    if(!media_url){
-      msg.textContent="Não foi possível obter o endereço da mídia.";
-      msg.className="msg error";
-      return;
+    let media_url=filePath;
+    if(access_type!=="premium"){
+      const {data:publicData}=supabaseClient.storage.from("media").getPublicUrl(filePath);
+      media_url=publicData?.publicUrl||null;
+      if(!media_url)throw new Error("Não foi possível obter o endereço da mídia.");
     }
 
     msg.textContent="A publicar...";
-
     const payload={
-      creator_id:currentUser.id,
-      title,
-      description:null,
-      media_url,
-      media_type:file.type.startsWith("video/") ? "video" : "image",
+      creator_id:currentUser.id,title,description:null,media_url,
+      media_type:file.type.startsWith("video/")?"video":"image",
       access_type
     };
-
-    /*
-      A tabela posts da tua base atual não tem a coluna price.
-      Por isso não enviamos price para publicações públicas.
-      Se for exclusiva, tentamos guardar o preço; se a coluna ainda
-      não existir, publicamos sem ela em vez de bloquear a publicação.
-    */
-    if(access_type==="premium" && price) payload.price=price;
-
-    let result=await supabaseClient.from("posts").insert(payload);
-
-    if(result.error && /price.*column|column.*price|schema cache/i.test(result.error.message||"") && payload.price){
-      delete payload.price;
-      result=await supabaseClient.from("posts").insert(payload);
-    }
-
-    if(result.error){
-      msg.textContent=result.error.message;
-      msg.className="msg error";
-      return;
-    }
+    if(access_type==="premium")payload.price=price;
+    const {error}=await supabaseClient.from("posts").insert(payload);
+    if(error)throw error;
 
     closeModal();
     await carregarPosts();
     render();
-    showToast("Publicação criada!");
+    showToast(access_type==="premium"?"Publicação Premium criada em armazenamento privado.":"Publicação criada!");
   }catch(error){
-    msg.textContent=error.message || "Erro ao publicar.";
+    if(uploadedBucket&&uploadedPath){
+      await supabaseClient.storage.from(uploadedBucket).remove([uploadedPath]).catch(()=>{});
+    }
+    msg.textContent=error.message||"Erro ao publicar.";
     msg.className="msg error";
   }
 }
@@ -1843,15 +1644,45 @@ async function addComment(event,postId){
   }
 }
 
-function postAction(type){
-  if(!currentUser){
-    openModal("login");
-    return;
-  }
+async function postAction(type,postId){
+  if(!currentUser){openModal("login");return;}
+  if(type!=="premium")return;
+  const post=posts.find(p=>String(p.id)===String(postId));
+  if(!post)return;
+  let plan=null;
+  try{
+    const {data}=await supabaseClient.from("creator_subscription_plans")
+      .select("monthly_price,currency,enabled")
+      .eq("creator_id",post.creator_id).eq("enabled",true).maybeSingle();
+    plan=data||null;
+  }catch(e){console.warn("Plano mensal ainda não disponível:",e);}
+  openModal("premium",{post,plan});
+}
 
-  if(type==="premium"){
-    showToast("Este conteúdo é exclusivo. O acesso pago ainda precisa de ser ligado ao pagamento.");
-  }
+function premiumPurchaseHTML(data){
+  const post=data?.post||{};
+  const plan=data?.plan;
+  const amount=post.price!=null?`${Number(post.price).toFixed(2).replace(".",",")} €`:"Preço não definido";
+  const monthly=plan?`${Number(plan.monthly_price).toFixed(2).replace(".",",")} € / mês`:"Assinatura mensal ainda não configurada";
+  return `
+    <div class="modal-head"><h2>Aceder ao conteúdo</h2><button class="close" onclick="closeModal()">×</button></div>
+    <div class="panel" style="margin:0">
+      <strong>${esc(post.title||"Publicação Premium")}</strong>
+      <p style="color:var(--muted)">Criador: ${esc(post.creatorName||"Criador")}</p>
+      <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:14px">
+        <h3 style="margin:0 0 5px">Compra individual</h3>
+        <p style="margin:0 0 10px;color:var(--muted)">Desbloqueia esta publicação sem prazo de validade.</p>
+        <strong>${amount}</strong>
+        <button class="btn primary" style="width:100%;margin-top:10px" disabled>Comprar · pagamentos em preparação</button>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:14px">
+        <h3 style="margin:0 0 5px">Assinatura mensal</h3>
+        <p style="margin:0 0 10px;color:var(--muted)">Acede aos conteúdos Premium deste criador enquanto a assinatura estiver ativa.</p>
+        <strong>${monthly}</strong>
+        <button class="btn" style="width:100%;margin-top:10px" disabled>${plan?"Assinar · pagamentos em preparação":"Plano mensal indisponível"}</button>
+      </div>
+      <p class="msg" style="margin-top:14px">Os pagamentos reais ainda não estão ativos. Nenhuma compra será cobrada nesta fase.</p>
+    </div>`;
 }
 
 /* =========================
