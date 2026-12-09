@@ -43,6 +43,27 @@
     '<a class="row vh-account" href="perfil.html" data-tip="A tua conta"><span class="ic"><span class="vh-avatar">V</span></span><span class="txt"><b>A tua conta</b><small>Ver perfil</small></span></a>';
 
   const items = [...bar.querySelectorAll(".vh-item")];
+  const messageLink = bar.querySelector('[data-page-link="mensagens"]');
+  if (messageLink) {
+    const dot = document.createElement("span");
+    dot.className = "vh-message-dot";
+    dot.setAttribute("aria-label","Mensagens não lidas");
+    dot.hidden = true;
+    messageLink.appendChild(dot);
+    const refreshMessageDot = async () => {
+      try {
+        const db = window.vibeSupabase;
+        const session = await window.vibeSession?.();
+        const user = session?.user;
+        if (!db || !user) { dot.hidden = true; return; }
+        const { data, error } = await db.from("notifications").select("id")
+          .eq("user_id",user.id).eq("type","message").eq("is_read",false).limit(1);
+        dot.hidden = !!error || !(data && data.length);
+      } catch (_) { dot.hidden = true; }
+    };
+    refreshMessageDot();
+    window.addEventListener("vh:messages-read",refreshMessageDot);
+  }
   const accountLink = bar.querySelector(".vh-account");
   if (accountLink && page === "perfil") accountLink.classList.add("current-account");
   const pill = bar.querySelector(".vh-pill");
