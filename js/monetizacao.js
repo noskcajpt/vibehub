@@ -15,7 +15,7 @@ async function initMonetization(){
     document.querySelectorAll(".money-grid").forEach(x=>x.style.display="none");
     return;
   }
-  await Promise.all([loadPlan(),loadPurchases(),loadSubscriptions(),loadSales(),loadCreatorSubscriptions()]);
+  await Promise.all([loadPlan(),loadPremiumPostPrices(),loadPurchases(),loadSubscriptions(),loadSales(),loadCreatorSubscriptions()]);
   status.textContent="Sessão ativa. O painel está em modo de preparação: ainda não são aceites nem cobrados pagamentos.";
 }
 
@@ -81,4 +81,57 @@ async function loadCreatorSubscriptions(){
   const {data,error}=await moneyDB().from("creator_subscriptions").select("subscriber_id,amount,currency,status,current_period_end").eq("creator_id",moneyUser.id).order("created_at",{ascending:false});
   if(error){el.textContent="Não foi possível carregar os subscritores.";return;}
   el.innerHTML=data?.length?data.map(x=>`<div class="money-item"><strong>Subscritor ${moneyEsc(x.subscriber_id.slice(0,8))}</strong><small>${moneyAmount(x.amount,x.currency)} / mês · ${moneyEsc(x.status)} · até ${moneyDate(x.current_period_end)}</small></div>`).join(""):'<div class="money-muted">Ainda não tens subscritores.</div>';
+}
+
+ 
+async function loadPremiumPostPrices(){
+  const el=document.getElementById("premiumPostPrices");
+  const {data,error}=await moneyDB().from("posts")
+    .select("id,title,price,access_type,created_at")
+    .eq("creator_id",moneyUser.id)
+    .eq("access_type","premium")
+    .order("created_at",{ascending:false});
+  if(error){el.textContent="Não foi possível carregar as tuas publicações Premium.";return;}
+  if(!data?.length){el.innerHTML='<div class="money-muted">Ainda não tens publicações Premium.</div>';return;}
+  el.innerHTML=data.map(post=>{
+    const title=post.title?.trim()||("Publicação "+String(post.id).slice(0,8));
+    return `<form class="money-item money-post-row" data-premium-price-form data-post-id="${moneyEsc(post.id)}">
+      <div><strong>${moneyEsc(title)}</strong><small>Preço atual: ${moneyAmount(post.price||0)}</small></div>
+      <input type="number" name="price" min="0.50" max="500" step="0.01" value="${Number(post.price||0).toFixed(2)}" required aria-label="Preço individual em euros">
+      <button class="btn primary" type="submit">Guardar preço</button>
+    </form>`;
+  }).join("");
+  el.querySelectorAll("[data-premium-price-form]").forEach(form=>form.addEventListener("submit",saveIndividualPostPrice));
+}
+
+async function saveIndividualPostPrice(event){
+  event.preventDefault();
+  const form=event.currentTarget;
+  const postId=form.dataset.postId;
+  const amount=Number(new FormData(form).get("price"));
+  const status=document.getElementById("monetizationStatus");
+  if(!Number.isFinite(amount)||amount<0.5||amount>500){
+    status.textContent="Indica um preço individual entre 0,50 € e 500 €.";
+    return;
+  }
+  const button=form.querySelector("button[type=submit]");
+  button.disabled=true;
+  button.textContent="A guardar…";
+  status.textContent="A guardar o preço individual como rascunho…";
+  const {data,error}=await moneyDB().from("posts")
+    .update({price:amount})
+    .eq("id",postId)
+    .eq("creator_id",moneyUser.id)
+    .eq("access_type","premium")
+    .select("id,price")
+    .maybeSingle();
+  button.disabled=false;
+  button.textContent="Guardar preço";
+  if(error||!data){
+    status.textContent="Não foi possível guardar o preço. Confirma que a publicação ainda é tua e está Premium.";
+    return;
+  }
+  const small=form.querySelector("small");
+  if(small)small.textContent="Preço atual: "+moneyAmount(data.price);
+  status.textContent="Preço individual guardado como rascunho. Não foi efetuada qualquer cobrança.";
 }
