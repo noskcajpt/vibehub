@@ -97,7 +97,10 @@ async function init(){
   if(adminCheck.error||moderatorCheck.error){status.textContent="Erro ao verificar permissões: "+(adminCheck.error?.message||moderatorCheck.error?.message);return;}
   role=adminCheck.data===true?"admin":moderatorCheck.data===true?"moderator":"user";
   if(role!=="admin"&&role!=="moderator"){status.textContent="Esta conta não tem permissões de administração. Confirma que estás na conta correta.";return;}
-  status.textContent=role==="admin"?"Sessão de administrador. Podes moderar conteúdos e gerir papéis.":"Sessão de moderador. Podes moderar conteúdos.";
+  const assurance=await db.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(assurance.error){status.textContent="Não foi possível confirmar a autenticação de dois fatores. Atualiza a página e tenta novamente.";return;}
+  if(assurance.data?.currentLevel!=="aal2"){status.textContent="A área de moderação exige autenticação de dois fatores. Ativa a 2FA em Definições e volta a entrar para confirmar o código.";return;}
+  status.textContent=role==="admin"?"Sessão de administrador verificada com 2FA. Podes moderar conteúdos e gerir papéis.":"Sessão de moderador verificada com 2FA. Podes moderar conteúdos.";
   await loadPostsAndComments();
   if(role==="admin"){$("rolePanel").hidden=false;await loadUsers();}
  }catch(error){console.error("VibeHub admin:",error);status.textContent="Falha ao validar a sessão/permissões: "+(error?.message||"erro desconhecido");}
