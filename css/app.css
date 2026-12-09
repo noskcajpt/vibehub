@@ -1616,3 +1616,15 @@ body[data-page="home"] .post-card:not(.premium-post):not(:has(.post-media)) .pos
   justify-content:center!important;
   background:linear-gradient(145deg,#171321,#08090c)!important;
 }
+
+
+/* PUBLICAÇÕES — aproveitar ao máximo a largura livre ao lado da navegação */
+body[data-page="home"] main{width:calc(100% - 180px)!important;max-width:none!important;margin-left:180px!important;margin-right:0!important;padding-left:3px!important;padding-right:3px!important}
+body[data-page="home"] .feed{width:100%!important;max-width:none!important;grid-template-columns:minmax(0,1fr)!important;margin-left:0!important;margin-right:0!important}
+body[data-page="home"] .post-card{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+body[data-page="home"].vh-nav-mini main{width:calc(100% - 48px)!important;margin-left:48px!important}
+@media(max-width:760px){
+ body[data-page="home"] main{width:calc(100% - 180px)!important;margin-left:180px!important;padding-left:2px!important;padding-right:2px!important}
+ body[data-page="home"].vh-nav-mini main{width:calc(100% - 48px)!important;margin-left:48px!important}
+ body[data-page="home"] .feed,body[data-page="home"] .post-card{width:100%!important}
+}
