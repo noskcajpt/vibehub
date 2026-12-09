@@ -2466,3 +2466,44 @@ body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar.vh-nav-idle{
   display:flex!important;visibility:visible!important;opacity:1!important;
 }
 body[data-page="home"] .vh-home-nav-toggle{z-index:100003!important}
+
+
+/* HOME NAV — esconder o botão flutuante quando o menu está aberto e animar a troca. */
+body[data-page="home"] .vh-home-nav-toggle{
+  opacity:1!important;
+  visibility:visible!important;
+  transform:translateY(0) scale(1)!important;
+  transition:opacity .22s ease, transform .22s ease, visibility 0s linear 0s!important;
+}
+body[data-page="home"].vh-home-nav-open .vh-home-nav-toggle{
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  transform:translateY(-7px) scale(.92)!important;
+  transition:opacity .18s ease, transform .22s ease, visibility 0s linear .22s!important;
+}
+/* A seta de recolher/expandir dentro da barra deixa de aparecer na página inicial. */
+body[data-page="home"] aside.side.vh-glass-sidebar .vh-toggle{
+  display:none!important;
+}
+/* A barra usa visibilidade e opacidade para permitir uma transição suave. */
+body[data-page="home"] aside.side.vh-glass-sidebar{
+  display:flex!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+  transform:translateX(-10px)!important;
+  transition:opacity .22s ease, transform .22s ease, visibility 0s linear .22s!important;
+}
+body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  transform:translateX(0)!important;
+  transition:opacity .22s ease, transform .22s ease, visibility 0s linear 0s!important;
+}
+body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar.vh-nav-idle{
+  visibility:visible!important;
+  opacity:1!important;
+}
