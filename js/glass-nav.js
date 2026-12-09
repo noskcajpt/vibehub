@@ -380,7 +380,22 @@
   bar.querySelector(".vh-logout").addEventListener("click",async()=>{
     if(!db)return;const result=await db.auth.signOut({scope:"local"});if(!result.error)location.href="index.html";
   });
-  document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();setMini(false);input.focus();}});
+  document.addEventListener("keydown",e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){
+      e.preventDefault();
+      if(!document.body.classList.contains("vh-home-nav-open")){
+        document.body.classList.add("vh-home-nav-open");
+        lockHomeBackground();
+        homeNavToggle.setAttribute("aria-expanded","true");
+        homeNavToggle.setAttribute("aria-label","Fechar navegação");
+      }
+      bar.classList.remove("mini","vh-nav-idle");
+      bar.style.setProperty("width","230px","important");
+      document.body.classList.remove("vh-nav-mini");
+      showNav();
+      input.focus();
+    }
+  });
   document.querySelectorAll("nav.bottom,nav.vibe-bottom-nav").forEach(n=>n.remove());
   const syncResponsiveNav=()=>{
     if(page!=="home"&&!bar.dataset.userExpanded)setMini(window.innerWidth<=760);
