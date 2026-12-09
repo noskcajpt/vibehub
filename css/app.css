@@ -2369,3 +2369,30 @@ body[data-page="home"] #feed.feed>.post-card .actions button svg{
 }
 body[data-page="home"] #feed.feed>.post-card .actions .share-icon{margin-left:auto!important}
 
+
+
+/* HOME: navegação original apenas sobreposta; não reserva espaço nem desloca o feed */
+body[data-page="home"] aside.side.vh-glass-sidebar{
+  position:fixed!important;
+  left:8px!important;
+  top:38px!important;
+  bottom:38px!important;
+  z-index:100002!important;
+  margin:0!important;
+}
+body[data-page="home"] main{
+  width:100%!important;
+  max-width:1100px!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+body[data-page="home"] #feed.feed{
+  width:100%!important;
+  max-width:100%!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+body[data-page="home"] #feed.feed>.post-card{
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
