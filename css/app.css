@@ -2425,3 +2425,27 @@ body[data-page="home"] .vh-home-nav-toggle svg{
 body[data-page="home"].vh-home-nav-open aside.side.vh-glass-sidebar.vh-nav-idle{display:none!important}
 body[data-page="home"] .vh-home-nav-toggle{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab!important}
 body[data-page="home"] .vh-home-nav-toggle:active{cursor:grabbing!important}
+
+
+/* FEED: reprodução automática visível e controlo de som discreto */
+body[data-page="home"] #feed .post-media{position:relative!important}
+body[data-page="home"] #feed .post-media video.vh-feed-video{
+  display:block!important;width:100%!important;height:auto!important;
+  max-height:520px!important;object-fit:contain!important;
+}
+body[data-page="home"] #feed .vh-video-mute{
+  position:absolute!important;right:12px!important;bottom:12px!important;z-index:8!important;
+  display:grid!important;place-items:center!important;width:38px!important;height:38px!important;
+  padding:0!important;border:1px solid rgba(255,255,255,.24)!important;border-radius:50%!important;
+  color:#fff!important;background:rgba(0,0,0,.62)!important;
+  -webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;
+  cursor:pointer!important;
+}
+body[data-page="home"] #feed .vh-video-mute svg{
+  width:19px!important;height:19px!important;fill:none!important;stroke:currentColor!important;
+  stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+body[data-page="home"] #feed .vh-video-mute .vh-sound{display:none}
+body[data-page="home"] #feed .vh-video-mute.is-unmuted .vh-sound{display:block}
+body[data-page="home"] #feed .post-card,
+body[data-page="home"] #feed .post-media img{cursor:default!important}
