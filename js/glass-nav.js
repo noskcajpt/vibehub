@@ -120,8 +120,12 @@
       homeNavToggle.setAttribute("aria-label", open ? "Fechar navegação" : "Abrir navegação");
       if (open) {
         bar.dataset.userExpanded = "1";
-        setMini(false);
+        bar.classList.remove("mini","vh-nav-idle");
+        bar.style.setProperty("width","230px","important");
+        document.body.classList.remove("vh-nav-mini");
         showNav();
+      }else{
+        if(navIdleTimer)clearTimeout(navIdleTimer);
       }
     });
     document.addEventListener("keydown", event => {
@@ -129,6 +133,7 @@
         document.body.classList.remove("vh-home-nav-open");
         homeNavToggle.setAttribute("aria-expanded", "false");
         homeNavToggle.setAttribute("aria-label", "Abrir navegação");
+        if(navIdleTimer)clearTimeout(navIdleTimer);
       }
     });
   }
@@ -189,18 +194,32 @@
     bar.classList.remove("vh-nav-idle");
     if(navIdleTimer)clearTimeout(navIdleTimer);
     navIdleTimer=window.setTimeout(()=>{
-      bar.classList.add("vh-nav-idle");
-      if(page==="home" && document.body.classList.contains("vh-home-nav-open")){
+      if(page==="home"){
         document.body.classList.remove("vh-home-nav-open");
         homeNavToggle?.setAttribute("aria-expanded","false");
         homeNavToggle?.setAttribute("aria-label","Abrir navegação");
+        bar.classList.remove("vh-nav-idle","mini");
+        bar.style.setProperty("width","230px","important");
+        document.body.classList.remove("vh-nav-mini");
+      }else{
+        bar.classList.add("vh-nav-idle");
       }
-    },5000);
+    },10000);
   };
   // Só a interação direta com a própria barra a faz reaparecer.
-  ["pointerdown","touchstart","click","keydown","focusin"].forEach(evt=>{
+  ["pointerdown","touchstart","click","keydown","focusin","input"].forEach(evt=>{
     bar.addEventListener(evt,showNav,{passive:true});
   });
+  if(page==="home"){
+    document.addEventListener("pointerdown",event=>{
+      if(document.body.classList.contains("vh-home-nav-open") && !bar.contains(event.target) && event.target!==homeNavToggle){
+        showNav();
+      }
+    },{passive:true});
+    document.addEventListener("keydown",event=>{
+      if(document.body.classList.contains("vh-home-nav-open"))showNav();
+    },{passive:true});
+  }
   showNav();
   const setMini=mini=>{
     bar.classList.toggle("mini",mini);bar.style.setProperty("width",mini?"58px":"230px","important");document.body.classList.toggle("vh-nav-mini",mini);
