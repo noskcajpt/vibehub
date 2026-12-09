@@ -2153,7 +2153,7 @@ async function carregarPessoasOnline(){
 
     const {data:profiles,error:profileError}=await supabaseClient
       .from("profiles")
-      .select("id,display_name,name,username,avatar_url,note,notes,status_note,is_online,last_seen")
+      .select("id,display_name,name,username,avatar_url,status_note,is_online")
       .in("id",ids);
 
     if(profileError){
