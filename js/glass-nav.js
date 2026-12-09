@@ -32,6 +32,28 @@
   if(!bar){bar=document.createElement("aside");document.body.insertBefore(bar,document.body.firstChild);}
   bar.className="side vh-glass-sidebar";
   bar.setAttribute("aria-label","Navegação principal");
+
+  let homeScrollY = 0;
+  const lockHomeBackground = () => {
+    if (page !== "home") return;
+    homeScrollY = window.scrollY || window.pageYOffset || 0;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.position = "fixed";
+    document.body.style.top = "-" + homeScrollY + "px";
+    document.body.style.left = "0";
+    document.body.style.right = "0";
+    document.body.style.width = "100%";
+  };
+  const unlockHomeBackground = () => {
+    if (page !== "home") return;
+    document.documentElement.style.overflow = "";
+    document.body.style.position = "";
+    document.body.style.top = "";
+    document.body.style.left = "";
+    document.body.style.right = "";
+    document.body.style.width = "";
+    window.scrollTo(0, homeScrollY);
+  };
   const link=p=>'<a class="row vh-item" data-page-link="'+p[0]+'" data-tip="'+p[3]+'" href="'+p[1]+'"><span class="ic">'+svg(p[2])+'</span><span class="txt">'+p[3]+'</span></a>';
   bar.innerHTML=
     '<div class="vh-brand row"><span class="ic"><span class="vh-mark">V</span></span><span class="txt"><b>VibeHub</b><small>A tua comunidade</small></span></div>'+
@@ -118,7 +140,13 @@
     });
 
     homeNavToggle.addEventListener("click", () => {
-      const open = document.body.classList.toggle("vh-home-nav-open");
+      const open = !document.body.classList.contains("vh-home-nav-open");
+      if (open) {
+        document.body.classList.add("vh-home-nav-open");
+        lockHomeBackground();
+      } else {
+        closeHomeNav();
+      }
       homeNavToggle.setAttribute("aria-expanded", String(open));
       homeNavToggle.setAttribute("aria-label", open ? "Fechar navegação" : "Abrir navegação");
       if (open) {
@@ -127,16 +155,11 @@
         bar.style.setProperty("width","230px","important");
         document.body.classList.remove("vh-nav-mini");
         showNav();
-      }else{
-        if(navIdleTimer)clearTimeout(navIdleTimer);
       }
     });
     document.addEventListener("keydown", event => {
       if (event.key === "Escape" && document.body.classList.contains("vh-home-nav-open")) {
-        document.body.classList.remove("vh-home-nav-open");
-        homeNavToggle.setAttribute("aria-expanded", "false");
-        homeNavToggle.setAttribute("aria-label", "Abrir navegação");
-        if(navIdleTimer)clearTimeout(navIdleTimer);
+        closeHomeNav();
       }
     });
   }
@@ -198,9 +221,7 @@
     if(navIdleTimer)clearTimeout(navIdleTimer);
     navIdleTimer=window.setTimeout(()=>{
       if(page==="home"){
-        document.body.classList.remove("vh-home-nav-open");
-        homeNavToggle?.setAttribute("aria-expanded","false");
-        homeNavToggle?.setAttribute("aria-label","Abrir navegação");
+        closeHomeNav();
         bar.classList.remove("vh-nav-idle","mini");
         bar.style.setProperty("width","230px","important");
         document.body.classList.remove("vh-nav-mini");
@@ -216,6 +237,7 @@
   const closeHomeNav=()=>{
     if(page!=="home"||!document.body.classList.contains("vh-home-nav-open"))return;
     document.body.classList.remove("vh-home-nav-open");
+    unlockHomeBackground();
     homeNavToggle?.setAttribute("aria-expanded","false");
     homeNavToggle?.setAttribute("aria-label","Abrir navegação");
     if(navIdleTimer)clearTimeout(navIdleTimer);
