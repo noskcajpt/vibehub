@@ -40,8 +40,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 
 /* VIBEHUB GLASS NAV — menu lateral e navegação móvel */
-.top{margin-left:278px;width:calc(100% - 278px);padding-left:22px;padding-right:22px}
-.wrap{display:block;margin:28px 22px 30px 278px;max-width:none;padding:0 22px 100px}
+body[data-page] .top{margin-left:278px;width:calc(100% - 278px);padding-left:22px;padding-right:22px}
+body[data-page] .wrap{display:block;margin:28px 22px 30px 278px;max-width:none;padding:0 22px 100px}
 .side.glass-sidebar{
  position:fixed;left:14px;top:12px;bottom:12px;width:250px;height:auto;margin:0;
  display:flex;flex-direction:column;gap:8px;padding:12px;
@@ -75,17 +75,17 @@ body.nav-mini .glass-nav-search{justify-content:center;padding:0}
 body.nav-mini .side.glass-sidebar a{justify-content:center;padding:0}
 body.nav-mini .side.glass-sidebar a span{width:auto;flex-basis:auto}
 body.nav-mini .glass-collapse{margin-left:auto}
-body.nav-mini .top{margin-left:104px;width:calc(100% - 104px)}
-body.nav-mini .wrap{margin-left:104px}
+body[data-page].nav-mini .top{margin-left:104px;width:calc(100% - 104px)}
+body[data-page].nav-mini .wrap{margin-left:104px}
 .btn{border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.065);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:background .2s,border-color .2s,transform .2s}
 .btn:hover{border-color:rgba(180,160,255,.42);background:rgba(255,255,255,.11)}
 .btn.primary{background:linear-gradient(135deg,#8062ff,#6948e8);border-color:rgba(180,160,255,.5);box-shadow:0 7px 22px rgba(124,92,255,.22),inset 0 1px 0 rgba(255,255,255,.18)}
 .bottom{display:none}
 @media(max-width:760px){
- .top{margin-left:0;width:100%;padding:0 16px}
- .wrap{margin:18px auto;max-width:1120px;padding:0 12px 110px}
+ body[data-page] .top{margin-left:0;width:100%;padding:0 16px}
+ body[data-page] .wrap{margin:18px auto;max-width:1120px;padding:0 12px 110px}
  .side.glass-sidebar{display:none}
- body.nav-mini .top,body.nav-mini .wrap{margin-left:0;width:100%}
+ body[data-page].nav-mini .top,body[data-page].nav-mini .wrap{margin-left:0;width:100%}
  .bottom{display:flex;position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));height:62px;padding:5px 7px;gap:3px;overflow-x:auto;justify-content:flex-start;
   border:1px solid rgba(255,255,255,.16);border-radius:20px;background:rgba(24,22,34,.76);
   -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
