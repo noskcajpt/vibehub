@@ -250,7 +250,7 @@ async function shareHTML(post){
     if(b.error)throw b.error;
     const ids=[...new Set([...(a.data||[]).map(x=>x.following_id),...(b.data||[]).map(x=>x.follower_id)])].filter(id=>String(id)!==String(currentUser.id));
     if(ids.length){
-      const r=await supabaseClient.from("profiles").select("id,display_name,name,username,bio,avatar_url,note,notes,status_note,is_online,last_seen,created_at,updated_at").in("id",ids);
+      const r=await supabaseClient.from("profiles").select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at").in("id",ids);
       if(r.error)throw r.error;
       people=r.data||[];
     }
@@ -646,7 +646,7 @@ async function carregarCriadores(){
   try{
     const {data,error}=await supabaseClient
       .from("profiles")
-      .select("id,display_name,name,username,bio,avatar_url,note,notes,status_note,is_online,last_seen,created_at,updated_at")
+      .select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at")
       .limit(50);
 
     if(error){
@@ -1246,7 +1246,7 @@ async function carregarPerfil(user){
   try{
     const {data,error}=await supabaseClient
       .from("profiles")
-      .select("id,display_name,name,username,bio,avatar_url,note,notes,status_note,is_online,last_seen,created_at,updated_at")
+      .select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at")
       .eq("id",user.id)
       .maybeSingle();
 
@@ -1274,7 +1274,7 @@ async function carregarPerfil(user){
     const inserted=await supabaseClient
       .from("profiles")
       .insert(newProfile)
-      .select("id,display_name,name,username,bio,avatar_url,note,notes,status_note,is_online,last_seen,created_at,updated_at")
+      .select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at")
       .single();
 
     if(inserted.error){
@@ -1455,7 +1455,7 @@ const file=document.getElementById("editAvatarFile")?.files?.[0];
       if(data?.publicUrl)payload.avatar_url=data.publicUrl;
     }
 
-    let result=await supabaseClient.from("profiles").update(payload).eq("id",currentUser.id).select("id,display_name,name,username,bio,avatar_url,note,notes,status_note,is_online,last_seen,created_at,updated_at").single();
+    let result=await supabaseClient.from("profiles").update(payload).eq("id",currentUser.id).select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at").single();
     if(result.error){msg.textContent=result.error.message;msg.className="msg error";return;}
 
     currentProfile=result.data;
@@ -2042,7 +2042,7 @@ async function toggleFollowProfile(id){
 async function startChatFromProfile(id){
   if(!currentUser){openModal("login");return;}
   let p=creators.find(x=>String(x.id)===String(id));
-  if(!p&&supabaseClient){const {data}=await supabaseClient.from("profiles").select("id,display_name,name,username,bio,avatar_url,note,notes,status_note,is_online,last_seen,created_at,updated_at").eq("id",id).maybeSingle();p=data;}
+  if(!p&&supabaseClient){const {data}=await supabaseClient.from("profiles").select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at").eq("id",id).maybeSingle();p=data;}
   if(!p){showToast("Utilizador não encontrado.");return;}
   closeModal();
   selectedChatUser=p;
@@ -2062,7 +2062,7 @@ async function openCreator(id){
     try{
       const {data}=await supabaseClient
         .from("profiles")
-        .select("id,display_name,name,username,bio,avatar_url,note,notes,status_note,is_online,last_seen,created_at,updated_at")
+        .select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at")
         .eq("id",id)
         .maybeSingle();
       profile=data;
@@ -2180,7 +2180,7 @@ async function carregarPessoasOnline(){
       const avatar=p.avatar_url
         ? `<img src="${esc(p.avatar_url)}" alt="">`
         : initials(name);
-      const note=p.note||p.notes||p.status_note||"";
+      const note=p.status_note||"";
       return `
         <div class="online-person" onclick="abrirChatPorId('${esc(p.id)}')" title="${esc(name)}">
           <div class="online-avatar-wrap">
