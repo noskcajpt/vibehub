@@ -51,6 +51,7 @@ window.addEventListener("DOMContentLoaded", async ()=>{
   if(currentUser){
     await carregarPosts();
     await carregarCriadores();
+    setupFeedRealtime();
     render();
   }else{
     bloquearAcesso();
@@ -192,6 +193,11 @@ function render(){
   liberarAcesso();
 
   let list=[...posts];
+
+  // O separador "Para ti" mostra apenas publicações de outras pessoas.
+  if(current==="all" && currentUser?.id){
+    list=list.filter(p=>String(p.creator_id)!==String(currentUser.id));
+  }
 
   const query=(document.getElementById("search")?.value || "").trim().toLowerCase();
   if(query){
@@ -451,6 +457,28 @@ function goToOriginalPost(postId){
     el.scrollIntoView({behavior:"smooth",block:"start"});
     setTimeout(()=>el.classList.remove("original-highlight"),2200);
   },100);
+}
+
+let feedRealtimeChannel=null;
+
+function setupFeedRealtime(){
+  if(!supabaseClient || !currentUser || feedRealtimeChannel)return;
+
+  feedRealtimeChannel=supabaseClient
+    .channel("vh-feed-posts-"+currentUser.id)
+    .on("postgres_changes",{
+      event:"*",
+      schema:"public",
+      table:"posts"
+    },async()=>{
+      await carregarPosts();
+      if(currentUser)render();
+    })
+    .subscribe(status=>{
+      if(status==="CHANNEL_ERROR" || status==="TIMED_OUT"){
+        console.warn("Atualização automática do feed indisponível:",status);
+      }
+    });
 }
 
 async function carregarPosts(){
