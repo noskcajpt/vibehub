@@ -1522,3 +1522,47 @@ nav.bottom,nav.vibe-bottom-nav{display:none!important}
 .vh-glass-sidebar .vh-search-empty{padding:12px;color:#aaa2bd;font-size:12px}
 .vh-search-target{outline:2px solid #9a7cff!important;outline-offset:4px!important;box-shadow:0 0 0 5px rgba(124,92,255,.18)!important;transition:outline .2s,box-shadow .2s}
 @media(max-width:760px){.vh-glass-sidebar .vh-search-results{left:54px;top:104px;width:min(300px,calc(100vw - 76px));}}
+
+
+/* FEED — separadores fixos, centrados e com efeito Glass */
+body[data-page="home"] .tabs.home-only{
+  position:sticky!important;top:68px!important;z-index:45!important;
+  display:flex!important;width:max-content!important;max-width:calc(100% - 24px)!important;
+  justify-content:center!important;align-items:center!important;
+  margin:12px auto 18px!important;padding:6px!important;gap:6px!important;
+  border:1px solid rgba(255,255,255,.19)!important;border-radius:18px!important;
+  background:rgba(25,23,36,.72)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(155%)!important;
+  backdrop-filter:blur(24px) saturate(155%)!important;
+  box-shadow:0 12px 32px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+body[data-page="home"] .tabs.home-only .tab{
+  min-width:105px;padding:11px 20px;border:1px solid transparent;border-radius:12px;
+  background:rgba(255,255,255,.035);color:#c2bdcf;font-size:13px;font-weight:800;
+}
+body[data-page="home"] .tabs.home-only .tab.active{
+  color:#fff;background:linear-gradient(135deg,rgba(128,98,255,.92),rgba(105,72,232,.88));
+  border-color:rgba(205,190,255,.48);box-shadow:0 5px 18px rgba(124,92,255,.30),inset 0 1px 0 rgba(255,255,255,.2);
+}
+body[data-page="home"] main{padding-top:12px!important}
+body[data-page="home"] .feed{
+  width:100%!important;max-width:none!important;grid-template-columns:minmax(0,1fr)!important;gap:22px!important;
+}
+body[data-page="home"] .post-card{
+  width:100%!important;max-width:none!important;height:min(82vh,900px)!important;min-height:560px!important;
+  aspect-ratio:auto!important;margin:0 auto!important;border-radius:22px!important;
+}
+body[data-page="home"] .post-card .post-media,
+body[data-page="home"] .post-card .post-content{
+  flex:0 0 50%!important;width:100%!important;height:50%!important;min-height:0!important;
+}
+body[data-page="home"] .creator-box{max-width:none!important;width:100%!important}
+@media(max-width:760px){
+  body[data-page="home"] .tabs.home-only{
+    top:62px!important;width:max-content!important;max-width:calc(100% - 16px)!important;
+    margin:10px auto 14px!important;gap:4px!important;padding:5px!important;
+  }
+  body[data-page="home"] .tabs.home-only .tab{min-width:0;padding:10px 14px;font-size:12px}
+  body[data-page="home"] .post-card{height:min(78vh,760px)!important;min-height:480px!important;border-radius:17px!important}
+}
+@media(max-width:390px){body[data-page="home"] .tabs.home-only .tab{padding:9px 10px;font-size:11px}}
