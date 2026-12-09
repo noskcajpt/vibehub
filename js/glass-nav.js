@@ -94,6 +94,18 @@
   const pill=bar.querySelector(".vh-pill"),tip=document.createElement("div");tip.className="vh-tip";tip.setAttribute("role","tooltip");document.body.appendChild(tip);
   let active=items.find(a=>a.dataset.pageLink===page)||null;
   const movePill=()=>{if(!active||active.hidden){pill.style.opacity="0";return;}pill.style.transform="translateY("+active.offsetTop+"px)";pill.style.opacity="1";};
+  let navIdleTimer=null;
+  const showNav=()=>{
+    bar.classList.remove("vh-nav-idle");
+    if(navIdleTimer)clearTimeout(navIdleTimer);
+    navIdleTimer=window.setTimeout(()=>bar.classList.add("vh-nav-idle"),5000);
+  };
+  ["pointerdown","pointermove","touchstart","keydown","wheel","scroll","click","focusin"].forEach(evt=>{
+    window.addEventListener(evt,showNav,{passive:true,capture:true});
+  });
+  bar.addEventListener("mouseenter",showNav);
+  bar.addEventListener("focusin",showNav);
+  showNav();
   const setMini=mini=>{
     bar.classList.toggle("mini",mini);bar.style.setProperty("width",mini?"58px":"230px","important");document.body.classList.toggle("vh-nav-mini",mini);
     bar.querySelector(".vh-toggle").textContent=mini?"›":"‹";
