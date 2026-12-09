@@ -372,7 +372,7 @@ function renderPost(post){
     : initials(post.creatorName || "V");
   const access=post.access_type==="premium" || post.access_type==="exclusive";
   const mediaUrl=access ? post.displayMediaUrl : post.media_url;
-  const isVideo=post.media_type==="video" || /\\.(mp4|webm|mov|m4v)(\\?|$)/i.test(mediaUrl||"");
+  const isVideo=post.media_type==="video" || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(mediaUrl||"");
   let media="";
 
   if(access && !mediaUrl){
@@ -489,7 +489,7 @@ async function carregarMediaPremium(){
   const premium=posts.filter(p=>
     (p.access_type==="premium" || p.access_type==="exclusive") &&
     p.media_url &&
-    !/^https?:\\/\\//i.test(String(p.media_url))
+    !/^https?:\/\//i.test(String(p.media_url))
   );
   await Promise.all(premium.map(async post=>{
     try{
@@ -874,7 +874,7 @@ function postHTML(post){
   if(!post)return `<div class="empty">Publicação não encontrada.</div>`;
   const access=post.access_type==="premium" || post.access_type==="exclusive";
   const mediaUrl=access ? post.displayMediaUrl : post.media_url;
-  const isVideo=post.media_type==="video" || /\\.(mp4|webm|mov|m4v)(\\?|$)/i.test(mediaUrl||"");
+  const isVideo=post.media_type==="video" || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(mediaUrl||"");
   const media=mediaUrl
     ? `<div class="post-media">${isVideo?`<video controls preload="metadata" src="${esc(mediaUrl)}"></video>`:`<img src="${esc(mediaUrl)}" alt="${esc(post.title||"Publicação")}">`}</div>`
     : access ? `<div class="post-media premium-media" style="display:grid;place-items:center;min-height:180px"><div style="padding:24px;text-align:center">🔒<br><strong>Conteúdo Premium</strong><p>Compra individual ou assinatura mensal para desbloquear.</p></div></div>` : "";
@@ -1342,7 +1342,7 @@ function renderManagePosts(){
   if(!mine.length){grid.innerHTML=`<div class="empty" style="grid-column:1/-1">Ainda não tens publicações.</div>`;return;}
   grid.innerHTML=mine.map(p=>{
     const url=(p.access_type==="premium"||p.access_type==="exclusive")?p.displayMediaUrl:p.media_url;
-    const isVideo=p.media_type==="video"||/\\.(mp4|webm|mov|m4v)(\\?|$)/i.test(url||"");
+    const isVideo=p.media_type==="video"||/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url||"");
     const media=url?(isVideo?`<video src="${esc(url)}" muted preload="metadata"></video>`:`<img src="${esc(url)}" alt="">`):`<div style="padding:25px;text-align:center">🔒 Premium</div>`;
     const type=(p.access_type==="premium"||p.access_type==="exclusive")?"Premium":"Público";
     return `<div class="manage-card"><div class="manage-card-media">${media}<div class="manage-card-overlay"><div class="manage-card-title">${esc(p.title||"Sem título")}</div><div class="manage-card-type">${type}</div></div></div><button class="manage-dots" type="button" onclick="toggleManageMenu(this);return false;" aria-label="Opções">⋯</button><div class="manage-menu"><button type="button" onclick="event.stopPropagation(); editPost('${esc(p.id)}')">Editar</button><button type="button" class="danger" onclick="event.stopPropagation(); deletePost('${esc(p.id)}')">Eliminar</button></div></div>`;
