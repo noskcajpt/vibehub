@@ -209,8 +209,15 @@
   refreshAccountAvatar();
   window.addEventListener("vh:profile-updated",refreshAccountAvatar);
   account.addEventListener("click",()=>{
+    // Fecha a navegação antes de abrir o perfil/modal, sem interferir na ação.
+    closeHomeNav();
     if(typeof window.openMyProfile==="function") window.openMyProfile();
     else location.href="perfil.html";
+  });
+
+  // Qualquer destino escolhido na navegação fecha primeiro o menu da página inicial.
+  items.forEach(item=>{
+    item.addEventListener("click",()=>closeHomeNav());
   });
   const pill=bar.querySelector(".vh-pill"),tip=document.createElement("div");tip.className="vh-tip";tip.setAttribute("role","tooltip");document.body.appendChild(tip);
   let active=items.find(a=>a.dataset.pageLink===page)||null;
