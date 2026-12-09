@@ -2595,3 +2595,10 @@ body[data-page="home"] #feed.feed{width:100%!important;max-width:none!important;
 body[data-page="home"] #feed.feed>.post-card{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
 body[data-page="home"] .guest-gate{width:100%;max-width:none;min-height:100dvh}
 @media(max-width:760px){body[data-page="home"]>main{padding:0 5px 24px!important}body[data-page="home"] #feed.feed,body[data-page="home"] #feed.feed>.post-card{width:100%!important;max-width:none!important}}
+
+/* FULLSCREEN HOME — remover os offsets antigos que reservavam a sidebar. */
+html body[data-page="home"]{width:100%!important;max-width:100%!important;min-width:0!important;min-height:100vh!important;min-height:100dvh!important;margin:0!important;padding:0!important;overflow-x:hidden!important}
+html body[data-page="home"]>main{display:block!important;position:relative!important;left:auto!important;right:auto!important;width:100%!important;max-width:none!important;min-width:0!important;min-height:100vh!important;min-height:100dvh!important;margin:0!important;padding:0 6px 30px!important;box-sizing:border-box!important}
+html body[data-page="home"]>main>#feed,html body[data-page="home"]>main>.feed,html body[data-page="home"] #feed.feed{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+html body[data-page="home"] #feed>.post-card{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+@media(max-width:760px){html body[data-page="home"]>main{padding-left:4px!important;padding-right:4px!important}}
