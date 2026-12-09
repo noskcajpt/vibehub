@@ -219,3 +219,6 @@ nav.bottom,nav.vibe-bottom-nav{display:none!important}
 .vh-glass-sidebar .vh-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .vh-glass-sidebar .vh-account:hover{background:rgba(255,255,255,.09);border-radius:18px}
 .vh-glass-sidebar.mini .vh-account{justify-content:center}
+
+/* Remove o contorno nativo do botão de perfil mantendo o separador superior */
+.vh-glass-sidebar .vh-account{border:0;border-top:1px solid rgba(255,255,255,.16)}
