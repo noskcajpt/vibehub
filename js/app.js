@@ -1153,11 +1153,13 @@ async function carregarPerfil(user){
         display_name:user.user_metadata?.name || "Utilizador",
         username:user.user_metadata?.username || ""
       };
+      window.dispatchEvent(new Event("vh:profile-updated"));
       return currentProfile;
     }
 
     if(data){
       currentProfile=data;
+      window.dispatchEvent(new Event("vh:profile-updated"));
       return data;
     }
 
