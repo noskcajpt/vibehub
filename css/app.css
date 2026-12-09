@@ -1628,3 +1628,55 @@ body[data-page="home"].vh-nav-mini main{width:calc(100% - 48px)!important;margin
  body[data-page="home"].vh-nav-mini main{width:calc(100% - 48px)!important;margin-left:48px!important}
  body[data-page="home"] .feed,body[data-page="home"] .post-card{width:100%!important}
 }
+
+
+/* FEED — publicações maiores, a ocupar também a área por baixo da navegação */
+body[data-page="home"] main{
+  box-sizing:border-box!important;width:100%!important;max-width:none!important;
+  margin-left:0!important;margin-right:0!important;padding-left:8px!important;padding-right:8px!important;
+}
+body[data-page="home"] .feed{width:100%!important;max-width:none!important}
+body[data-page="home"] .post-card{
+  width:100%!important;max-width:none!important;
+  height:min(90vh,1040px)!important;min-height:620px!important;
+}
+@media(max-width:760px){
+  body[data-page="home"] main{width:100%!important;margin:0!important;padding-left:5px!important;padding-right:5px!important}
+  body[data-page="home"] .post-card{height:min(88vh,900px)!important;min-height:560px!important}
+}
+
+/* Navegação quase transparente após 5 segundos sem interação */
+aside.side.vh-glass-sidebar{
+  transition:width .35s cubic-bezier(.2,.8,.2,1),background .45s ease,
+    border-color .45s ease,backdrop-filter .45s ease,box-shadow .45s ease,opacity .45s ease!important;
+}
+aside.side.vh-glass-sidebar.vh-nav-idle{
+  background:rgba(12,12,18,.035)!important;
+  border-color:rgba(255,255,255,.025)!important;
+  -webkit-backdrop-filter:blur(0px)!important;backdrop-filter:blur(0px)!important;
+  box-shadow:none!important;
+}
+aside.side.vh-glass-sidebar.vh-nav-idle .vh-brand,
+aside.side.vh-glass-sidebar.vh-nav-idle .vh-search,
+aside.side.vh-glass-sidebar.vh-nav-idle .vh-scroll,
+aside.side.vh-glass-sidebar.vh-nav-idle .vh-account,
+aside.side.vh-glass-sidebar.vh-nav-idle .vh-logout,
+aside.side.vh-glass-sidebar.vh-nav-idle .vh-toggle{
+  opacity:.18!important;transition:opacity .45s ease!important;
+}
+aside.side.vh-glass-sidebar.vh-nav-idle:hover,
+aside.side.vh-glass-sidebar.vh-nav-idle:focus-within{
+  background:rgba(12,12,18,.16)!important;
+}
+aside.side.vh-glass-sidebar.vh-nav-idle:hover .vh-brand,
+aside.side.vh-glass-sidebar.vh-nav-idle:hover .vh-search,
+aside.side.vh-glass-sidebar.vh-nav-idle:hover .vh-scroll,
+aside.side.vh-glass-sidebar.vh-nav-idle:hover .vh-account,
+aside.side.vh-glass-sidebar.vh-nav-idle:hover .vh-logout,
+aside.side.vh-glass-sidebar.vh-nav-idle:hover .vh-toggle,
+aside.side.vh-glass-sidebar.vh-nav-idle:focus-within .vh-brand,
+aside.side.vh-glass-sidebar.vh-nav-idle:focus-within .vh-search,
+aside.side.vh-glass-sidebar.vh-nav-idle:focus-within .vh-scroll,
+aside.side.vh-glass-sidebar.vh-nav-idle:focus-within .vh-account,
+aside.side.vh-glass-sidebar.vh-nav-idle:focus-within .vh-logout,
+aside.side.vh-glass-sidebar.vh-nav-idle:focus-within .vh-toggle{opacity:.9!important}
