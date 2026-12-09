@@ -362,3 +362,7 @@ body[data-page="home"] .post-card:not(:has(.post-media)) .post-content{
   background:linear-gradient(145deg,#171321,#08090c)!important;
 }
 body[data-page="home"] .post-card .post-media video{background:#08090c}
+
+
+/* Barra lateral ligeiramente afastada da borda */
+aside.side.vh-glass-sidebar{left:8px!important;top:38px!important;bottom:38px!important;}
