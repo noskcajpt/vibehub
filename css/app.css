@@ -1473,3 +1473,8 @@ nav.bottom,nav.vibe-bottom-nav{display:none!important}
  body[data-page="home"] header .nav{padding:0 8px!important}
  body[data-page="home"] .logo{font-size:18px}
 }
+
+/* Afinamentos finais da sidebar de referência */
+.vh-glass-sidebar .vh-search input{font:inherit;font-size:13px}
+.vh-glass-sidebar .vh-item{margin:0!important}
+.vh-glass-sidebar .vh-account{margin-left:0!important;margin-right:0!important}
