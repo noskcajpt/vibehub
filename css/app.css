@@ -1510,3 +1510,15 @@ nav.bottom,nav.vibe-bottom-nav{display:none!important}
 
 /* Remove o contorno nativo do botão de perfil mantendo o separador superior */
 .vh-glass-sidebar .vh-account{border:0;border-top:1px solid rgba(255,255,255,.16)}
+
+
+/* Pesquisa global de páginas e botões */
+.vh-glass-sidebar .vh-search-results{position:absolute;left:calc(100% + 10px);top:108px;width:min(330px,calc(100vw - 120px));max-height:min(65vh,520px);overflow:auto;z-index:1000;padding:7px;border:1px solid rgba(255,255,255,.13);border-radius:14px;background:#17151f;box-shadow:0 16px 42px rgba(0,0,0,.48)}
+.vh-glass-sidebar .vh-search-results[hidden]{display:none}
+.vh-glass-sidebar .vh-search-result{display:flex;width:100%;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 11px;border:0;border-radius:9px;background:transparent;color:#fff;text-align:left;cursor:pointer}
+.vh-glass-sidebar .vh-search-result:hover{background:rgba(124,92,255,.2)}
+.vh-glass-sidebar .vh-search-result strong{font-size:13px;font-weight:700}
+.vh-glass-sidebar .vh-search-result small{font-size:11px;color:#aaa2bd}
+.vh-glass-sidebar .vh-search-empty{padding:12px;color:#aaa2bd;font-size:12px}
+.vh-search-target{outline:2px solid #9a7cff!important;outline-offset:4px!important;box-shadow:0 0 0 5px rgba(124,92,255,.18)!important;transition:outline .2s,box-shadow .2s}
+@media(max-width:760px){.vh-glass-sidebar .vh-search-results{left:54px;top:104px;width:min(300px,calc(100vw - 76px));}}
