@@ -263,7 +263,7 @@
   document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();setMini(false);input.focus();}});
   document.querySelectorAll("nav.bottom,nav.vibe-bottom-nav").forEach(n=>n.remove());
   const syncResponsiveNav=()=>{
-    if(!bar.dataset.userExpanded)setMini(window.innerWidth<=760);
+    if(page!=="home"&&!bar.dataset.userExpanded)setMini(window.innerWidth<=760);
   };
   syncResponsiveNav();
   window.addEventListener("resize",syncResponsiveNav);
