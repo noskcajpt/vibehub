@@ -1803,3 +1803,47 @@ body[data-page="home"] .post-card .post-media video{background:#08090c}
    margin-right:0!important;
  }
 }
+
+/* VIBEHUB HOME — feed e separadores em camadas independentes */
+body[data-page="home"] main{
+  position:relative!important;
+  width:100vw!important;max-width:none!important;
+  margin:0!important;padding:0!important;
+}
+body[data-page="home"] .tabs.home-only{
+  position:fixed!important;
+  top:8px!important;left:50%!important;right:auto!important;
+  transform:translateX(-50%)!important;
+  width:max-content!important;max-width:calc(100vw - 20px)!important;
+  margin:0!important;
+  z-index:100001!important;
+  opacity:1;
+  transition:opacity .4s ease,background .4s ease,border-color .4s ease!important;
+}
+body[data-page="home"] .tabs.home-only.vh-tabs-idle{
+  opacity:.5!important;
+}
+body[data-page="home"] .feed{
+  position:relative!important;
+  left:50%!important;transform:translateX(-50%)!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  width:100vw!important;max-width:100vw!important;
+  margin:0!important;padding:0!important;gap:12px!important;
+}
+body[data-page="home"] .feed>.post-card,
+body[data-page="home"] .post-card{
+  box-sizing:border-box!important;
+  width:100vw!important;max-width:100vw!important;
+  margin:0!important;border-radius:0!important;
+}
+body[data-page="home"] .post-card .post-media,
+body[data-page="home"] .post-card .post-media img,
+body[data-page="home"] .post-card .post-media video{
+  max-width:100%!important;
+}
+@media(max-width:760px){
+  body[data-page="home"] .tabs.home-only{top:6px!important}
+  body[data-page="home"] .feed{width:100vw!important;max-width:100vw!important}
+  body[data-page="home"] .feed>.post-card,
+  body[data-page="home"] .post-card{width:100vw!important;max-width:100vw!important}
+}
