@@ -29,6 +29,13 @@ let loginAttemptInProgress = false;
 try{
   if(window.supabase && SUPABASE_KEY && !SUPABASE_KEY.includes("COLOCA_A_TUA")){
     supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    // Partilha o cliente com a navegação global (avatar, permissões e ações).
+    window.vibeSupabase = supabaseClient;
+    window.vibeSession = async function(){
+      const {data,error}=await supabaseClient.auth.getSession();
+      if(error) throw error;
+      return data?.session || null;
+    };
     console.log("Supabase conectado!");
   }else{
     console.warn("Coloca a Publishable/Anon Key do Supabase no código.");
