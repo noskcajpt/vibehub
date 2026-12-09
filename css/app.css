@@ -1480,3 +1480,12 @@ nav.bottom,nav.vibe-bottom-nav{display:none!important}
 .vh-glass-sidebar .vh-account{margin-left:0!important;margin-right:0!important}
 
 .vh-glass-sidebar .vh-account.current-account{background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);border-radius:18px}
+
+
+/* Pré-visualização pública desfocada das publicações Premium */
+.post-media.premium-preview{position:relative;min-height:220px;background:#171321;cursor:pointer}
+.post-media.premium-preview>img{display:block;width:100%;height:100%;min-height:220px;object-fit:cover;filter:blur(17px);transform:scale(1.08)}
+.premium-preview-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:22px;text-align:center;color:#fff;background:linear-gradient(180deg,rgba(13,10,24,.12),rgba(13,10,24,.68))}
+.premium-preview-lock{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(20,16,34,.72);font-size:21px;backdrop-filter:blur(8px)}
+.premium-preview-overlay strong{font-size:16px}
+.premium-preview-overlay span{font-size:12px;color:#e0d9f6;max-width:260px}
