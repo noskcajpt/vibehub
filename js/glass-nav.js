@@ -67,7 +67,11 @@
         dot.hidden=!!error||!(data&&data.length);
       }catch(_){dot.hidden=true;}
     };
-    refreshMessageDot();window.addEventListener("vh:messages-read",refreshMessageDot);
+    refreshMessageDot();
+    window.addEventListener("vh:messages-read",refreshMessageDot);
+    window.addEventListener("focus",refreshMessageDot);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshMessageDot();});
+    window.setInterval(refreshMessageDot,30000);
   }
 
   const account=bar.querySelector(".vh-account");
