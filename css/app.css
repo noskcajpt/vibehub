@@ -2203,10 +2203,7 @@ body[data-page="home"] aside.side.vh-glass-sidebar{
 }
 
 
-/* MODO SIMPLES: remover a barra lateral e deixar o feed independente */
-body[data-page="home"] aside.side.vh-glass-sidebar{
-  display:none!important;
-}
+/* A navegação lateral da página inicial é removida no JavaScript, não ocultada por CSS. */
 body[data-page="home"] main{
   box-sizing:border-box!important;
   width:100%!important;
