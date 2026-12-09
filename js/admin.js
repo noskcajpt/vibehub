@@ -45,12 +45,23 @@ async function searchAll(value){
  if(term.length<2){box.innerHTML='<p class="staff-empty">Escreve pelo menos 2 caracteres para pesquisar.</p>';return;}
  box.textContent="A pesquisar…";
  const safe=term.replace(/[,%()]/g," ").trim();
- const [profiles,posts]=await Promise.all([
+ const [profiles,posts,comments]=await Promise.all([
   db.from("profiles").select("id,display_name,name,username,avatar_url,role").or("username.ilike.%"+safe+"%,display_name.ilike.%"+safe+"%,name.ilike.%"+safe+"%").limit(20),
-  db.from("posts").select("id,title,description,creator_id,created_at").or("title.ilike.%"+safe+"%,description.ilike.%"+safe+"%").order("created_at",{ascending:false}).limit(20)
+  db.from("posts").select("id,title,description,creator_id,created_at").or("title.ilike.%"+safe+"%,description.ilike.%"+safe+"%").order("created_at",{ascending:false}).limit(20),
+  db.from("comments").select("id,post_id,user_id,content,created_at").ilike("content","%"+safe+"%").order("created_at",{ascending:false}).limit(20)
  ]);
- if(profiles.error||posts.error){box.textContent="Erro na pesquisa: "+(profiles.error?.message||posts.error?.message);return;}
- const foundProfiles=profiles.data||[],foundPosts=posts.data||[];
+ if(profiles.error||posts.error||comments.error){box.textContent="Erro na pesquisa: "+(profiles.error?.message||posts.error?.message||comments.error?.message);return;}
+ const foundProfiles=profiles.data||[],foundPosts=posts.data||[],foundComments=comments.data||[];
+ const relatedPostIds=[...new Set(foundComments.map(c=>c.post_id).filter(Boolean))];
+ const relatedUserIds=[...new Set(foundComments.map(c=>c.user_id).filter(Boolean))];
+ if(relatedPostIds.length){
+  const related=await db.from("posts").select("id,title,description,creator_id,created_at").in("id",relatedPostIds);
+  if(!related.error)for(const post of related.data||[])if(!postsCache.some(p=>p.id===post.id))postsCache.push(post);
+ }
+ if(relatedUserIds.length){
+  const people=await db.from("profiles").select("id,display_name,name,username,avatar_url").in("id",relatedUserIds);
+  if(!people.error)for(const person of people.data||[])profilesById.set(person.id,person);
+ }
  const sections=[];
  if(foundProfiles.length){
   const profileItems=foundProfiles.map(person=>'<div class="staff-row"><div class="staff-profile">'+(person.avatar_url?'<img class="staff-avatar" src="'+esc(person.avatar_url)+'" alt="">':'<span class="staff-avatar"></span>')+'<div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+'</strong><small>@'+esc(person.username||"sem-username")+' · '+esc(shortId(person.id))+'</small></div></div><button class="btn" data-action="focus-profile" data-id="'+esc(person.id)+'">Localizar</button></div>').join("");
@@ -60,7 +71,14 @@ async function searchAll(value){
   const postItems=foundPosts.map(post=>'<div class="staff-row"><div class="staff-meta"><strong>'+esc(post.title||post.description||"Publicação sem título")+'</strong><small>Por '+esc(profileLabel(post.creator_id))+' · '+esc(dateLabel(post.created_at))+'</small></div><button class="btn" data-action="focus-post" data-id="'+esc(post.id)+'">Localizar</button></div>').join("");
   sections.push('<section class="staff-search-section"><h3>Publicações encontradas</h3>'+postItems+'</section>');
  }
- box.innerHTML=sections.join("")||'<p class="staff-empty">Não foram encontrados perfis nem publicações.</p>';
+ if(foundComments.length){
+  const commentItems=foundComments.map(comment=>{
+   const parent=postsCache.find(p=>p.id===comment.post_id);
+   return '<div class="staff-row"><div class="staff-meta"><strong>'+esc(profileLabel(comment.user_id))+'</strong><p>'+esc(comment.content)+'</p><small>Na publicação: '+esc(parent?.title||parent?.description||"Publicação")+' · '+esc(dateLabel(comment.created_at))+'</small></div><button class="btn" data-action="focus-comment" data-id="'+esc(comment.id)+'">Localizar</button></div>';
+  }).join("");
+  sections.push('<section class="staff-search-section"><h3>Comentários encontrados</h3>'+commentItems+'</section>');
+ }
+ box.innerHTML=sections.join("")||'<p class="staff-empty">Não foram encontrados perfis, publicações nem comentários.</p>';
 }
 async function loadUsers(){
  const box=$("staffUsers"),result=await db.rpc("vh_admin_list_profiles");
@@ -90,6 +108,7 @@ document.addEventListener("click",async event=>{
  const id=button.dataset.id,action=button.dataset.action;
  if(action==="focus-post"){const node=document.querySelector('.staff-post[data-post-id="'+CSS.escape(id)+'"]');flashLocated(node);return;}
  if(action==="focus-profile"){const node=document.getElementById("user-"+id);flashLocated(node);return;}
+ if(action==="focus-comment"){const node=Array.from(document.querySelectorAll(".staff-comment")).find(item=>item.dataset.commentId===id);flashLocated(node);return;}
  if(action==="delete-post"||action==="delete-comment"){
   if(role!=="admin"&&role!=="moderator")return;
   const isPost=action==="delete-post";
