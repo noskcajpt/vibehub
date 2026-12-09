@@ -18,7 +18,7 @@
   };
   const svg = name => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(icons[name]||'')+'"/></svg>';
   const page = document.body.dataset.page || (location.pathname.endsWith("/") || location.pathname.endsWith("index.html") ? "home" : "");
-  if (!paths.some(p => p[0] === page)) return;
+  if (!["home","explorar","criar","mensagens","notificacoes","definicoes","premium"].includes(page)) return;
 
   let bar = document.querySelector("aside.side");
   if (!bar) {
@@ -49,7 +49,7 @@
   tip.setAttribute("role","tooltip");
   document.body.appendChild(tip);
 
-  let active = items.find(a => a.dataset.pageLink === page) || items[0];
+  let active = items.find(a => a.dataset.pageLink === page) || null;
   const movePill = () => {
     if (!active || active.hidden) { pill.style.opacity = "0"; return; }
     pill.style.transform = "translateY("+active.offsetTop+"px)";
