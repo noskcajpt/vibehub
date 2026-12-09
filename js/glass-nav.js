@@ -43,6 +43,9 @@
     '<button class="row vh-account" type="button" data-tip="O meu perfil" aria-label="Abrir o meu perfil"><span class="ic"><span class="vh-avatar">V</span></span></button>'+
     '<button class="row vh-logout" type="button" data-tip="Terminar sessão"><span class="ic">'+svg("logout")+'</span><span class="txt">Terminar sessão</span></button>';
 
+  // Na página inicial, remover por completo a seta antiga de recolher/expandir.
+  if(page==="home") bar.querySelector(".vh-toggle")?.remove();
+
   // Na página inicial, a navegação original abre apenas quando o botão flutuante é acionado.
   const homeNavToggle = page === "home" ? document.createElement("button") : null;
   if (homeNavToggle) {
@@ -223,8 +226,8 @@
   showNav();
   const setMini=mini=>{
     bar.classList.toggle("mini",mini);bar.style.setProperty("width",mini?"58px":"230px","important");document.body.classList.toggle("vh-nav-mini",mini);
-    bar.querySelector(".vh-toggle").textContent=mini?"›":"‹";
-    bar.querySelector(".vh-toggle").setAttribute("aria-label",mini?"Expandir menu":"Recolher menu");
+    const legacyToggle=bar.querySelector(".vh-toggle");
+    if(legacyToggle){legacyToggle.textContent=mini?"›":"‹";legacyToggle.setAttribute("aria-label",mini?"Expandir menu":"Recolher menu");}
     tip.style.opacity="0";requestAnimationFrame(movePill);
   };
   bar.querySelector(".vh-toggle").addEventListener("click",()=>{setMini(!bar.classList.contains("mini"));bar.dataset.userExpanded=bar.classList.contains("mini")?"":"1";});
