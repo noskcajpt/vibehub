@@ -315,3 +315,50 @@ aside.side.vh-glass-sidebar.vh-nav-idle:focus-within{opacity:1!important}
   body[data-page] .top{padding-left:10px!important;padding-right:10px!important}
   body[data-page] .wrap{padding-left:8px!important;padding-right:8px!important}
 }
+
+/* Ajustes do feed: separadores mais próximos do topo e centrados no ecrã */
+body[data-page="home"] .tabs.home-only{
+  position:sticky!important;top:8px!important;
+  width:max-content!important;max-width:calc(100vw - 24px)!important;
+  margin:4px auto 12px!important;
+  left:auto!important;right:auto!important;
+  justify-content:center!important;align-items:center!important;
+  z-index:100!important;
+}
+@media(max-width:760px){
+  body[data-page="home"] .tabs.home-only{top:5px!important;margin:3px auto 9px!important}
+}
+
+/* Cartão cresce conforme a proporção natural da imagem ou vídeo */
+body[data-page="home"] .post-card,
+body[data-page="home"] .post-card:not(.premium-post){
+  display:block!important;width:100%!important;max-width:none!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  aspect-ratio:auto!important;overflow:hidden!important;
+}
+body[data-page="home"] .post-card .post-media,
+body[data-page="home"] .post-card:not(.premium-post) .post-media{
+  position:relative!important;inset:auto!important;
+  display:block!important;width:100%!important;height:auto!important;
+  min-height:0!important;aspect-ratio:auto!important;overflow:hidden!important;
+}
+body[data-page="home"] .post-card .post-media img,
+body[data-page="home"] .post-card .post-media video,
+body[data-page="home"] .post-card:not(.premium-post) .post-media img,
+body[data-page="home"] .post-card:not(.premium-post) .post-media video{
+  display:block!important;width:100%!important;height:auto!important;
+  max-height:none!important;object-fit:contain!important;
+}
+body[data-page="home"] .post-card .post-content,
+body[data-page="home"] .post-card:not(.premium-post) .post-content{
+  position:relative!important;inset:auto!important;
+  width:100%!important;height:auto!important;min-height:0!important;
+  overflow:visible!important;
+  padding:16px 18px 18px!important;
+  background:linear-gradient(180deg,rgba(5,6,9,.15),rgba(5,6,9,.96))!important;
+}
+body[data-page="home"] .post-card:not(:has(.post-media)) .post-content{
+  min-height:220px!important;justify-content:center!important;
+  background:linear-gradient(145deg,#171321,#08090c)!important;
+}
+body[data-page="home"] .post-card .post-media video{background:#08090c}
