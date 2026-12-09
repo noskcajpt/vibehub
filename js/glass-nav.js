@@ -18,7 +18,7 @@
   };
   const svg = name => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(icons[name]||'')+'"/></svg>';
   const page = document.body.dataset.page || (location.pathname.endsWith("/") || location.pathname.endsWith("index.html") ? "home" : "");
-  if (!["home","explorar","criar","mensagens","notificacoes","definicoes","premium"].includes(page)) return;
+  if (!["home","explorar","criar","mensagens","notificacoes","perfil","definicoes","premium"].includes(page)) return;
 
   let bar = document.querySelector("aside.side");
   if (!bar) {
@@ -43,6 +43,8 @@
     '<a class="row vh-account" href="perfil.html" data-tip="A tua conta"><span class="ic"><span class="vh-avatar">V</span></span><span class="txt"><b>A tua conta</b><small>Ver perfil</small></span></a>';
 
   const items = [...bar.querySelectorAll(".vh-item")];
+  const accountLink = bar.querySelector(".vh-account");
+  if (accountLink && page === "perfil") accountLink.classList.add("current-account");
   const pill = bar.querySelector(".vh-pill");
   const tip = document.createElement("div");
   tip.className = "vh-tip";
