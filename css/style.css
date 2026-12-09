@@ -380,3 +380,62 @@ aside.side.vh-glass-sidebar .vh-scroll{
   overscroll-behavior:contain!important;
   -webkit-overflow-scrolling:touch!important;
 }
+
+
+/* Navegação expansível uniforme nas páginas internas do VibeHub. */
+body[data-page]:not([data-page="home"]) aside.side.vh-glass-sidebar{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+  position:fixed!important;
+  left:8px!important;top:38px!important;bottom:38px!important;
+  width:230px!important;z-index:100002!important;
+  overflow:hidden!important;
+  transform:translateX(-10px)!important;
+  transition:opacity .26s ease,transform .26s ease,visibility 0s linear .26s!important;
+}
+body[data-page]:not([data-page="home"]).vh-home-nav-open aside.side.vh-glass-sidebar{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  transform:translateX(0)!important;
+  transition:opacity .26s ease,transform .26s ease,visibility 0s linear 0s!important;
+}
+body[data-page]:not([data-page="home"]) .vh-home-nav-toggle{
+  position:fixed!important;top:64px!important;left:10px!important;z-index:100003!important;
+  display:grid!important;place-items:center!important;width:44px!important;height:44px!important;
+  padding:0!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:14px!important;
+  color:#fff!important;background:rgba(25,23,36,.82)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+  backdrop-filter:blur(18px) saturate(145%)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.12)!important;
+  cursor:grab!important;touch-action:none;user-select:none;-webkit-user-select:none;
+  transition:opacity .26s ease,transform .26s ease,visibility 0s linear 0s!important;
+}
+body[data-page]:not([data-page="home"]) .vh-home-nav-toggle svg{
+  width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;
+  stroke-width:2!important;stroke-linecap:round!important;
+}
+body[data-page]:not([data-page="home"]).vh-home-nav-open .vh-home-nav-toggle{
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  transform:translateY(-8px) scale(.9)!important;
+  transition:opacity .2s ease,transform .26s ease,visibility 0s linear .26s!important;
+}
+body[data-page]:not([data-page="home"]).vh-home-nav-open::before{
+  content:"";position:fixed!important;inset:0!important;z-index:100001!important;
+  pointer-events:none!important;background:rgba(5,8,7,.22)!important;
+  -webkit-backdrop-filter:blur(7px)!important;backdrop-filter:blur(7px)!important;
+}
+body[data-page]:not([data-page="home"]).vh-home-nav-open aside.side.vh-glass-sidebar .vh-scroll{
+  min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;
+  overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+  touch-action:pan-y!important;
+}
+@media(max-width:760px){
+  body[data-page]:not([data-page="home"]) .vh-home-nav-toggle{top:64px!important;left:10px!important}
+  body[data-page]:not([data-page="home"]).vh-home-nav-open aside.side.vh-glass-sidebar{
+    left:8px!important;top:38px!important;bottom:38px!important;width:230px!important;
+  }
+}
