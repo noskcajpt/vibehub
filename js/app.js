@@ -15,6 +15,7 @@ let supabaseClient = null;
 let currentUser = null;
 let currentProfile = null;
 let posts = [];
+let stories = [];
 let creators = [];
 let current = "all";
 let toastTimer = null;
@@ -80,6 +81,7 @@ window.addEventListener("DOMContentLoaded", async ()=>{
   if(currentUser){
     await carregarPosts();
     await carregarCriadores();
+    await carregarStories();
     setupFeedRealtime();
     render();
   }else{
@@ -872,6 +874,8 @@ function openModal(type,data=null){
   else if(type==="post") card.innerHTML=postHTML(data);
   else if(type==="share") card.innerHTML=awaitShareHTML(data);
   else if(type==="editPost") card.innerHTML=editPostHTML(data);
+  else if(type==="storyCreate") card.innerHTML=storyCreateHTML();
+  else if(type==="storyViewer") card.innerHTML=storyViewerHTML(data);
   else card.innerHTML=`<div class="modal-head"><h2>VibeHub</h2><button class="close" onclick="closeModal()">×</button></div>`;
 
   modal.classList.add("show");
@@ -2672,4 +2676,194 @@ async function requireMfaForSession(session){
   if(modal&&card){card.innerHTML='<div class="modal-head"><h2>Verificação necessária</h2></div><p>Não foi possível validar a autenticação de dois fatores. Atualiza a página e tenta novamente.</p><button class="btn primary" onclick="location.reload()">Tentar novamente</button>';modal.classList.add("show");}
   return true;
  }
+}
+
+
+/* ============================================================
+   STORIES — publicação de fotos/vídeos com validade de 24 horas
+   ============================================================ */
+async function carregarStories(){
+  const bar=document.getElementById("storiesBar");
+  if(!supabaseClient||!currentUser){
+    stories=[];
+    if(bar)bar.innerHTML="";
+    return;
+  }
+  try{
+    const {data,error}=await supabaseClient
+      .from("stories")
+      .select("id,user_id,media_url,media_type,caption,created_at,expires_at")
+      .gt("expires_at",new Date().toISOString())
+      .order("created_at",{ascending:true});
+    if(error)throw error;
+    const rows=data||[];
+    const ids=[...new Set(rows.map(x=>x.user_id).filter(Boolean))];
+    let profiles=[];
+    if(ids.length){
+      const result=await supabaseClient
+        .from("profiles")
+        .select("id,display_name,name,username,avatar_url")
+        .in("id",ids);
+      if(result.error)throw result.error;
+      profiles=result.data||[];
+    }
+    const byId=new Map(profiles.map(p=>[String(p.id),p]));
+    stories=rows.map(story=>{
+      const profile=byId.get(String(story.user_id))||{};
+      return {
+        ...story,
+        creatorName:profile.display_name||profile.name||profile.username||"Utilizador",
+        username:profile.username||"",
+        avatar_url:profile.avatar_url||""
+      };
+    });
+    renderStories();
+  }catch(error){
+    console.error("Stories:",error);
+    if(bar)bar.innerHTML='<div class="stories-empty">Não foi possível carregar os Stories.</div>';
+  }
+}
+
+function renderStories(){
+  const bar=document.getElementById("storiesBar");
+  if(!bar||!currentUser)return;
+  const groups=new Map();
+  stories.forEach(story=>{
+    const key=String(story.user_id);
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(story);
+  });
+  const ownProfile=currentProfile||{};
+  const ownName=ownProfile.display_name||ownProfile.name||ownProfile.username||"O teu story";
+  const ownAvatar=ownProfile.avatar_url
+    ? '<img src="'+esc(ownProfile.avatar_url)+'" alt="">'
+    : esc(initials(ownName));
+  const ownButton='<button class="story-item story-add" type="button" onclick="openCreateStory()" aria-label="Adicionar Story">'+
+    '<span class="story-ring"><span class="story-avatar">'+ownAvatar+'</span><span class="story-plus">+</span></span>'+
+    '<span class="story-name">O teu story</span></button>';
+  const people=[...groups.entries()]
+    .filter(([id])=>id!==String(currentUser.id))
+    .map(([id,items])=>({id,items,first:items[0]}));
+  const ownStories=groups.get(String(currentUser.id));
+  const ownView=ownStories?.length
+    ? '<button class="story-item" type="button" onclick="openStoryViewer(\''+esc(currentUser.id)+'\')"><span class="story-ring"><span class="story-avatar">'+ownAvatar+'</span></span><span class="story-name">Tu</span></button>'
+    : "";
+  bar.innerHTML=ownButton+ownView+people.map(group=>{
+    const item=group.first;
+    const avatar=item.avatar_url
+      ? '<img src="'+esc(item.avatar_url)+'" alt="">'
+      : esc(initials(item.creatorName));
+    return '<button class="story-item" type="button" onclick="openStoryViewer(\''+esc(group.id)+'\')">'+
+      '<span class="story-ring"><span class="story-avatar">'+avatar+'</span></span>'+
+      '<span class="story-name">'+esc(item.creatorName)+'</span></button>';
+  }).join("");
+}
+
+function openCreateStory(){
+  if(!currentUser){openModal("login");return;}
+  openModal("storyCreate");
+}
+
+function storyCreateHTML(){
+  return '<div class="modal-head"><h2>Novo Story</h2><button class="close" type="button" onclick="closeModal()">×</button></div>'+
+    '<form onsubmit="createStory(event)">'+
+      '<div class="form-group"><label>Foto ou vídeo</label>'+
+        '<label class="media-picker" for="storyMediaFile">Escolher da galeria</label>'+
+        '<input id="storyMediaFile" type="file" accept="image/*,video/*" hidden onchange="previewStoryFile(this)">'+
+        '<div id="storyFileName" class="media-name">Nenhum ficheiro selecionado</div>'+
+        '<div id="storyPreview" class="story-preview"></div></div>'+
+      '<div class="form-group"><label>Legenda (opcional)</label><input id="storyCaption" maxlength="250" placeholder="Escreve uma legenda..."></div>'+
+      '<div id="storyMsg" class="msg"></div>'+
+      '<div class="form-actions"><button class="btn ghost" type="button" onclick="closeModal()">Cancelar</button><button class="btn primary" type="submit">Publicar Story</button></div>'+
+    '</form>';
+}
+
+function previewStoryFile(input){
+  const file=input.files?.[0];
+  const name=document.getElementById("storyFileName");
+  const preview=document.getElementById("storyPreview");
+  if(name)name.textContent=file?file.name:"Nenhum ficheiro selecionado";
+  if(!preview)return;
+  if(!file){preview.innerHTML="";return;}
+  const url=URL.createObjectURL(file);
+  preview.innerHTML=file.type.startsWith("video/")
+    ? '<video src="'+url+'" controls muted playsinline></video>'
+    : '<img src="'+url+'" alt="Pré-visualização do Story">';
+}
+
+async function createStory(event){
+  event.preventDefault();
+  const msg=document.getElementById("storyMsg");
+  const file=document.getElementById("storyMediaFile")?.files?.[0];
+  const caption=document.getElementById("storyCaption")?.value.trim()||"";
+  if(!currentUser||!supabaseClient){if(msg){msg.textContent="Entra na tua conta primeiro.";msg.className="msg error";}return;}
+  if(!file){if(msg){msg.textContent="Escolhe uma foto ou vídeo.";msg.className="msg error";}return;}
+  if(!file.type.startsWith("image/")&&!file.type.startsWith("video/")){
+    if(msg){msg.textContent="Formato não suportado.";msg.className="msg error";}return;
+  }
+  if(file.size>30*1024*1024){
+    if(msg){msg.textContent="O ficheiro deve ter no máximo 30 MB.";msg.className="msg error";}return;
+  }
+  const submit=document.querySelector("#modalCard form button[type='submit']");
+  if(submit)submit.disabled=true;
+  if(msg){msg.textContent="A carregar Story...";msg.className="msg";}
+  try{
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-80)||"story";
+    const path=currentUser.id+"/stories/"+Date.now()+"-"+safeName;
+    const {error:uploadError}=await supabaseClient.storage.from("media").upload(path,file,{
+      cacheControl:"3600",upsert:false,contentType:file.type
+    });
+    if(uploadError)throw uploadError;
+    const {data:publicData}=supabaseClient.storage.from("media").getPublicUrl(path);
+    if(!publicData?.publicUrl)throw new Error("Não foi possível obter o endereço da mídia.");
+    const {error:insertError}=await supabaseClient.from("stories").insert({
+      user_id:currentUser.id,
+      media_url:publicData.publicUrl,
+      media_type:file.type.startsWith("video/")?"video":"image",
+      caption
+    });
+    if(insertError)throw insertError;
+    closeModal();
+    await carregarStories();
+    showToast("Story publicado!");
+  }catch(error){
+    console.error("Publicar Story:",error);
+    if(msg){msg.textContent=error.message||"Não foi possível publicar o Story.";msg.className="msg error";}
+    if(submit)submit.disabled=false;
+  }
+}
+
+function openStoryViewer(userId){
+  const index=stories.findIndex(story=>String(story.user_id)===String(userId));
+  if(index<0)return;
+  openModal("storyViewer",{index});
+}
+
+function storyViewerHTML(data){
+  const index=Math.max(0,Math.min(Number(data?.index)||0,stories.length-1));
+  const story=stories[index];
+  if(!story)return '<div class="empty">Este Story já não está disponível.</div>';
+  const avatar=story.avatar_url
+    ? '<img src="'+esc(story.avatar_url)+'" alt="">'
+    : esc(initials(story.creatorName));
+  const media=story.media_type==="video"
+    ? '<video src="'+esc(story.media_url)+'" autoplay controls playsinline></video>'
+    : '<img src="'+esc(story.media_url)+'" alt="Story de '+esc(story.creatorName)+'">';
+  return '<div class="story-viewer">'+
+    '<div class="story-viewer-head"><span class="story-viewer-user"><span class="story-viewer-avatar">'+avatar+'</span><strong>'+esc(story.creatorName)+'</strong><small>'+formatDate(story.created_at)+'</small></span>'+
+    '<button class="close" type="button" onclick="closeModal()">×</button></div>'+
+    '<div class="story-viewer-media">'+media+'</div>'+
+    (story.caption?'<p class="story-viewer-caption">'+esc(story.caption)+'</p>':'')+
+    '<div class="story-viewer-controls">'+
+      '<button class="btn ghost" type="button" onclick="stepStory(-1)" '+(index===0?'disabled':'')+'>Anterior</button>'+
+      '<span>'+(index+1)+' / '+stories.length+'</span>'+
+      '<button class="btn primary" type="button" onclick="stepStory(1)" '+(index>=stories.length-1?'disabled':'')+'>Seguinte</button>'+
+    '</div></div>';
+}
+
+function stepStory(direction){
+  if(currentModal.type!=="storyViewer")return;
+  const next=Number(currentModal.data?.index||0)+direction;
+  if(next<0||next>=stories.length){closeModal();return;}
+  openModal("storyViewer",{index:next});
 }
