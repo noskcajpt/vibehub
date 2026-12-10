@@ -1,7 +1,23 @@
-(() => {
+(async () => {
   const page = document.body.dataset.page || (location.pathname.endsWith("/") || location.pathname.endsWith("index.html") ? "home" : "");
   const supported = ["home","explorar","criar","mensagens","notificacoes","perfil","monetizacao","definicoes","admin","premium","privacidade","termos","redefinir"];
   if (!supported.includes(page)) return;
+
+  // A navegação e os separadores do feed só existem com uma sessão autenticada.
+  // Isto impede que o botão flutuante e a barra "Para ti" fiquem visíveis após logout.
+  let activeSession = null;
+  try {
+    if (typeof window.vibeSession === "function") activeSession = await window.vibeSession();
+    else if (window.vibeSupabase?.auth) {
+      const sessionResult = await window.vibeSupabase.auth.getSession();
+      activeSession = sessionResult.data?.session || null;
+    }
+  } catch (_) { activeSession = null; }
+  if (!activeSession?.user) {
+    document.querySelectorAll(".vh-home-nav-toggle, aside.vh-glass-sidebar, .tabs.home-only, nav.bottom, nav.vibe-bottom-nav").forEach(el => el.remove());
+    document.body.classList.remove("vh-home-nav-open", "vh-nav-mini");
+    return;
+  }
 
   const icons = {
     home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5M9 21v-6h6v6"/>',
