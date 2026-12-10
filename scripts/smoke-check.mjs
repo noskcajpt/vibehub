@@ -12,14 +12,14 @@ if(!htmlFiles.includes("index.html")) errors.push("Página principal index.html 
 
 for(const file of htmlFiles){
   const source=fs.readFileSync(path.join(root,file),"utf8");
-  if(!/<meta\\s+name=["']viewport["']\\s+content=["'][^"']*width=device-width/i.test(source))
+  if(!/<meta\s+name=["']viewport["']\s+content=["'][^"']*width=device-width/i.test(source))
     errors.push(file+": meta viewport responsiva em falta.");
-  const ids=[...source.matchAll(/\\bid=["']([^"']+)["']/g)].map(match=>match[1]);
+  const ids=[...source.matchAll(/\bid=["']([^"']+)["']/g)].map(match=>match[1]);
   const duplicates=[...new Set(ids.filter((id,index)=>ids.indexOf(id)!==index))];
   if(duplicates.length) errors.push(file+": IDs duplicados: "+duplicates.join(", "));
   const refs=[...source.matchAll(/(?:src|href)=["']([^"']+)["']/gi)].map(match=>match[1]);
   for(const ref of refs){
-    if(!ref || /^(https?:|data:|mailto:|tel:|javascript:|#|\\/\\/)/i.test(ref)) continue;
+    if(!ref || /^(https?:|data:|mailto:|tel:|javascript:|#|\/\/)/i.test(ref)) continue;
     const clean=decodeURIComponent(ref.split(/[?#]/)[0]);
     if(!clean) continue;
     const target=path.resolve(path.dirname(path.join(root,file)),clean);
@@ -35,7 +35,7 @@ for(const file of jsFiles){
 }
 for(const file of cssFiles){
   const source=fs.readFileSync(path.join(root,"css",file),"utf8");
-  const clean=source.replace(/\\/\\*[\\s\\S]*?\\*\\//g,"").replace(/(["'])(?:\\\\.|(?!\\1)[^\\\\])*?\\1/g,"");
+  const clean=source.replace(/\/\*[\s\S]*?\*\//g,"").replace(/(["'])(?:\\.|(?!\1)[^\\])*?\1/g,"");
   let depth=0;
   for(const char of clean){
     if(char==="{") depth++;
@@ -47,7 +47,7 @@ for(const file of cssFiles){
 
 const main=fs.readFileSync(path.join(root,"index.html"),"utf8");
 for(const id of ["guestGate","storiesBar","feed","modal","modalCard"])
-  if(!new RegExp('id=["']+id+'["']').test(main)) errors.push("index.html: componente principal em falta: "+id);
+  if(!new RegExp(\`id=["']\${id}["']\`).test(main)) errors.push("index.html: componente principal em falta: "+id);
 
 if(errors.length){
   console.error("VibeHub smoke checks falharam:");
