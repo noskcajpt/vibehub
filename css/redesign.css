@@ -421,3 +421,12 @@ body[data-page="home"] #feed .x-style-post .post-head .avatar img{
     flex-basis:40px!important;
   }
 }
+
+/* Feed polish: remove media frame, tighten actions, enforce circular avatar */
+body[data-page="home"] #feed .x-style-post .post-media{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}
+body[data-page="home"] #feed .x-style-post .actions{margin:2px 0 0!important;padding:0!important;border:0!important;gap:4px!important;justify-content:flex-start!important}
+body[data-page="home"] #feed .x-style-post .actions button{padding:5px 8px!important}
+body[data-page="home"] #feed .x-style-post .post-card-head{width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;overflow:visible!important}
+body[data-page="home"] #feed .x-style-post .post-head .avatar,body[data-page="home"] #feed .x-style-post .post-head .avatar img{box-sizing:border-box!important;display:block!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;max-height:44px!important;aspect-ratio:1/1!important;border-radius:50%!important;clip-path:circle(50%)!important;object-fit:cover!important}
+body[data-page="home"] #feed .x-style-post .post-head .avatar{flex:0 0 44px!important;overflow:hidden!important;padding:0!important}
+@media(max-width:760px){body[data-page="home"] #feed .x-style-post .post-card-head,body[data-page="home"] #feed .x-style-post .post-head .avatar,body[data-page="home"] #feed .x-style-post .post-head .avatar img{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important}body[data-page="home"] #feed .x-style-post .post-head .avatar{flex-basis:40px!important}}
