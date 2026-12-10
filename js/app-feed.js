@@ -495,14 +495,15 @@ function renderPost(post){
   const timeLabel=!createdAt || Number.isNaN(createdAt.getTime()) ? "" : age<60000 ? "agora" : age<3600000 ? Math.floor(age/60000)+" min" : age<86400000 ? Math.floor(age/3600000)+" h" : Math.floor(age/86400000)+" d";
   const creatorHead=`<div class="post-head creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')"><div class="avatar">${avatar}</div><div class="creator-meta"><div class="creator-name">${esc(post.creatorName||"Criador")}</div><div class="creator-handle">${esc(post.creatorUsername?"@"+post.creatorUsername.replace(/^@/,""):"")}${timeLabel ? " · "+timeLabel : ""}</div></div><button class="post-more" type="button" aria-label="Mais opções" onclick="event.stopPropagation();openPost('${esc(post.id)}')">···</button></div>`;
   let media="";
+  const titleOverlay = post.title ? `<div class="post-title-overlay">${esc(post.title)}</div>` : "";
 
   if(access && !mediaUrl){
     media=previewUrl
-      ? `<div class="post-media premium-preview" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')"><img src="${esc(previewUrl)}" alt="Pré-visualização desfocada de conteúdo Premium"><div class="premium-preview-overlay"><div class="premium-preview-lock">🔒</div><strong>Conteúdo Premium</strong><span>Desbloqueia para ver esta publicação</span></div></div>`
-      : `<div class="post-media premium-media" style="display:grid;place-items:center;min-height:180px;background:#171321;color:#d9c8ff"><div style="text-align:center;padding:24px"><div style="font-size:30px">🔒</div><strong>Conteúdo Premium</strong><div style="font-size:13px;margin-top:6px;color:#b9abc9">Desbloqueia para ver esta publicação</div></div></div>`;
+      ? `<div class="post-media premium-preview" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')"><img src="${esc(previewUrl)}" alt="Pré-visualização desfocada de conteúdo Premium"><div class="premium-preview-overlay"><div class="premium-preview-lock">🔒</div><strong>Conteúdo Premium</strong><span>Desbloqueia para ver esta publicação</span></div>${titleOverlay}</div>`
+      : `<div class="post-media premium-media" style="display:grid;place-items:center;min-height:180px;background:#171321;color:#d9c8ff"><div style="text-align:center;padding:24px"><div style="font-size:30px">🔒</div><strong>Conteúdo Premium</strong><div style="font-size:13px;margin-top:6px;color:#b9abc9">Desbloqueia para ver esta publicação</div></div>${titleOverlay}</div>`;
   }else if(mediaUrl){
     media=isVideo
-      ? `<div class="post-media"><video class="vh-feed-video" autoplay muted loop playsinline preload="auto" src="${esc(mediaUrl)}"></video><button class="vh-video-mute" type="button" aria-label="Ativar som" aria-pressed="false" onclick="toggleFeedVideoMute(event,this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="vh-speaker" d="M4 10v4h4l5 4V6l-5 4H4Z"/><path class="vh-sound" d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg></button>${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}</div>`
+      ? `<div class="post-media"><video class="vh-feed-video" autoplay muted loop playsinline preload="auto" src="${esc(mediaUrl)}"></video><button class="vh-video-mute" type="button" aria-label="Ativar som" aria-pressed="false" onclick="toggleFeedVideoMute(event,this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="vh-speaker" d="M4 10v4h4l5 4V6l-5 4H4Z"/><path class="vh-sound" d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg></button>${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}${titleOverlay}</div>`
       : `<div class="post-media"><img src="${esc(mediaUrl)}" alt="${esc(post.title||"Publicação")}">${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}</div>`;
   }
 
@@ -511,7 +512,6 @@ function renderPost(post){
     <article id="post-${esc(post.id)}" class="post-card x-style-post ${access?"premium-post":""}">
       <div class="post-card-head">${creatorHead}</div>
       <div class="post-content">
-        <div class="post-caption"><span class="caption-text">${esc(post.title||"Sem título")}</span></div>
         ${media}
         <div class="post-caption-footer">${price}${access ? `<button class="btn primary access-action" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')">${mediaUrl?"Ver conteúdo":"Obter acesso"}</button>` : ""}</div>
         <div class="actions">
