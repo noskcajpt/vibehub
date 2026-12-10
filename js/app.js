@@ -503,7 +503,8 @@ function renderPost(post){
     <article id="post-${esc(post.id)}" class="post-card ${access?"premium-post":""}">
       ${media}
       <div class="post-content">
-        <div class="post-caption"><strong class="caption-name">${esc(post.creatorName||"Criador")}</strong><span class="caption-text">${esc(post.title||"Sem título")}</span></div>
+        ${creatorHead}
+        <div class="post-caption"><span class="caption-text">${esc(post.title||"Sem título")}</span></div>
         <div class="post-caption-footer">${price}${access ? `<button class="btn primary access-action" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')">${mediaUrl?"Ver conteúdo":"Obter acesso"}</button>` : ""}</div>
         <div class="actions">
           <button class="${post.likedByMe?"liked":""}" onclick="event.stopPropagation();toggleLike(this,'${esc(post.id)}')" aria-label="Gostar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0-2.7-2-4.8-4.6-4.8-1.7 0-3.3.9-4.2 2.3C11.1 4.9 9.5 4 7.8 4 5.2 4 3.2 6.1 3.2 8.8c0 5.2 4.8 8.2 8.8 11.2 4-3 8.8-6 8.8-11.2Z"/></svg><span class="like-count">${Number(post.likeCount||0)}</span></button>
@@ -590,16 +591,28 @@ async function carregarPosts(){
       return;
     }
 
-    posts=(data||[]).map(p=>({
-      ...p,
-      creatorName:p.creator_name || p.name || p.display_name || "Criador",
-      creatorUsername:p.creator_username || p.username || "",
-      avatar_url:p.avatar_url || p.creator_avatar_url || "",
-      likeCount:Number(p.like_count ?? p.likes ?? 0),
-      commentCount:Number(p.comment_count ?? p.comments_count ?? 0),
-      displayMediaUrl:(p.access_type==="premium" || p.access_type==="exclusive") ? null : p.media_url,
-      likedByMe:false
-    }));
+    const postRows=data||[];
+    const creatorIds=[...new Set(postRows.map(p=>p.creator_id).filter(Boolean))];
+    let creatorProfiles=[];
+    if(creatorIds.length){
+      const profileResult=await supabaseClient.from("profiles").select("id,display_name,name,username,avatar_url").in("id",creatorIds);
+      if(profileResult.error) console.warn("Perfis dos criadores não carregados:",profileResult.error.message);
+      else creatorProfiles=profileResult.data||[];
+    }
+    const profilesById=new Map(creatorProfiles.map(p=>[String(p.id),p]));
+    posts=postRows.map(p=>{
+      const profile=profilesById.get(String(p.creator_id))||{};
+      return {
+        ...p,
+        creatorName:profile.display_name || profile.name || p.creator_name || p.name || p.display_name || "Criador",
+        creatorUsername:profile.username || p.creator_username || p.username || "",
+        avatar_url:profile.avatar_url || p.avatar_url || p.creator_avatar_url || "",
+        likeCount:Number(p.like_count ?? p.likes ?? 0),
+        commentCount:Number(p.comment_count ?? p.comments_count ?? 0),
+        displayMediaUrl:(p.access_type==="premium" || p.access_type==="exclusive") ? null : p.media_url,
+        likedByMe:false
+      };
+    });
 
     await carregarMediaPremium();
 
