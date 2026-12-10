@@ -19,9 +19,9 @@ async function init(){
   }
  }
  $("logoutBtn").hidden=!user;$("logoutAllBtn").hidden=!user;$("logoutBtn").disabled=!user;$("logoutAllBtn").disabled=!user;
- $("logoutBtn").style.display=user?"inline-flex":"none";$("logoutAllBtn").style.display=user?"inline-flex":"none";
- ["emailForm","passwordForm","deleteAccountForm"].forEach(id=>{$(id).hidden=!user;$(id).style.display=user?"grid":"none";});
- $("mfaEnableBtn").hidden=!user;$("mfaEnableBtn").style.display=user?"inline-flex":"none";
+ $("logoutBtn").style.setProperty("display",user?"inline-flex":"none","important");$("logoutAllBtn").style.setProperty("display",user?"inline-flex":"none","important");
+ ["emailForm","passwordForm","deleteAccountForm"].forEach(id=>{$(id).hidden=!user;$(id).style.setProperty("display",user?"grid":"none","important");});
+ $("mfaEnableBtn").hidden=!user;$("mfaEnableBtn").style.setProperty("display",user?"inline-flex":"none","important");
  if(s){const expiry=s.expires_at?new Date(s.expires_at*1000).toLocaleString("pt-PT"):"não disponível";msg("sessionInfo","Sessão atual ativa · expira: "+expiry);}
  await loadMfa();await loadEvents();
 }
@@ -46,7 +46,7 @@ async function loadMfa(){
  try{
   const {data,error}=await db.auth.mfa.listFactors();if(error)throw error;
   totpFactor=(data?.totp||[]).find(x=>x.status==="verified")||null;
-  $("mfaEnableBtn").hidden=!!totpFactor;$("mfaEnableBtn").style.display=totpFactor?"none":"inline-flex";$("mfaDisable").hidden=!totpFactor;
+  $("mfaEnableBtn").hidden=!!totpFactor;$("mfaEnableBtn").style.setProperty("display",totpFactor?"none":"inline-flex","important");$("mfaDisable").hidden=!totpFactor;
   msg("mfaStatus",totpFactor?"2FA ativa através de aplicação autenticadora.":"2FA ainda não está ativa.");
  }catch(e){msg("mfaStatus","Não foi possível consultar o estado de 2FA: "+e.message);}
 }
