@@ -47,7 +47,7 @@ for(const file of cssFiles){
 
 const main=fs.readFileSync(path.join(root,"index.html"),"utf8");
 for(const id of ["guestGate","storiesBar","feed","modal","modalCard"])
-  if(!new RegExp(\`id=["']\${id}["']\`).test(main)) errors.push("index.html: componente principal em falta: "+id);
+  if(!main.includes('id="'+id+'"') && !main.includes("id='"+id+"'")) errors.push("index.html: componente principal em falta: "+id);
 
 if(errors.length){
   console.error("VibeHub smoke checks falharam:");
