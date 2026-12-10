@@ -1011,7 +1011,7 @@ function createPostHTML(mode=null){
       ${!textOnly?`<div class="form-group">
         <label>Foto ou vídeo</label>
         <label class="media-picker" for="postMediaFile">Adicionar foto ou vídeo</label>
-        <input id="postMediaFile" type="file" accept="image/*,video/*" ${mediaOnly?"required":""} hidden onchange="showSelectedMedia(this)">
+        <input id="postMediaFile" type="file" accept="image/*,video/*" hidden onchange="showSelectedMedia(this)">
         <div id="postMediaName" class="media-name">Nenhum ficheiro selecionado</div>
       </div>`:""}
       <div class="form-group"><label>Tipo</label><select id="postAccess" onchange="togglePostPrice()"><option value="free">Público</option><option value="premium">Premium · exclusivo</option></select></div>
