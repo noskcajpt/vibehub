@@ -57,3 +57,51 @@ alter policy "Users create their own stories" on public.stories
   with check ((select auth.uid()) = user_id and (select public.vh_mfa_satisfied()));
 alter policy "Users delete their own stories" on public.stories
   using ((select auth.uid()) = user_id and (select public.vh_mfa_satisfied()));
+
+-- Otimizar também as políticas de eliminação/moderação e atualização de perfil.
+-- A leitura de auth.jwt() é feita uma vez por instrução, sem alterar as regras MFA.
+alter policy "Owners or moderators delete comments" on public.comments
+  using (
+    (
+      (select auth.uid()) = user_id
+      or (
+        (select public.vh_is_moderator())
+        and coalesce((select auth.jwt())->>'aal', 'aal1') = 'aal2'
+      )
+    )
+    and (select public.vh_mfa_satisfied())
+  );
+
+alter policy "Owners or moderators delete posts" on public.posts
+  using (
+    (
+      (select auth.uid()) = creator_id
+      or (
+        (select public.vh_is_moderator())
+        and coalesce((select auth.jwt())->>'aal', 'aal1') = 'aal2'
+      )
+    )
+    and (select public.vh_mfa_satisfied())
+  );
+
+alter policy "Users update own profile or admins" on public.profiles
+  using (
+    (
+      (select auth.uid()) = id
+      or (
+        (select public.vh_is_admin())
+        and coalesce((select auth.jwt())->>'aal', 'aal1') = 'aal2'
+      )
+    )
+    and (select public.vh_mfa_satisfied())
+  )
+  with check (
+    (
+      (select auth.uid()) = id
+      or (
+        (select public.vh_is_admin())
+        and coalesce((select auth.jwt())->>'aal', 'aal1') = 'aal2'
+      )
+    )
+    and (select public.vh_mfa_satisfied())
+  );
