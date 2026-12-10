@@ -1,6 +1,20 @@
 (async () => {
   const page = document.body.dataset.page || (location.pathname.endsWith("/") || location.pathname.endsWith("index.html") ? "home" : "");
   const supported = ["home","explorar","criar","mensagens","notificacoes","perfil","monetizacao","definicoes","admin","premium","privacidade","termos","redefinir"];
+  const authClient = window.vibeSupabase;
+  if (authClient?.auth?.onAuthStateChange) {
+    authClient.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        document.querySelectorAll(".vh-home-nav-toggle, aside.vh-glass-sidebar, .tabs.home-only, nav.bottom, nav.vibe-bottom-nav, .vh-tip").forEach(el => el.remove());
+        document.body.classList.remove("vh-home-nav-open", "vh-nav-mini");
+        document.documentElement.style.overflow = "";
+        document.body.style.position = ""; document.body.style.top = "";
+        document.body.style.left = ""; document.body.style.right = ""; document.body.style.width = "";
+      } else if (event === "SIGNED_IN" && session?.user) {
+        location.reload();
+      }
+    });
+  }
   if (!supported.includes(page)) return;
 
   // A navegação e os separadores do feed só existem com uma sessão autenticada.
