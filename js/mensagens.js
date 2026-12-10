@@ -15,8 +15,17 @@ function renderPeople(){
 }
 async function loadPeople(){
  $("peopleList").innerHTML='<div class="chat-empty">A carregar conversas…</div>';
- const fr=await db.from("follows").select("following_id").eq("follower_id",user.id);
- const ids=new Set((fr.data||[]).map(x=>x.following_id).filter(Boolean));
+ const [outgoing,incoming,chats]=await Promise.all([
+  db.from("follows").select("following_id").eq("follower_id",user.id),
+  db.from("follows").select("follower_id").eq("following_id",user.id),
+  db.from("messages").select("sender_id,receiver_id").or("sender_id.eq."+user.id+",receiver_id.eq."+user.id).order("created_at",{ascending:false}).limit(200)
+ ]);
+ const errors=[outgoing.error,incoming.error,chats.error].filter(Boolean);
+ const ids=new Set([
+  ...(outgoing.data||[]).map(x=>x.following_id),
+  ...(incoming.data||[]).map(x=>x.follower_id),
+  ...(chats.data||[]).map(x=>String(x.sender_id)===String(user.id)?x.receiver_id:x.sender_id)
+ ].filter(id=>id&&String(id)!==String(user.id)).map(String));
  if(ids.size){
   const r=await db.from("profiles").select("id,display_name,name,username,avatar_url").in("id",[...ids]);
   if(r.error){notice("Não foi possível carregar os perfis: "+r.error.message,true);people=[];}
@@ -24,7 +33,7 @@ async function loadPeople(){
  }else people=[];
  people.sort((a,b)=>name(a).localeCompare(name(b),"pt"));
  renderPeople();
- if(fr.error)notice("Não foi possível carregar as pessoas que segues. Verifica as permissões da tabela follows.",true);
+ if(errors.length)notice("Algumas conversas ou pessoas não puderam ser carregadas. Verifica as permissões das tabelas follows e messages.",true);
 }
 function safeAttachmentURL(value){
  try{
