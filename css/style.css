@@ -477,3 +477,40 @@ html body:not([data-page]) header.top{width:100%!important;max-width:none!import
 html body:not([data-page]) main.wrap{flex:1 0 auto!important;width:100%!important;max-width:none!important;min-width:0!important;min-height:calc(100dvh - 60px)!important;margin:0!important;padding:18px 12px 32px!important;box-sizing:border-box!important}
 html body:not([data-page]) main.wrap>.panel,html body:not([data-page]) main.wrap>article{width:100%!important;max-width:none!important;min-width:0!important}
 @media(max-width:760px){html body[data-page]:not([data-page="home"]) .wrap,html body[data-page]:not([data-page="home"]) main.wrap{padding:12px 6px 86px!important}html body:not([data-page]) main.wrap{padding:12px 6px 28px!important}}
+/* Feed: separar visualmente as publicações e identificar sempre o criador. */
+body[data-page="home"] #feed{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:18px!important;
+}
+body[data-page="home"] #feed>.post-card{
+  margin:0!important;
+  border-radius:18px!important;
+}
+body[data-page="home"] .post-content>.post-head{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:11px!important;
+  margin:0 0 14px!important;
+  padding:0!important;
+  cursor:pointer;
+}
+body[data-page="home"] .post-content>.post-head .avatar{
+  position:relative!important;
+  width:42px!important;height:42px!important;
+  min-width:42px!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+  display:grid!important;place-items:center!important;
+}
+body[data-page="home"] .post-content>.post-head .avatar img{
+  width:100%!important;height:100%!important;
+  object-fit:cover!important;display:block!important;
+}
+body[data-page="home"] .post-content>.post-head .creator-name{
+  font-weight:700!important;
+}
+body[data-page="home"] .post-content>.post-head .creator-handle{
+  opacity:.7;font-size:12px;
+}
