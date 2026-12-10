@@ -4,7 +4,7 @@ const msg=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
 async function logEvent(type){try{await db.rpc("vh_log_security_event",{p_event_type:type});}catch(e){console.warn("Registo de segurança indisponível:",e.message);}}
 async function init(){
  if(!db){msg("settingsEmail","Não foi possível ligar ao serviço de autenticação.");return;}
- const s=await window.vibeSession();user=s?.user||null;
+ let s=null;try{s=await window.vibeSession();}catch(e){msg("settingsEmail","Não foi possível verificar a sessão. Atualiza a página.");return;}user=s?.user||null;
  msg("settingsEmail",user?.email||"Não tens sessão iniciada.");
  if(user){
   const [adminCheck,moderatorCheck]=await Promise.all([
@@ -41,7 +41,7 @@ $("emailForm").addEventListener("submit",async e=>{
  await logEvent("email_change_requested");msg("emailMessage","Pedido enviado. Confirma a alteração através dos emails de confirmação enviados pelo Supabase.");$("emailForm").reset();
 });
 async function loadMfa(){
- if(!user)return;
+ if(!user){msg("mfaStatus","Inicia sessão para gerir a autenticação de dois fatores.");$("mfaEnableBtn").hidden=true;return;}
  try{
   const {data,error}=await db.auth.mfa.listFactors();if(error)throw error;
   totpFactor=(data?.totp||[]).find(x=>x.status==="verified")||null;
@@ -82,7 +82,7 @@ $("deleteAccountForm").addEventListener("submit",async e=>{
  await db.auth.signOut({scope:"local"});location.href="index.html";
 });
 async function loadEvents(){
- if(!user)return;const box=$("securityEvents");
+ if(!user){$("securityEvents").textContent="Inicia sessão para consultar a atividade de segurança.";return;}const box=$("securityEvents");
  try{
   const {data,error}=await db.from("security_events").select("event_type,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(15);
   if(error)throw error;
