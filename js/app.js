@@ -1005,9 +1005,9 @@ function createPostHTML(){
   return `
     <div class="modal-head"><h2>Criar publicação</h2><button class="close" onclick="closeModal()">×</button></div>
     <form onsubmit="createPost(event)">
-      <div class="form-group"><label>Texto da publicação</label><textarea id="postTitle" maxlength="2000" rows="4" placeholder="O que queres partilhar?" required></textarea></div>
+      <div class="form-group"><label>Texto ou descrição</label><textarea id="postTitle" maxlength="2000" rows="4" placeholder="O que queres partilhar? (opcional se adicionares mídia)"></textarea></div>
       <div class="form-group">
-        <label>Foto ou vídeo (opcional)</label>
+        <label>Foto ou vídeo</label>
         <label class="media-picker" for="postMediaFile">Adicionar foto ou vídeo</label>
         <input id="postMediaFile" type="file" accept="image/*,video/*" hidden onchange="showSelectedMedia(this)">
         <div id="postMediaName" class="media-name">Nenhum ficheiro selecionado</div>
@@ -1732,14 +1732,15 @@ async function createPost(event){
   const msg=document.getElementById("postMsg");
   if(!supabaseClient||!currentUser){msg.textContent="Entra na tua conta primeiro.";msg.className="msg error";return;}
 
-  const title=document.getElementById("postTitle").value.trim();
+  const titleInput=document.getElementById("postTitle");
+  const title=titleInput?.value.trim()||"";
   const access_type=document.getElementById("postAccess").value;
   const fileInput=document.getElementById("postMediaFile");
   const file=fileInput?.files?.[0]||null;
   const priceValue=document.getElementById("postPrice")?.value||"";
   const price=access_type==="premium"?Number(priceValue):null;
 
-  if(!title){msg.textContent="Escreve o texto da publicação.";msg.className="msg error";return;}
+  if(!title&&!file){msg.textContent="Escreve uma publicação ou escolhe uma foto/vídeo.";msg.className="msg error";return;}
   if(file&&!file.type.startsWith("image/")&&!file.type.startsWith("video/")){
     msg.textContent="Escolhe uma foto ou vídeo válido.";msg.className="msg error";return;
   }
@@ -1782,7 +1783,7 @@ async function createPost(event){
     msg.textContent="A publicar...";
     const payload={
       creator_id:currentUser.id,
-      title,
+      title:title||(file.name.replace(/\.[^.]+$/,"")||"Publicação"),
       description:null,
       media_url,
       preview_url,
