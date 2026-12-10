@@ -504,7 +504,7 @@ function renderPost(post){
   }else if(mediaUrl){
     media=isVideo
       ? `<div class="post-media"><video class="vh-feed-video" autoplay muted loop playsinline preload="auto" src="${esc(mediaUrl)}"></video><button class="vh-video-mute" type="button" aria-label="Ativar som" aria-pressed="false" onclick="toggleFeedVideoMute(event,this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="vh-speaker" d="M4 10v4h4l5 4V6l-5 4H4Z"/><path class="vh-sound" d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg></button>${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}${titleOverlay}</div>`
-      : `<div class="post-media"><img src="${esc(mediaUrl)}" alt="${esc(post.title||"Publicação")}">${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}</div>`;
+      : `<div class="post-media"><img src="${esc(mediaUrl)}" alt="${esc(post.title||"Publicação")}">${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}${titleOverlay}</div>`;
   }
 
   const price=access && post.price!=null ? `<span class="post-price">${Number(post.price).toFixed(2).replace(".",",")} € · compra individual</span>` : "";
@@ -1071,7 +1071,7 @@ function createPostHTML(mode=null){
   return `
     <div class="modal-head"><h2>${mediaOnly?"Criar Post":textOnly?"Publicar Texto":"Criar publicação"}</h2><button class="close" onclick="closeModal()">×</button></div>
     <form onsubmit="createPost(event)">
-      ${!mediaOnly?`<div class="form-group"><label>Texto</label><textarea id="postTitle" maxlength="2000" rows="4" placeholder="O que queres escrever?" ${textOnly?"required":""}></textarea></div>`:""}
+      ${!mediaOnly?`<div class="form-group"><label>Texto</label><textarea id="postTitle" maxlength="2000" rows="4" placeholder="O que queres escrever?" ${textOnly?"required":""}></textarea></div>`:`<div class="form-group"><label>Nome da publicação</label><input id="postTitle" type="text" maxlength="120" placeholder="Dá um nome ao teu vídeo ou publicação"></div>`}
       ${!textOnly?`<div class="form-group">
         <label>Foto ou vídeo</label>
         <label class="media-picker" for="postMediaFile">Adicionar foto ou vídeo</label>
