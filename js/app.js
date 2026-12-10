@@ -101,7 +101,7 @@ function abrirVistaPedida(){
   const actions={
     explorar:showExplore,
     mensagens:showChat,
-    criar:openCreatePost,
+    criar:()=>openCreatePost(params.get("mode")),
     notificacoes:openNotifications,
     perfil:openMyProfile
   };
@@ -850,7 +850,7 @@ function openModal(type,data=null){
   if(type==="login") card.innerHTML=loginHTML();
   else if(type==="signup") card.innerHTML=signupHTML();
   else if(type==="profile") card.innerHTML=profileHTML();
-  else if(type==="create") card.innerHTML=createPostHTML();
+  else if(type==="create") card.innerHTML=createPostHTML(data);
   else if(type==="comments") card.innerHTML=commentsHTML(data);
   else if(type==="notifications") card.innerHTML=notificationsHTML();
   else if(type==="creator") card.innerHTML=creatorHTML(data);
@@ -1001,17 +1001,19 @@ function profileHTML(){
   `;
 }
 
-function createPostHTML(){
+function createPostHTML(mode=null){
+  const mediaOnly=mode==="media";
+  const textOnly=mode==="text";
   return `
-    <div class="modal-head"><h2>Criar publicação</h2><button class="close" onclick="closeModal()">×</button></div>
+    <div class="modal-head"><h2>${mediaOnly?"Criar Post":textOnly?"Publicar Texto":"Criar publicação"}</h2><button class="close" onclick="closeModal()">×</button></div>
     <form onsubmit="createPost(event)">
-      <div class="form-group"><label>Texto ou descrição</label><textarea id="postTitle" maxlength="2000" rows="4" placeholder="O que queres partilhar? (opcional se adicionares mídia)"></textarea></div>
-      <div class="form-group">
+      ${!mediaOnly?`<div class="form-group"><label>Texto</label><textarea id="postTitle" maxlength="2000" rows="4" placeholder="O que queres escrever?" ${textOnly?"required":""}></textarea></div>`:""}
+      ${!textOnly?`<div class="form-group">
         <label>Foto ou vídeo</label>
         <label class="media-picker" for="postMediaFile">Adicionar foto ou vídeo</label>
-        <input id="postMediaFile" type="file" accept="image/*,video/*" hidden onchange="showSelectedMedia(this)">
+        <input id="postMediaFile" type="file" accept="image/*,video/*" ${mediaOnly?"required":""} hidden onchange="showSelectedMedia(this)">
         <div id="postMediaName" class="media-name">Nenhum ficheiro selecionado</div>
-      </div>
+      </div>`:""}
       <div class="form-group"><label>Tipo</label><select id="postAccess" onchange="togglePostPrice()"><option value="free">Público</option><option value="premium">Premium · exclusivo</option></select></div>
       <div id="postPriceGroup" class="form-group" style="display:none">
         <label>Preço da compra individual (€)</label>
@@ -1649,12 +1651,12 @@ async function deletePost(postId){
   }catch(e){showToast(e.message||"Não foi possível eliminar a publicação.");}
 }
 
-function openCreatePost(){
+function openCreatePost(mode=null){
   if(!currentUser){
     openModal("login");
     return;
   }
-  openModal("create");
+  openModal("create",mode);
 }
 
 /* =========================
