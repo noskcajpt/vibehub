@@ -2602,3 +2602,52 @@ html body[data-page="home"]>main{display:block!important;position:relative!impor
 html body[data-page="home"]>main>#feed,html body[data-page="home"]>main>.feed,html body[data-page="home"] #feed.feed{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
 html body[data-page="home"] #feed>.post-card{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
 @media(max-width:760px){html body[data-page="home"]>main{padding-left:4px!important;padding-right:4px!important}}
+
+
+/* VIBEHUB FEED — ações no espaço inferior entre publicações, alinhadas à esquerda. */
+body[data-page="home"] #feed.feed{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  gap:0!important;width:100%!important;max-width:760px!important;margin:0 auto!important;
+  padding:0 12px 28px!important;box-sizing:border-box!important;
+}
+body[data-page="home"] #feed.feed>.post-card{
+  display:flex!important;flex-direction:column!important;width:100%!important;max-width:760px!important;
+  height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;
+  margin:0 auto!important;padding:0!important;overflow:visible!important;border:0!important;
+  border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+body[data-page="home"] #feed.feed>.post-card .post-card-head,
+body[data-page="home"] #feed.feed>.post-card .post-media,
+body[data-page="home"] #feed.feed>.post-card .post-content{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+body[data-page="home"] #feed.feed>.post-card .post-media{
+  flex:none!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important
+}
+body[data-page="home"] #feed.feed>.post-card .post-media img,
+body[data-page="home"] #feed.feed>.post-card .post-media video{
+  display:block!important;width:100%!important;height:auto!important;max-height:520px!important;object-fit:contain!important
+}
+body[data-page="home"] #feed.feed>.post-card .post-content{
+  display:block!important;flex:none!important;height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;padding:12px 14px 8px!important;background:transparent!important
+}
+body[data-page="home"] #feed.feed>.post-card .post-caption,
+body[data-page="home"] #feed.feed>.post-card .caption-text{
+  display:block!important;height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;line-height:1.55!important
+}
+body[data-page="home"] #feed.feed>.post-card .post-caption-footer{
+  display:flex!important;align-items:center!important;gap:10px!important;margin-top:8px!important
+}
+body[data-page="home"] #feed.feed>.post-card .actions{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;
+  width:100%!important;min-height:58px!important;box-sizing:border-box!important;
+  margin:0 0 24px!important;padding:8px 14px 16px!important;border:0!important;
+  border-bottom:1px solid rgba(255,255,255,.09)!important;background:transparent!important
+}
+body[data-page="home"] #feed.feed>.post-card .actions button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  margin:0!important;padding:7px 4px!important;border:0!important;background:transparent!important;color:#b9bac5!important
+}
+body[data-page="home"] #feed.feed>.post-card .actions button svg{width:21px!important;height:21px!important}
+body[data-page="home"] #feed.feed>.post-card .actions button.liked{color:#9b7bff!important}
+body[data-page="home"] #feed.feed>.post-card:not(:has(.post-media)) .post-content{min-height:0!important}
