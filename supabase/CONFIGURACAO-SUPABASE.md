@@ -6,9 +6,10 @@ O código do site está preparado para as funcionalidades descritas abaixo. Esta
 
 1. Abre o projeto Supabase `nxurfosepxatjsbfqnks`.
 2. Abre **SQL Editor → New query**.
-3. Copia todo o conteúdo de `supabase/security-account-features.sql`.
-4. Executa a query.
-5. Confirma que não aparece nenhum erro.
+3. Executa `supabase/security-account-features.sql`.
+4. Executa `supabase/security-profiles-phone.sql` para retirar os campos de telefone do perfil público e guardá-los numa tabela privada.
+5. Executa `supabase/restrict-public-profile-read-columns.sql` para limitar as colunas públicas e ocultar notas internas e cargos.
+6. Confirma que nenhuma query apresenta erros.
 
 Esta migração adiciona papéis de utilizador, registos de segurança, eliminação de conta, um bucket privado para anexos de mensagens e políticas RLS que exigem AAL2 quando o utilizador tem TOTP ativado. Por segurança, não tenta apagar ficheiros diretamente das tabelas internas do Storage. Limpa as referências antigas de anexos de chat na tabela de mensagens, mas os ficheiros antigos do bucket público têm de ser removidos separadamente através da Storage API ou do painel Storage. Até essa limpeza, quem tiver o URL antigo poderá ainda aceder ao ficheiro. A eliminação de conta também não apaga automaticamente ficheiros Storage nesta versão; essa limpeza precisa de uma Edge Function/Storage API com permissões de servidor. Não executar num projeto diferente.
 
