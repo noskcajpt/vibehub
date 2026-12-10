@@ -1014,12 +1014,12 @@ function createPostHTML(mode=null){
         <input id="postMediaFile" type="file" accept="image/*,video/*" hidden onchange="showSelectedMedia(this)">
         <div id="postMediaName" class="media-name">Nenhum ficheiro selecionado</div>
       </div>`:""}
-      <div class="form-group"><label>Tipo</label><select id="postAccess" onchange="togglePostPrice()"><option value="free">Público</option><option value="premium">Premium · exclusivo</option></select></div>
+      ${mediaOnly?`<div class="form-group"><label>Tipo</label><select id="postAccess" onchange="togglePostPrice()"><option value="free">Público</option><option value="premium">Premium · exclusivo</option></select></div>
       <div id="postPriceGroup" class="form-group" style="display:none">
         <label>Preço da compra individual (€)</label>
         <input id="postPrice" type="number" min="0.50" max="500" step="0.01" placeholder="4,99">
         <small style="color:var(--muted)">A assinatura mensal do teu perfil será configurada separadamente.</small>
-      </div>
+      </div>`:""}
       <div id="postMsg" class="msg"></div>
       <div class="form-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn primary" type="submit">Publicar</button></div>
     </form>`;
@@ -1736,7 +1736,7 @@ async function createPost(event){
 
   const titleInput=document.getElementById("postTitle");
   const title=titleInput?.value.trim()||"";
-  const access_type=document.getElementById("postAccess").value;
+  const access_type=document.getElementById("postAccess")?.value||"free";
   const fileInput=document.getElementById("postMediaFile");
   const file=fileInput?.files?.[0]||null;
   const priceValue=document.getElementById("postPrice")?.value||"";
