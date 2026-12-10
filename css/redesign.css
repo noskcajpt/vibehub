@@ -147,3 +147,28 @@ nav.bottom,nav.vibe-bottom-nav{display:none!important}
  .chat-compose{gap:6px!important;padding:9px!important}
  .chat-compose .btn{padding:9px 11px!important}
 }
+
+
+/* HOME FIX — os Stories ficam acima dos separadores do feed */
+@media (min-width: 0px) {
+  body[data-page="home"] .tabs.home-only {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+    width: max-content !important;
+    max-width: 100% !important;
+    margin: 10px auto 16px !important;
+    z-index: 2 !important;
+    opacity: 1 !important;
+  }
+  body[data-page="home"] #storiesBar {
+    position: relative !important;
+    top: auto !important;
+    z-index: 1 !important;
+    margin-top: 12px !important;
+    margin-bottom: 10px !important;
+  }
+}
