@@ -85,6 +85,7 @@ window.addEventListener("DOMContentLoaded", async ()=>{
     await carregarCriadores();
     await carregarStories();
     setupFeedRealtime();
+    setupMessagesRealtime();
     render();
   }else{
     bloquearAcesso();
@@ -558,23 +559,56 @@ function goToOriginalPost(postId){
 }
 
 let feedRealtimeChannel=null;
+let messageRealtimeChannel=null;
+
+function removeRealtimeChannels(){
+  if(supabaseClient && feedRealtimeChannel) supabaseClient.removeChannel(feedRealtimeChannel);
+  if(supabaseClient && messageRealtimeChannel) supabaseClient.removeChannel(messageRealtimeChannel);
+  feedRealtimeChannel=null;
+  messageRealtimeChannel=null;
+}
 
 function setupFeedRealtime(){
   if(!supabaseClient || !currentUser || feedRealtimeChannel)return;
-
+  const refreshFeed=async()=>{
+    if(!currentUser)return;
+    await carregarPosts();
+    render();
+  };
   feedRealtimeChannel=supabaseClient
-    .channel("vh-feed-posts-"+currentUser.id)
-    .on("postgres_changes",{
-      event:"*",
-      schema:"public",
-      table:"posts"
-    },async()=>{
-      await carregarPosts();
-      if(currentUser)render();
+    .channel("vh-feed-"+currentUser.id)
+    .on("postgres_changes",{event:"*",schema:"public",table:"posts"},refreshFeed)
+    .on("postgres_changes",{event:"*",schema:"public",table:"likes"},refreshFeed)
+    .on("postgres_changes",{event:"*",schema:"public",table:"comments"},refreshFeed)
+    .on("postgres_changes",{event:"*",schema:"public",table:"follows"},refreshFeed)
+    .on("postgres_changes",{event:"*",schema:"public",table:"stories"},async()=>{
+      if(currentUser)await carregarStories();
+    })
+    .on("postgres_changes",{event:"*",schema:"public",table:"notifications"},async()=>{
+      if(currentUser)await carregarNotificacoes();
     })
     .subscribe(status=>{
       if(status==="CHANNEL_ERROR" || status==="TIMED_OUT"){
         console.warn("Atualização automática do feed indisponível:",status);
+      }
+    });
+}
+
+function setupMessagesRealtime(){
+  if(!supabaseClient || !currentUser || messageRealtimeChannel)return;
+  const userId=String(currentUser.id);
+  messageRealtimeChannel=supabaseClient
+    .channel("vh-messages-"+userId)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},async(payload)=>{
+      const row=payload.new||{};
+      if(String(row.sender_id)!==userId && String(row.receiver_id)!==userId)return;
+      const otherId=String(row.sender_id)===userId?String(row.receiver_id):String(row.sender_id);
+      if(selectedChatUser && String(selectedChatUser.id)===otherId)await carregarChat();
+      await carregarNotificacoes();
+    })
+    .subscribe(status=>{
+      if(status==="CHANNEL_ERROR" || status==="TIMED_OUT"){
+        console.warn("Atualização automática das mensagens indisponível:",status);
       }
     });
 }
@@ -598,6 +632,14 @@ async function carregarPosts(){
     }
 
     const postRows=data||[];
+    let followingIds=new Set();
+    if(currentUser){
+      const followResult=await supabaseClient.from("follows")
+        .select("following_id")
+        .eq("follower_id",currentUser.id);
+      if(followResult.error)console.warn("Não foi possível carregar os seguimentos:",followResult.error.message);
+      else followingIds=new Set((followResult.data||[]).map(row=>String(row.following_id)));
+    }
     const creatorIds=[...new Set(postRows.map(p=>p.creator_id).filter(Boolean))];
     let creatorProfiles=[];
     if(creatorIds.length){
@@ -616,6 +658,7 @@ async function carregarPosts(){
         likeCount:Number(p.like_count ?? p.likes ?? 0),
         commentCount:Number(p.comment_count ?? p.comments_count ?? 0),
         displayMediaUrl:(p.access_type==="premium" || p.access_type==="exclusive") ? null : p.media_url,
+        following:followingIds.has(String(p.creator_id)),
         likedByMe:false
       };
     });
@@ -1272,8 +1315,11 @@ async function verificarSessao(){
           mostrarUtilizador(currentUser);
           iniciarPresenca();
           await Promise.all([carregarPosts(),carregarCriadores(),carregarStories()]);
+          setupFeedRealtime();
+          setupMessagesRealtime();
           render();
         }else{
+          removeRealtimeChannels();
           pararPresenca();
           currentProfile=null;
           esconderUtilizador();
@@ -1430,6 +1476,7 @@ async function logout(){
     console.warn(error);
   }
 
+  removeRealtimeChannels();
   pararPresenca();
   currentUser=null;
   currentProfile=null;
@@ -2676,6 +2723,8 @@ async function completeLogin(user){
  iniciarPresenca();
  closeModal();
  await Promise.all([carregarPosts(),carregarCriadores(),carregarStories()]);
+ setupFeedRealtime();
+ setupMessagesRealtime();
  render();
  showToast("Login efetuado!");
 }
