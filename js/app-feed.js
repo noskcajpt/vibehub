@@ -321,6 +321,7 @@ function render(){
   }
 
   feed.innerHTML=list.map(renderPost).join("");
+  setupFeedCaptionExpansion();
   setupFeedVideoPlayback();
 }
 
@@ -482,6 +483,29 @@ function safeVibeStorageUrl(value, access = "public"){
     return url.href;
   }catch{return "";}
 }
+function setupFeedCaptionExpansion(){
+  document.querySelectorAll("#feed .post-caption").forEach(caption=>{
+    const text=caption.querySelector(".caption-text");
+    const button=caption.querySelector(".caption-more");
+    if(!text||!button)return;
+    caption.classList.add("is-clamped");
+    const lineHeight=parseFloat(getComputedStyle(caption).lineHeight)||21.7;
+    const maxHeight=lineHeight*5;
+    const isLong=text.scrollHeight>maxHeight+2;
+    button.hidden=!isLong;
+    if(!isLong)caption.classList.remove("is-clamped");
+  });
+}
+
+function togglePostText(postId,button){
+  const caption=document.getElementById("caption-"+postId);
+  if(!caption||!button)return;
+  const expanded=caption.classList.toggle("is-expanded");
+  caption.classList.toggle("is-clamped",!expanded);
+  button.textContent=expanded?"Ver menos":"Ver mais";
+  button.setAttribute("aria-expanded",String(expanded));
+}
+
 function renderPost(post){
   const avatar=post.avatar_url
     ? `<img src="${esc(post.avatar_url)}" alt="">`
@@ -508,10 +532,13 @@ function renderPost(post){
   }
 
   const price=access && post.price!=null ? `<span class="post-price">${Number(post.price).toFixed(2).replace(".",",")} € · compra individual</span>` : "";
+  const captionText=String(post.description||"");
+  const caption=captionText ? `<div class="post-caption is-clamped" id="caption-${esc(post.id)}"><span class="caption-text">${esc(captionText)}</span><button class="caption-more" type="button" aria-expanded="false" hidden onclick="togglePostText('${esc(post.id)}',this)">Ver mais</button></div>` : "";
   return `
     <article id="post-${esc(post.id)}" class="post-card x-style-post ${access?"premium-post":""}">
       <div class="post-card-head">${creatorHead}</div>
       <div class="post-content">
+        ${caption}
         ${media}
         <div class="post-caption-footer">${price}${access ? `<button class="btn primary access-action" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')">${mediaUrl?"Ver conteúdo":"Obter acesso"}</button>` : ""}</div>
         <div class="actions">
