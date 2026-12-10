@@ -15,8 +15,17 @@ function renderPeople(){
 }
 async function loadPeople(){
  $("peopleList").innerHTML='<div class="chat-empty">A carregar conversas…</div>';
- const fr=await db.from("follows").select("following_id").eq("follower_id",user.id);
- const ids=new Set((fr.data||[]).map(x=>x.following_id).filter(Boolean));
+ const [outgoing,incoming,chats]=await Promise.all([
+  db.from("follows").select("following_id").eq("follower_id",user.id),
+  db.from("follows").select("follower_id").eq("following_id",user.id),
+  db.from("messages").select("sender_id,receiver_id").or("sender_id.eq."+user.id+",receiver_id.eq."+user.id).order("created_at",{ascending:false}).limit(200)
+ ]);
+ const errors=[outgoing.error,incoming.error,chats.error].filter(Boolean);
+ const ids=new Set([
+  ...(outgoing.data||[]).map(x=>x.following_id),
+  ...(incoming.data||[]).map(x=>x.follower_id),
+  ...(chats.data||[]).map(x=>String(x.sender_id)===String(user.id)?x.receiver_id:x.sender_id)
+ ].filter(id=>id&&String(id)!==String(user.id)).map(String));
  if(ids.size){
   const r=await db.from("profiles").select("id,display_name,name,username,avatar_url").in("id",[...ids]);
   if(r.error){notice("Não foi possível carregar os perfis: "+r.error.message,true);people=[];}
@@ -24,7 +33,7 @@ async function loadPeople(){
  }else people=[];
  people.sort((a,b)=>name(a).localeCompare(name(b),"pt"));
  renderPeople();
- if(fr.error)notice("Não foi possível carregar as pessoas que segues. Verifica as permissões da tabela follows.",true);
+ if(errors.length)notice("Algumas conversas ou pessoas não puderam ser carregadas. Verifica as permissões das tabelas follows e messages.",true);
 }
 function safeAttachmentURL(value){
  try{
@@ -93,26 +102,52 @@ $("attachmentInput").addEventListener("change",()=>{
 $("messageForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const content=$("messageInput").value.trim();
- if((!content&&!selectedFile)||!selected||sending)return;
- sending=true;$("sendButton").disabled=true;$("attachButton").setAttribute("aria-disabled","true");$("attachButton").setAttribute("tabindex","-1");$("sendButton").textContent="A enviar…";
- let mediaUrl=null,mediaType=null;
- if(selectedFile){
-  const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/quicktime","video/webm"];
-  if(!allowed.includes(selectedFile.type)){notice("Formato não suportado. Usa JPG, PNG, WEBP, GIF, MP4, MOV ou WEBM.",true);sending=false;$("sendButton").disabled=false;$("attachButton").setAttribute("aria-disabled","false");$("attachButton").setAttribute("tabindex","0");$("sendButton").textContent="Enviar";return;}
-  mediaType=selectedFile.type.startsWith("video/")?"video":"image";
-  const safeName=selectedFile.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90)||"anexo";
-  const path=user.id+"/"+selected.id+"/chat-"+Date.now()+"-"+safeName;
-  const upload=await db.storage.from("private-messages").upload(path,selectedFile,{upsert:false,contentType:selectedFile.type});
-  if(upload.error){notice("Não foi possível carregar o anexo: "+upload.error.message,true);sending=false;$("sendButton").disabled=false;$("attachButton").setAttribute("aria-disabled","false");$("attachButton").setAttribute("tabindex","0");$("sendButton").textContent="Enviar";return;}
-  mediaUrl="private:"+path;
+ const file=selectedFile;
+ if((!content&&!file)||!selected||sending)return;
+ const receiver=selected;
+ sending=true;
+ $("sendButton").disabled=true;
+ $("attachButton").setAttribute("aria-disabled","true");
+ $("attachButton").setAttribute("tabindex","-1");
+ $("sendButton").textContent="A enviar…";
+ let uploadedPath=null;
+ try{
+  let mediaUrl=null,mediaType=null;
+  if(file){
+   const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/quicktime","video/webm"];
+   if(!allowed.includes(file.type))throw new Error("Formato não suportado. Usa JPG, PNG, WEBP, GIF, MP4, MOV ou WEBM.");
+   if(file.size>10*1024*1024)throw new Error("O ficheiro ultrapassa o limite de 10 MB.");
+   mediaType=file.type.startsWith("video/")?"video":"image";
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90)||"anexo";
+   uploadedPath=user.id+"/"+receiver.id+"/chat-"+Date.now()+"-"+safeName;
+   const upload=await db.storage.from("private-messages").upload(uploadedPath,file,{upsert:false,contentType:file.type});
+   if(upload.error)throw upload.error;
+   mediaUrl="private:"+uploadedPath;
+  }
+  const payload={sender_id:user.id,receiver_id:receiver.id,content:content||(file?"__VIBEHUB_MEDIA__":"")};
+  if(mediaUrl){payload.media_url=mediaUrl;payload.media_type=mediaType;}
+  const result=await db.from("messages").insert(payload);
+  if(result.error)throw result.error;
+  $("messageInput").value="";
+  $("attachmentInput").value="";
+  selectedFile=null;
+  $("selectedAttachment").hidden=true;
+  $("selectedAttachment").textContent="";
+  notice("Mensagem enviada.");
+  await loadChat();
+ }catch(error){
+  if(uploadedPath){
+   const cleanup=await db.storage.from("private-messages").remove([uploadedPath]);
+   if(cleanup.error)console.warn("Não foi possível limpar o anexo não enviado:",cleanup.error);
+  }
+  notice("Não foi possível enviar: "+(error.message||"erro desconhecido"),true);
+ }finally{
+  sending=false;
+  $("sendButton").disabled=!selected;
+  $("attachButton").setAttribute("aria-disabled",selected?"false":"true");
+  $("attachButton").setAttribute("tabindex",selected?"0":"-1");
+  $("sendButton").textContent="Enviar";
  }
- const payload={sender_id:user.id,receiver_id:selected.id,content:content||(selectedFile?"__VIBEHUB_MEDIA__":"")};
- if(mediaUrl){payload.media_url=mediaUrl;payload.media_type=mediaType;}
- const {error}=await db.from("messages").insert(payload);
- sending=false;$("sendButton").disabled=false;$("attachButton").setAttribute("aria-disabled","false");$("attachButton").setAttribute("tabindex","0");$("sendButton").textContent="Enviar";
- if(error){notice("Não foi possível enviar: "+error.message,true);return;}
- $("messageInput").value="";$("attachmentInput").value="";selectedFile=null;$("selectedAttachment").hidden=true;$("selectedAttachment").textContent="";
- notice("Mensagem enviada.");await loadChat();
 });
 async function init(){
  if(!db){$("peopleList").innerHTML='<div class="chat-empty">Sem ligação à base de dados.</div>';notice("Verifica a configuração do Supabase.",true);return;}

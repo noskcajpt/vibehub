@@ -21,8 +21,9 @@ alter table public.profiles drop column if exists phone;
 alter table public.profiles drop column if exists phone_number;
 
 -- A tabela pública volta a ter permissões normais; já não contém telefones.
-revoke all on table public.profiles from anon, authenticated;
-grant select on table public.profiles to anon, authenticated;
+revoke all on table public.profiles from public, anon, authenticated;
+revoke select (note, notes, role) on table public.profiles from public, anon, authenticated;
+grant select (id, display_name, name, username, bio, avatar_url, status_note, is_online, last_seen, created_at, updated_at) on table public.profiles to anon, authenticated;
 grant insert, update, delete on table public.profiles to authenticated;
 
 -- Os telefones ficam numa tabela separada, inacessível a utilizadores anónimos.
