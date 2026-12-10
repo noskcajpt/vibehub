@@ -439,19 +439,29 @@ async function nativeSharePost(postId){
 }
 
 
+function safeVibeStorageUrl(value, access = "public"){
+  try{
+    const url=new URL(String(value||""));
+    if(url.protocol!=="https:" || url.hostname!=="nxurfosepxatjsbfqnks.supabase.co") return "";
+    const prefix=access==="premium"?"/storage/v1/object/sign/premium-media/":"/storage/v1/object/public/media/";
+    if(!url.pathname.startsWith(prefix)) return "";
+    return url.href;
+  }catch{return "";}
+}
 function renderPost(post){
   const avatar=post.avatar_url
     ? `<img src="${esc(post.avatar_url)}" alt="">`
     : initials(post.creatorName || "V");
   const access=post.access_type==="premium" || post.access_type==="exclusive";
-  const mediaUrl=access ? post.displayMediaUrl : post.media_url;
+  const mediaUrl=access ? safeVibeStorageUrl(post.displayMediaUrl,"premium") : safeVibeStorageUrl(post.media_url,"public");
+  const previewUrl=safeVibeStorageUrl(post.preview_url,"public");
   const isVideo=post.media_type==="video" || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(mediaUrl||"");
   const creatorHead=`<div class="post-head creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')"><div class="avatar">${avatar}</div><div class="creator-meta"><div class="creator-name">${esc(post.creatorName||"Criador")}</div><div class="creator-handle">${esc(post.creatorUsername?"@"+post.creatorUsername.replace(/^@/,""):"")}</div></div></div>`;
   let media="";
 
   if(access && !mediaUrl){
-    media=post.preview_url
-      ? `<div class="post-media premium-preview" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')"><img src="${esc(post.preview_url)}" alt="Pré-visualização desfocada de conteúdo Premium"><div class="premium-preview-overlay"><div class="premium-preview-lock">🔒</div><strong>Conteúdo Premium</strong><span>Desbloqueia para ver esta publicação</span></div>${creatorHead}</div>`
+    media=previewUrl
+      ? `<div class="post-media premium-preview" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')"><img src="${esc(previewUrl)}" alt="Pré-visualização desfocada de conteúdo Premium"><div class="premium-preview-overlay"><div class="premium-preview-lock">🔒</div><strong>Conteúdo Premium</strong><span>Desbloqueia para ver esta publicação</span></div>${creatorHead}</div>`
       : `<div class="post-media premium-media" style="display:grid;place-items:center;min-height:180px;background:#171321;color:#d9c8ff"><div style="text-align:center;padding:24px"><div style="font-size:30px">🔒</div><strong>Conteúdo Premium</strong><div style="font-size:13px;margin-top:6px;color:#b9abc9">Desbloqueia para ver esta publicação</div></div>${creatorHead}</div>`;
   }else if(mediaUrl){
     media=isVideo
