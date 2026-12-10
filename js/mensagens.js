@@ -2,6 +2,7 @@
 "use strict";
 const db=window.vibeSupabase;
 let user=null,selected=null,people=[],sending=false;
+let realtimeChannel=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const name=p=>p.display_name||p.name||p.username||"Utilizador";
@@ -149,11 +150,30 @@ $("messageForm").addEventListener("submit",async e=>{
   $("sendButton").textContent="Enviar";
  }
 });
+function setupRealtime(){
+ if(!db||!user||realtimeChannel)return;
+ const userId=String(user.id);
+ realtimeChannel=db.channel("vh-chat-page-"+userId)
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},async(payload)=>{
+   const row=payload.new||{};
+   if(String(row.sender_id)!==userId&&String(row.receiver_id)!==userId)return;
+   const otherId=String(row.sender_id)===userId?String(row.receiver_id):String(row.sender_id);
+   await loadPeople();
+   if(selected&&String(selected.id)===otherId)await loadChat();
+  })
+  .subscribe(status=>{
+   if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Realtime das mensagens indisponível:",status);
+  });
+}
+window.addEventListener("pagehide",()=>{
+ if(db&&realtimeChannel){db.removeChannel(realtimeChannel);realtimeChannel=null;}
+});
 async function init(){
  if(!db){$("peopleList").innerHTML='<div class="chat-empty">Sem ligação à base de dados.</div>';notice("Verifica a configuração do Supabase.",true);return;}
  const session=await window.vibeSession();user=session?.user||null;
  if(!user){$("peopleList").innerHTML='<div class="chat-empty">Inicia sessão para consultar as tuas mensagens.<br><br><a class="btn primary" href="index.html">Abrir VibeHub</a></div>';return;}
  await loadPeople();
+ setupRealtime();
  // Ao entrar na área de mensagens, limpa o aviso das mensagens novas.
  const cleared=await db.from("notifications").update({is_read:true})
   .eq("user_id",user.id).eq("type","message").eq("is_read",false);
