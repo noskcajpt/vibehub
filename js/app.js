@@ -20,6 +20,34 @@ let current = "all";
 let toastTimer = null;
 let pendingLoginMfa = null;
 let loginAttemptInProgress = false;
+const TURNSTILE_SITE_KEY = "0x4AAAAAAGpGL0s3NQxWVQa0";
+let turnstileWidgetId = null;
+let turnstileToken = "";
+let turnstileLoadPromise = null;
+function loadTurnstile(){
+  if(window.turnstile) return Promise.resolve();
+  if(turnstileLoadPromise) return turnstileLoadPromise;
+  turnstileLoadPromise = new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async=true; script.defer=true; script.onload=resolve;
+    script.onerror=()=>reject(new Error("Não foi possível carregar a verificação."));
+    document.head.appendChild(script);
+  });
+  return turnstileLoadPromise;
+}
+async function mountAuthCaptcha(containerId){
+  const container=document.getElementById(containerId); if(!container)return;
+  turnstileToken=""; container.innerHTML="";
+  try{
+    await loadTurnstile();
+    const target=document.getElementById(containerId); if(!target)return;
+    if(turnstileWidgetId!==null){try{window.turnstile.remove(turnstileWidgetId);}catch(e){} turnstileWidgetId=null;}
+    turnstileWidgetId=window.turnstile.render(target,{sitekey:TURNSTILE_SITE_KEY,theme:"auto",callback:(token)=>{turnstileToken=token;},"expired-callback":()=>{turnstileToken="";},"error-callback":()=>{turnstileToken="";}});
+  }catch(error){target.textContent="Não foi possível carregar a verificação. Atualiza a página.";console.error("Turnstile:",error);}
+}
+function getAuthCaptchaToken(msg){if(!turnstileToken){if(msg){msg.textContent="Conclui a verificação de segurança antes de continuar.";msg.className="msg error";}return null;}return turnstileToken;}
+function resetAuthCaptcha(){turnstileToken="";if(window.turnstile&&turnstileWidgetId!==null){try{window.turnstile.reset(turnstileWidgetId);}catch(e){}}}
 
   let currentModal = {
   type: null,
@@ -833,6 +861,8 @@ function openModal(type,data=null){
   else card.innerHTML=`<div class="modal-head"><h2>VibeHub</h2><button class="close" onclick="closeModal()">×</button></div>`;
 
   modal.classList.add("show");
+  if(type==="login") mountAuthCaptcha("loginCaptcha");
+  if(type==="signup") mountAuthCaptcha("signupCaptcha");
 }
 
 function closeModal(){
@@ -863,6 +893,7 @@ function loginHTML(){
         <label>Palavra-passe</label>
         <div class="password-field"><input id="loginPassword" type="password" required autocomplete="current-password"><button type="button" class="password-toggle" onclick="toggleAuthPassword('loginPassword',this)">Mostrar</button></div>
       </div>
+      <div class="form-group"><label>Verificação de segurança</label><div id="loginCaptcha" style="min-height:65px;display:flex;align-items:center;justify-content:center;overflow:hidden"></div></div>
       <button type="button" class="btn" style="width:100%;margin-top:10px" onclick="loginWithGoogle()">Continuar com Google</button><div id="loginMsg" class="msg"></div>
       <div class="form-actions">
         <button type="button" class="btn ghost" onclick="openForgotPassword()">Esqueci-me da palavra-passe</button>
@@ -896,6 +927,7 @@ function signupHTML(){
         <label>Palavra-passe</label>
         <div class="password-field"><input id="signupPassword" type="password" minlength="8" required autocomplete="new-password" oninput="updateSignupPasswordStrength(this.value)"><button type="button" class="password-toggle" onclick="toggleAuthPassword('signupPassword',this)">Mostrar</button></div><div class="password-strength"><div class="password-strength-track"><span id="signupStrengthBar"></span></div><small id="signupStrengthText">Usa pelo menos 8 caracteres.</small></div>
       </div>
+      <div class="form-group"><label>Verificação de segurança</label><div id="signupCaptcha" style="min-height:65px;display:flex;align-items:center;justify-content:center;overflow:hidden"></div></div>
       <label class="auth-consent"><input id="signupConsent" type="checkbox" required><span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de Serviço</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label><div id="signupMsg" class="msg"></div>
       <div class="form-actions">
         <button type="button" class="btn ghost" onclick="openModal('login')">Já tenho conta</button>
@@ -1101,6 +1133,8 @@ async function signup(event){
 
   if(!document.getElementById("signupConsent")?.checked){msg.textContent="Tens de aceitar os Termos e a Política de Privacidade.";msg.className="msg error";return;}
   if(!passwordStrongEnough(password)){msg.textContent="Escolhe uma palavra-passe com pelo menos 8 caracteres, letras e números.";msg.className="msg error";return;}
+  const captchaToken=getAuthCaptchaToken(msg);
+  if(!captchaToken)return;
   msg.textContent="A criar conta...";
   msg.className="msg";
 
@@ -1109,10 +1143,12 @@ async function signup(event){
       email,
       password,
       options:{
+        captchaToken,
         data:{name,username},
         emailRedirectTo:window.location.origin + window.location.pathname
       }
     });
+    resetAuthCaptcha();
 
     if(result.error){
       msg.textContent=result.error.message;
@@ -1131,6 +1167,7 @@ async function signup(event){
     closeModal();
     showToast("Conta criada com sucesso!");
   }catch(error){
+    resetAuthCaptcha();
     console.error(error);
     msg.textContent=error.message || "Não foi possível criar a conta.";
     msg.className="msg error";
@@ -1150,6 +1187,8 @@ async function login(event){
     return;
   }
 
+  const captchaToken=getAuthCaptchaToken(msg);
+  if(!captchaToken)return;
   msg.textContent="A entrar...";
   msg.className="msg";
 
@@ -1157,8 +1196,10 @@ async function login(event){
     loginAttemptInProgress=true;
     const result=await supabaseClient.auth.signInWithPassword({
       email,
-      password
+      password,
+      options:{captchaToken}
     });
+    resetAuthCaptcha();
 
     if(result.error){
       loginAttemptInProgress=false;
@@ -1179,6 +1220,7 @@ async function login(event){
     loginAttemptInProgress=false;
     await completeLogin(signedInUser);
   }catch(error){
+    resetAuthCaptcha();
     loginAttemptInProgress=false;
     console.error(error);
     msg.textContent="Não foi possível iniciar sessão. Confirma os dados e tenta novamente.";
@@ -2535,13 +2577,17 @@ function updateSignupPasswordStrength(value){
 }
 function openForgotPassword(){
   const card=document.getElementById("modalCard"),modal=document.getElementById("modal");
-  card.innerHTML=`<div class="modal-head"><h2>Recuperar palavra-passe</h2><button class="close" onclick="closeModal()">×</button></div><form onsubmit="sendPasswordRecovery(event)"><div class="form-group"><label>Email da tua conta</label><input id="recoveryEmail" type="email" required autocomplete="email"></div><div id="recoveryMsg" class="msg"></div><div class="form-actions"><button class="btn ghost" type="button" onclick="openModal('login')">Voltar</button><button class="btn primary" type="submit">Enviar link</button></div></form>`;
+  card.innerHTML=`<div class="modal-head"><h2>Recuperar palavra-passe</h2><button class="close" onclick="closeModal()">×</button></div><form onsubmit="sendPasswordRecovery(event)"><div class="form-group"><label>Email da tua conta</label><input id="recoveryEmail" type="email" required autocomplete="email"></div><div class="form-group"><label>Verificação de segurança</label><div id="recoveryCaptcha" style="min-height:65px;display:flex;align-items:center;justify-content:center;overflow:hidden"></div></div><div id="recoveryMsg" class="msg"></div><div class="form-actions"><button class="btn ghost" type="button" onclick="openModal('login')">Voltar</button><button class="btn primary" type="submit">Enviar link</button></div></form>`;
   modal.classList.add("show");
+  mountAuthCaptcha("recoveryCaptcha");
 }
 async function sendPasswordRecovery(event){
   event.preventDefault();const msg=document.getElementById("recoveryMsg"),email=document.getElementById("recoveryEmail").value.trim();
+  const captchaToken=getAuthCaptchaToken(msg);
+  if(!captchaToken)return;
   msg.textContent="A enviar…";
-  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/vibehub/redefinir-palavra-passe.html"});
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/vibehub/redefinir-palavra-passe.html",captchaToken});
+  resetAuthCaptcha();
   msg.textContent=error?"Não foi possível enviar o email. Tenta novamente mais tarde.":"Se existir uma conta associada, receberás um email com as instruções.";
   msg.className="msg "+(error?"error":"success");
 }
