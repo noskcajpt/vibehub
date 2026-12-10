@@ -18,7 +18,7 @@ async function init(){
    staffLink.style.display=canAccess?"inline-flex":"none";
   }
  }
- $("logoutBtn").disabled=!user;$("logoutAllBtn").disabled=!user;
+ $("logoutBtn").hidden=!user;$("logoutAllBtn").hidden=!user;$("logoutBtn").disabled=!user;$("logoutAllBtn").disabled=!user;
  $("emailForm").hidden=!user;$("passwordForm").hidden=!user;$("deleteAccountForm").hidden=!user;
  $("mfaEnableBtn").hidden=!user;
  if(s){const expiry=s.expires_at?new Date(s.expires_at*1000).toLocaleString("pt-PT"):"não disponível";msg("sessionInfo","Sessão atual ativa · expira: "+expiry);}
