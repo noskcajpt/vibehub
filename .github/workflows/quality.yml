@@ -14,14 +14,14 @@ permissions:
 
 jobs:
   smoke-checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Run static checks
         run: node scripts/smoke-check.mjs
       - name: Install Playwright
