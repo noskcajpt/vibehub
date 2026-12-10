@@ -16,6 +16,7 @@ let currentUser = null;
 let currentProfile = null;
 let posts = [];
 let stories = [];
+let storyPreviewObjectUrl = null;
 let creators = [];
 let current = "all";
 let toastTimer = null;
@@ -885,12 +886,12 @@ function openModal(type,data=null){
 
 function closeModal(){
   document.getElementById("modal")?.classList.remove("show");
-
-  currentModal = {
-    type: null,
-    data: null
-  };
+  if(currentModal.type==="storyCreate" && storyPreviewObjectUrl){
+    URL.revokeObjectURL(storyPreviewObjectUrl);
+    storyPreviewObjectUrl=null;
   }
+  currentModal = {type:null,data:null};
+}
 
 function modalBackdrop(event){
   if(event.target.id==="modal")closeModal();
@@ -1767,8 +1768,12 @@ async function createPost(event){
   const price=access_type==="premium"?Number(priceValue):null;
 
   if(!title&&!file){msg.textContent="Escreve uma publicação ou escolhe uma foto/vídeo.";msg.className="msg error";return;}
-  if(file&&!file.type.startsWith("image/")&&!file.type.startsWith("video/")){
-    msg.textContent="Escolhe uma foto ou vídeo válido.";msg.className="msg error";return;
+  const allowedPostTypes=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];
+  if(file&&!allowedPostTypes.includes(file.type)){
+    msg.textContent="Formato não suportado. Usa JPG, PNG, WEBP, GIF, MP4, MOV ou WEBM.";msg.className="msg error";return;
+  }
+  if(file&&file.size>50*1024*1024){
+    msg.textContent="O ficheiro deve ter no máximo 50 MB.";msg.className="msg error";return;
   }
   if(access_type==="premium"&&!file){
     msg.textContent="As publicações Premium precisam de uma foto ou vídeo.";msg.className="msg error";return;
@@ -2792,10 +2797,11 @@ function previewStoryFile(input){
   if(name)name.textContent=file?file.name:"Nenhum ficheiro selecionado";
   if(!preview)return;
   if(!file){preview.innerHTML="";return;}
-  const url=URL.createObjectURL(file);
+  if(storyPreviewObjectUrl)URL.revokeObjectURL(storyPreviewObjectUrl);
+  storyPreviewObjectUrl=URL.createObjectURL(file);
   preview.innerHTML=file.type.startsWith("video/")
-    ? '<video src="'+url+'" controls muted playsinline></video>'
-    : '<img src="'+url+'" alt="Pré-visualização do Story">';
+    ? '<video src="'+storyPreviewObjectUrl+'" controls muted playsinline></video>'
+    : '<img src="'+storyPreviewObjectUrl+'" alt="Pré-visualização do Story">';
 }
 
 async function createStory(event){
@@ -2805,8 +2811,9 @@ async function createStory(event){
   const caption=document.getElementById("storyCaption")?.value.trim()||"";
   if(!currentUser||!supabaseClient){if(msg){msg.textContent="Entra na tua conta primeiro.";msg.className="msg error";}return;}
   if(!file){if(msg){msg.textContent="Escolhe uma foto ou vídeo.";msg.className="msg error";}return;}
-  if(!file.type.startsWith("image/")&&!file.type.startsWith("video/")){
-    if(msg){msg.textContent="Formato não suportado.";msg.className="msg error";}return;
+  const allowedTypes=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];
+  if(!allowedTypes.includes(file.type)){
+    if(msg){msg.textContent="Formato não suportado. Usa JPG, PNG, WEBP, GIF, MP4, MOV ou WEBM.";msg.className="msg error";}return;
   }
   if(file.size>30*1024*1024){
     if(msg){msg.textContent="O ficheiro deve ter no máximo 30 MB.";msg.className="msg error";}return;
