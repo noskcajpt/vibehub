@@ -473,3 +473,5 @@ body[data-page="home"] #feed .x-style-post .caption-more{
   font-weight:750!important;
   cursor:pointer!important;
 }
+
+body[data-page="home"] #feed .x-style-post .caption-more[hidden]{display:none!important}
