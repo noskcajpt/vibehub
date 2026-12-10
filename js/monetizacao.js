@@ -8,15 +8,27 @@ const moneyAmount=(value,currency="EUR")=>new Intl.NumberFormat("pt-PT",{style:"
 
 async function initMonetization(){
   const status=document.getElementById("monetizationStatus");
-  const session=await window.vibeSession?.();
-  moneyUser=session?.user||null;
-  if(!moneyUser){
-    status.textContent="Inicia sessão no VibeHub para consultar compras, assinaturas e vendas.";
-    document.querySelectorAll(".money-grid").forEach(x=>x.style.display="none");
-    return;
+  const planForm=document.getElementById("planForm");
+  // Liga o botão antes de consultar a tabela: um erro de leitura não pode
+  // deixar o formulário sem ação.
+  if(planForm&&!planForm.dataset.submitBound){
+    planForm.addEventListener("submit",savePlan);
+    planForm.dataset.submitBound="1";
   }
-  await Promise.all([loadPlan(),loadPremiumPostPrices(),loadPurchases(),loadSubscriptions(),loadSales(),loadCreatorSubscriptions()]);
-  status.textContent="Sessão ativa. O painel está em modo de preparação: ainda não são aceites nem cobrados pagamentos.";
+  try{
+    const session=await window.vibeSession?.();
+    moneyUser=session?.user||null;
+    if(!moneyUser){
+      status.textContent="Inicia sessão no VibeHub para consultar compras, assinaturas e vendas.";
+      document.querySelectorAll(".money-grid").forEach(x=>x.style.display="none");
+      return;
+    }
+    await Promise.all([loadPlan(),loadPremiumPostPrices(),loadPurchases(),loadSubscriptions(),loadSales(),loadCreatorSubscriptions()]);
+    status.textContent="Sessão ativa. O painel está em modo de preparação: ainda não são aceites nem cobrados pagamentos.";
+  }catch(error){
+    status.textContent="Não foi possível carregar o painel. Atualiza a página e tenta novamente.";
+    console.error("VibeHub monetização:",error);
+  }
 }
 
 async function loadPlan(){
@@ -33,7 +45,6 @@ async function loadPlan(){
   }else{
     price.textContent="Sem plano definido";
   }
-  document.getElementById("planForm").addEventListener("submit",savePlan);
 }
 
 async function savePlan(event){
