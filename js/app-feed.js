@@ -482,6 +482,15 @@ function safeVibeStorageUrl(value, access = "public"){
     return url.href;
   }catch{return "";}
 }
+function togglePostText(postId,button){
+  const caption=document.getElementById("caption-"+postId);
+  if(!caption||!button)return;
+  const expanded=caption.classList.toggle("is-expanded");
+  caption.classList.toggle("is-clamped",!expanded);
+  button.textContent=expanded?"Ver menos":"Ver mais";
+  button.setAttribute("aria-expanded",String(expanded));
+}
+
 function renderPost(post){
   const avatar=post.avatar_url
     ? `<img src="${esc(post.avatar_url)}" alt="">`
@@ -508,10 +517,14 @@ function renderPost(post){
   }
 
   const price=access && post.price!=null ? `<span class="post-price">${Number(post.price).toFixed(2).replace(".",",")} € · compra individual</span>` : "";
+  const captionText=String(post.description||"");
+  const needsExpand=captionText.length>220;
+  const caption=captionText ? `<div class="post-caption${needsExpand?" is-clamped":""}" id="caption-${esc(post.id)}"><span class="caption-text">${esc(captionText)}</span>${needsExpand?`<button class="caption-more" type="button" aria-expanded="false" onclick="togglePostText('${esc(post.id)}',this)">Ver mais</button>`:""}</div>` : "";
   return `
     <article id="post-${esc(post.id)}" class="post-card x-style-post ${access?"premium-post":""}">
       <div class="post-card-head">${creatorHead}</div>
       <div class="post-content">
+        ${caption}
         ${media}
         <div class="post-caption-footer">${price}${access ? `<button class="btn primary access-action" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')">${mediaUrl?"Ver conteúdo":"Obter acesso"}</button>` : ""}</div>
         <div class="actions">
