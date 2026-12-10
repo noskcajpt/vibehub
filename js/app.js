@@ -1005,9 +1005,9 @@ function createPostHTML(){
   return `
     <div class="modal-head"><h2>Criar publicação</h2><button class="close" onclick="closeModal()">×</button></div>
     <form onsubmit="createPost(event)">
-      <div class="form-group"><label>Título</label><input id="postTitle" maxlength="150" required></div>
+      <div class="form-group"><label>Texto da publicação</label><textarea id="postTitle" maxlength="2000" rows="4" placeholder="O que queres partilhar?" required></textarea></div>
       <div class="form-group">
-        <label>Adicionar mídia</label>
+        <label>Foto ou vídeo (opcional)</label>
         <label class="media-picker" for="postMediaFile">Adicionar foto ou vídeo</label>
         <input id="postMediaFile" type="file" accept="image/*,video/*" hidden onchange="showSelectedMedia(this)">
         <div id="postMediaName" class="media-name">Nenhum ficheiro selecionado</div>
