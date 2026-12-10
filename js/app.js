@@ -2898,3 +2898,5 @@ function stepStory(direction){
   if(next<0||next>=stories.length){closeModal();return;}
   openModal("storyViewer",{index:next});
 }
+
+/* VibeHub X-style feed deployment refresh 2026-12-10 */
