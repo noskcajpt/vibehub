@@ -92,6 +92,12 @@ $("chatHeader").addEventListener("click",e=>{
 });
 let selectedFile=null;
 
+$("attachButton").addEventListener("keydown",event=>{
+ if(event.key!=="Enter"&&event.key!==" ")return;
+ if($("attachButton").getAttribute("aria-disabled")==="true")return;
+ event.preventDefault();
+ $("attachmentInput").click();
+});
 $("attachmentInput").addEventListener("change",()=>{
  selectedFile=$("attachmentInput").files?.[0]||null;
  const label=$("selectedAttachment");
