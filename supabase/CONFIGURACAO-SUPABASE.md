@@ -38,10 +38,13 @@ Em **Authentication → Settings / Password** (a designação pode variar):
 
 Em **Authentication → Rate Limits**:
 - Rever e manter limites de pedidos de email e tentativas de autenticação.
-- Não ativar CAPTCHA ainda: o frontend atual ainda não envia um token Turnstile/hCaptcha. Primeiro é necessário integrar o widget com a chave pública do site e guardar a chave secreta apenas no Supabase.
-- Nunca publicar chaves secretas no repositório.
+- O frontend já integra Cloudflare Turnstile e envia o token no registo e no login. A chave pública do site está no frontend e não é secreta.
+- Em **Authentication → Bot and Abuse Protection / CAPTCHA**, selecionar Turnstile e configurar a chave secreta correspondente.
+- Confirmar na Cloudflare que o hostname `noskcajpt.github.io` está autorizado.
+- Nunca colocar a chave secreta no repositório nem no JavaScript do navegador.
+- Ativar **Leaked Password Protection** para impedir palavras-passe conhecidas em fugas de dados.
 
-Os limites de autenticação são configurados no painel; CAPTCHA só fica funcional depois da integração do widget.
+Os limites, a chave secreta Turnstile e a proteção de palavras-passe comprometidas dependem da configuração do painel Supabase e têm de ser confirmados antes de abrir o registo ao público.
 
 ## 5. Login Google
 
