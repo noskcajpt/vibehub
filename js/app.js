@@ -2701,7 +2701,7 @@ async function carregarStories(){
       .from("stories")
       .select("id,user_id,media_url,media_type,caption,created_at,expires_at")
       .gt("expires_at",new Date().toISOString())
-      .order("created_at",{ascending:true});
+      .order("created_at",{ascending:false});
     if(error)throw error;
     const rows=data||[];
     const ids=[...new Set(rows.map(x=>x.user_id).filter(Boolean))];
