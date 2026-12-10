@@ -1378,27 +1378,33 @@ function bloquearAcesso(){
 }
 
 function mostrarUtilizador(user){
-  document.getElementById("authButtons").style.display="none";
-  document.getElementById("userArea").style.display="flex";
+  const authButtons=document.getElementById("authButtons");
+  const userArea=document.getElementById("userArea");
+  const notificationsBtn=document.getElementById("notificationsBtn");
+  const bottomChat=document.getElementById("bottomChat");
 
-  document.getElementById("notificationsBtn").style.display="flex";
-  document.getElementById("bottomChat").style.display="block";
+  if(authButtons)authButtons.style.display="none";
+  if(userArea)userArea.style.display="flex";
+  if(notificationsBtn)notificationsBtn.style.display="flex";
+  if(bottomChat)bottomChat.style.display="block";
 
   liberarAcesso();
   carregarNotificacoes();
 }
 
 function esconderUtilizador(){
-  document.getElementById("authButtons").style.display="flex";
-  document.getElementById("userArea").style.display="none";
+  const authButtons=document.getElementById("authButtons");
+  const userArea=document.getElementById("userArea");
+  const notificationsBtn=document.getElementById("notificationsBtn");
+  const bottomChat=document.getElementById("bottomChat");
 
-  document.getElementById("notificationsBtn").style.display="none";
-  document.getElementById("bottomChat").style.display="none";
+  if(authButtons)authButtons.style.display="flex";
+  if(userArea)userArea.style.display="none";
+  if(notificationsBtn)notificationsBtn.style.display="none";
+  if(bottomChat)bottomChat.style.display="none";
 
   const count=document.getElementById("notificationCount");
-  if(count){
-    count.style.display="none";
-  }
+  if(count)count.style.display="none";
 
   bloquearAcesso();
 }
