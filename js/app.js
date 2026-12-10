@@ -501,9 +501,9 @@ function renderPost(post){
   const price=access && post.price!=null ? `<span class="post-price">${Number(post.price).toFixed(2).replace(".",",")} € · compra individual</span>` : "";
   return `
     <article id="post-${esc(post.id)}" class="post-card ${access?"premium-post":""}">
+      <div class="post-card-head">${creatorHead}</div>
       ${media}
       <div class="post-content">
-        ${creatorHead}
         <div class="post-caption"><span class="caption-text">${esc(post.title||"Sem título")}</span></div>
         <div class="post-caption-footer">${price}${access ? `<button class="btn primary access-action" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')">${mediaUrl?"Ver conteúdo":"Obter acesso"}</button>` : ""}</div>
         <div class="actions">
