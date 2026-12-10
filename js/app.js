@@ -489,7 +489,10 @@ function renderPost(post){
   const mediaUrl=access ? safeVibeStorageUrl(post.displayMediaUrl,"premium") : safeVibeStorageUrl(post.media_url,"public");
   const previewUrl=safeVibeStorageUrl(post.preview_url,"public");
   const isVideo=post.media_type==="video" || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(mediaUrl||"");
-  const creatorHead=`<div class="post-head creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')"><div class="avatar">${avatar}</div><div class="creator-meta"><div class="creator-name">${esc(post.creatorName||"Criador")}</div><div class="creator-handle">${esc(post.creatorUsername?"@"+post.creatorUsername.replace(/^@/,""):"")}</div></div></div>`;
+  const createdAt=post.created_at ? new Date(post.created_at) : null;
+  const age=createdAt && !Number.isNaN(createdAt.getTime()) ? Math.max(0,Date.now()-createdAt.getTime()) : 0;
+  const timeLabel=!createdAt || Number.isNaN(createdAt.getTime()) ? "" : age<60000 ? "agora" : age<3600000 ? Math.floor(age/60000)+" min" : age<86400000 ? Math.floor(age/3600000)+" h" : Math.floor(age/86400000)+" d";
+  const creatorHead=`<div class="post-head creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')"><div class="avatar">${avatar}</div><div class="creator-meta"><div class="creator-name">${esc(post.creatorName||"Criador")}</div><div class="creator-handle">${esc(post.creatorUsername?"@"+post.creatorUsername.replace(/^@/,""):"")}${timeLabel ? " · "+timeLabel : ""}</div></div><button class="post-more" type="button" aria-label="Mais opções" onclick="event.stopPropagation();openPost('${esc(post.id)}')">···</button></div>`;
   let media="";
 
   if(access && !mediaUrl){
@@ -504,22 +507,21 @@ function renderPost(post){
 
   const price=access && post.price!=null ? `<span class="post-price">${Number(post.price).toFixed(2).replace(".",",")} € · compra individual</span>` : "";
   return `
-    <article id="post-${esc(post.id)}" class="post-card ${access?"premium-post":""}">
+    <article id="post-${esc(post.id)}" class="post-card x-style-post ${access?"premium-post":""}">
       <div class="post-card-head">${creatorHead}</div>
-      ${media}
       <div class="post-content">
         <div class="post-caption"><span class="caption-text">${esc(post.title||"Sem título")}</span></div>
+        ${media}
         <div class="post-caption-footer">${price}${access ? `<button class="btn primary access-action" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')">${mediaUrl?"Ver conteúdo":"Obter acesso"}</button>` : ""}</div>
-      </div>
-      <div class="actions">
-        <button class="${post.likedByMe?"liked":""}" onclick="event.stopPropagation();toggleLike(this,'${esc(post.id)}')" aria-label="Gostar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0-2.7-2-4.8-4.6-4.8-1.7 0-3.3.9-4.2 2.3C11.1 4.9 9.5 4 7.8 4 5.2 4 3.2 6.1 3.2 8.8c0 5.2 4.8 8.2 8.8 11.2 4-3 8.8-6 8.8-11.2Z"/></svg><span class="like-count">${Number(post.likeCount||0)}</span></button>
-        <button onclick="event.stopPropagation();openComments('${esc(post.id)}')" aria-label="Comentários"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.6-.8L4 20l1.2-3.8A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/></svg><span>${Number(post.commentCount||0)}</span></button>
-        <button class="share-icon" onclick="event.stopPropagation();sharePost('${esc(post.id)}')" aria-label="Partilhar" title="Partilhar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.2"></circle><circle cx="6" cy="12" r="2.2"></circle><circle cx="18" cy="19" r="2.2"></circle><path d="M8 11l7.8-4.2M8 13l7.8 4.2"></path></svg></button>
+        <div class="actions">
+          <button onclick="event.stopPropagation();openComments('${esc(post.id)}')" aria-label="Comentários"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.6-.8L4 20l1.2-3.8A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/></svg><span>${Number(post.commentCount||0)}</span></button>
+          <button onclick="event.stopPropagation();sharePost('${esc(post.id)}')" aria-label="Partilhar" title="Partilhar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.2"></circle><circle cx="6" cy="12" r="2.2"></circle><circle cx="18" cy="19" r="2.2"></circle><path d="M8 11l7.8-4.2M8 13l7.8 4.2"></path></svg></button>
+          <button class="${post.likedByMe?"liked":""}" onclick="event.stopPropagation();toggleLike(this,'${esc(post.id)}')" aria-label="Gostar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0-2.7-2-4.8-4.6-4.8-1.7 0-3.3.9-4.2 2.3C11.1 4.9 9.5 4 7.8 4 5.2 4 3.2 6.1 3.2 8.8c0 5.2 4.8 8.2 8.8 11.2 4-3 8.8-6 8.8-11.2Z"/></svg><span class="like-count">${Number(post.likeCount||0)}</span></button>
+        </div>
       </div>
     </article>
   `;
 }
-
 function openPost(postId){
   const post=posts.find(p=>String(p.id)===String(postId));
   if(!post)return;
