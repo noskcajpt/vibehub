@@ -506,11 +506,11 @@ function renderPost(post){
       <div class="post-content">
         <div class="post-caption"><span class="caption-text">${esc(post.title||"Sem título")}</span></div>
         <div class="post-caption-footer">${price}${access ? `<button class="btn primary access-action" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')">${mediaUrl?"Ver conteúdo":"Obter acesso"}</button>` : ""}</div>
-        <div class="actions">
-          <button class="${post.likedByMe?"liked":""}" onclick="event.stopPropagation();toggleLike(this,'${esc(post.id)}')" aria-label="Gostar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0-2.7-2-4.8-4.6-4.8-1.7 0-3.3.9-4.2 2.3C11.1 4.9 9.5 4 7.8 4 5.2 4 3.2 6.1 3.2 8.8c0 5.2 4.8 8.2 8.8 11.2 4-3 8.8-6 8.8-11.2Z"/></svg><span class="like-count">${Number(post.likeCount||0)}</span></button>
-          <button onclick="event.stopPropagation();openComments('${esc(post.id)}')" aria-label="Comentários"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.6-.8L4 20l1.2-3.8A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/></svg><span>${Number(post.commentCount||0)}</span></button>
-          <button class="share-icon" onclick="event.stopPropagation();sharePost('${esc(post.id)}')" aria-label="Partilhar" title="Partilhar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.2"></circle><circle cx="6" cy="12" r="2.2"></circle><circle cx="18" cy="19" r="2.2"></circle><path d="M8 11l7.8-4.2M8 13l7.8 4.2"></path></svg></button>
-        </div>
+      </div>
+      <div class="actions">
+        <button class="${post.likedByMe?"liked":""}" onclick="event.stopPropagation();toggleLike(this,'${esc(post.id)}')" aria-label="Gostar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0-2.7-2-4.8-4.6-4.8-1.7 0-3.3.9-4.2 2.3C11.1 4.9 9.5 4 7.8 4 5.2 4 3.2 6.1 3.2 8.8c0 5.2 4.8 8.2 8.8 11.2 4-3 8.8-6 8.8-11.2Z"/></svg><span class="like-count">${Number(post.likeCount||0)}</span></button>
+        <button onclick="event.stopPropagation();openComments('${esc(post.id)}')" aria-label="Comentários"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.6-.8L4 20l1.2-3.8A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/></svg><span>${Number(post.commentCount||0)}</span></button>
+        <button class="share-icon" onclick="event.stopPropagation();sharePost('${esc(post.id)}')" aria-label="Partilhar" title="Partilhar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.2"></circle><circle cx="6" cy="12" r="2.2"></circle><circle cx="18" cy="19" r="2.2"></circle><path d="M8 11l7.8-4.2M8 13l7.8 4.2"></path></svg></button>
       </div>
     </article>
   `;
