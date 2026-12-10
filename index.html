@@ -112,6 +112,33 @@
 <div id="toast" class="toast"></div>
 
 <!-- Supabase -->
+
+<script>
+/* Mantém Para ti / Seguir / Popular no topo depois de passar as Stories */
+(() => {
+  const initFixedFeedTabs = () => {
+    const tabs = document.querySelector('body[data-page="home"] .tabs.home-only');
+    if (!tabs || tabs.dataset.fixedReady) return;
+    tabs.dataset.fixedReady = '1';
+    const spacer = document.createElement('div');
+    spacer.className = 'home-tabs-spacer';
+    tabs.parentNode.insertBefore(spacer, tabs);
+    const update = () => {
+      const threshold = spacer.getBoundingClientRect().top;
+      const fixed = threshold <= 0;
+      tabs.classList.toggle('vh-tabs-fixed', fixed);
+      spacer.style.height = fixed ? tabs.offsetHeight + 'px' : '0px';
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFixedFeedTabs, { once: true });
+  } else initFixedFeedTabs();
+})();
+</script>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script src="js/app-feed.js?v=20261210-follow-realtime1"></script>
