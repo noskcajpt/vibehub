@@ -2651,3 +2651,24 @@ body[data-page="home"] #feed.feed>.post-card .actions button{
 body[data-page="home"] #feed.feed>.post-card .actions button svg{width:21px!important;height:21px!important}
 body[data-page="home"] #feed.feed>.post-card .actions button.liked{color:#9b7bff!important}
 body[data-page="home"] #feed.feed>.post-card:not(:has(.post-media)) .post-content{min-height:0!important}
+
+
+/* Cabeçalho do criador no topo da publicação. */
+body[data-page="home"] #feed .post-card-head{
+  display:block!important;width:100%!important;padding:13px 14px 10px!important;
+  box-sizing:border-box!important;background:transparent!important
+}
+body[data-page="home"] #feed .post-card-head .post-head{
+  display:flex!important;align-items:center!important;gap:10px!important;
+  margin:0!important;padding:0!important;cursor:pointer!important
+}
+body[data-page="home"] #feed .post-card-head .avatar{
+  display:grid!important;place-items:center!important;flex:0 0 40px!important;
+  width:40px!important;height:40px!important;min-width:40px!important;
+  border-radius:50%!important;overflow:hidden!important
+}
+body[data-page="home"] #feed .post-card-head .avatar img{
+  display:block!important;width:100%!important;height:100%!important;object-fit:cover!important
+}
+body[data-page="home"] #feed .post-card-head .creator-name{font-weight:700!important}
+body[data-page="home"] #feed .post-card-head .creator-handle{font-size:12px!important;opacity:.7!important}
