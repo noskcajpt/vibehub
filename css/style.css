@@ -514,3 +514,45 @@ body[data-page="home"] .post-content>.post-head .creator-name{
 body[data-page="home"] .post-content>.post-head .creator-handle{
   opacity:.7;font-size:12px;
 }
+
+
+/* Feed: cabeçalho do criador no canto superior esquerdo de cada cartão. */
+body[data-page="home"] #feed{display:flex!important;flex-direction:column!important;gap:22px!important}
+body[data-page="home"] #feed>.post-card{
+  display:flex!important;flex-direction:column!important;height:auto!important;
+  min-height:0!important;max-height:none!important;margin:0 0 22px!important;
+  overflow:hidden!important;border-radius:18px!important
+}
+body[data-page="home"] .post-card-head{
+  display:block!important;width:100%!important;padding:15px 16px 10px!important;
+  background:#101018!important;box-sizing:border-box!important
+}
+body[data-page="home"] .post-card-head .post-head{
+  display:flex!important;align-items:center!important;gap:11px!important;
+  margin:0!important;padding:0!important;cursor:pointer!important
+}
+body[data-page="home"] .post-card-head .avatar{
+  position:relative!important;flex:0 0 42px!important;width:42px!important;
+  height:42px!important;min-width:42px!important;border-radius:50%!important;
+  overflow:hidden!important;display:grid!important;place-items:center!important
+}
+body[data-page="home"] .post-card-head .avatar img{
+  width:100%!important;height:100%!important;object-fit:cover!important;display:block!important
+}
+body[data-page="home"] .post-card-head .creator-name{font-weight:700!important}
+body[data-page="home"] .post-card-head .creator-handle{opacity:.7!important;font-size:12px!important}
+body[data-page="home"] .post-card .post-content{
+  display:block!important;width:100%!important;height:auto!important;min-height:0!important;
+  max-height:none!important;overflow:visible!important;box-sizing:border-box!important;
+  padding:14px 16px 16px!important;background:linear-gradient(145deg,#171321,#08090c)!important
+}
+body[data-page="home"] .post-card:not(:has(.post-media)) .post-content{
+  min-height:0!important;justify-content:flex-start!important
+}
+body[data-page="home"] .post-card .post-caption{
+  display:block!important;height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;line-height:1.55!important
+}
+body[data-page="home"] .post-card .caption-text{
+  display:block!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important
+}
