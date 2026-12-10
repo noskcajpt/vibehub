@@ -2796,7 +2796,7 @@ function previewStoryFile(input){
   const preview=document.getElementById("storyPreview");
   if(name)name.textContent=file?file.name:"Nenhum ficheiro selecionado";
   if(!preview)return;
-  if(!file){preview.innerHTML="";return;}
+  if(!file){if(storyPreviewObjectUrl){URL.revokeObjectURL(storyPreviewObjectUrl);storyPreviewObjectUrl=null;}preview.innerHTML="";return;}
   if(storyPreviewObjectUrl)URL.revokeObjectURL(storyPreviewObjectUrl);
   storyPreviewObjectUrl=URL.createObjectURL(file);
   preview.innerHTML=file.type.startsWith("video/")
