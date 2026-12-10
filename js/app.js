@@ -1283,6 +1283,7 @@ async function verificarSessao(){
         iniciarPresenca();
         await carregarPosts();
         await carregarCriadores();
+        await carregarStories();
         render();
       }else{
         pararPresenca();
@@ -2807,9 +2808,11 @@ async function createStory(event){
   const submit=document.querySelector("#modalCard form button[type='submit']");
   if(submit)submit.disabled=true;
   if(msg){msg.textContent="A carregar Story...";msg.className="msg";}
+  let uploadedPath=null;
   try{
     const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-80)||"story";
     const path=currentUser.id+"/stories/"+Date.now()+"-"+safeName;
+    uploadedPath=path;
     const {error:uploadError}=await supabaseClient.storage.from("media").upload(path,file,{
       cacheControl:"3600",upsert:false,contentType:file.type
     });
@@ -2828,6 +2831,7 @@ async function createStory(event){
     showToast("Story publicado!");
   }catch(error){
     console.error("Publicar Story:",error);
+    if(uploadedPath){try{await supabaseClient.storage.from("media").remove([uploadedPath]);}catch(cleanupError){console.warn("Limpeza da mídia Story:",cleanupError);}}
     if(msg){msg.textContent=error.message||"Não foi possível publicar o Story.";msg.className="msg error";}
     if(submit)submit.disabled=false;
   }
