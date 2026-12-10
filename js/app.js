@@ -22,6 +22,7 @@ let current = "all";
 let toastTimer = null;
 let pendingLoginMfa = null;
 let loginAttemptInProgress = false;
+let authStateSubscription = null;
 const TURNSTILE_SITE_KEY = "0x4AAAAAAGpGL0s3NQxWVQa0";
 let turnstileWidgetId = null;
 let turnstileToken = "";
@@ -1160,6 +1161,7 @@ async function signup(event){
   msg.className="msg";
 
   try{
+    loginAttemptInProgress=true;
     const result=await supabaseClient.auth.signUp({
       email,
       password,
@@ -1169,6 +1171,7 @@ async function signup(event){
         emailRedirectTo:window.location.origin + window.location.pathname
       }
     });
+    loginAttemptInProgress=false;
     resetAuthCaptcha();
 
     if(result.error){
@@ -1185,9 +1188,12 @@ async function signup(event){
 
     await carregarPerfil(result.data.user);
     await verificarSessao();
+    await Promise.all([carregarPosts(),carregarCriadores(),carregarStories()]);
+    render();
     closeModal();
     showToast("Conta criada com sucesso!");
   }catch(error){
+    loginAttemptInProgress=false;
     resetAuthCaptcha();
     console.error(error);
     msg.textContent=error.message || "Não foi possível criar a conta.";
@@ -1252,19 +1258,40 @@ async function login(event){
 async function verificarSessao(){
   if(!supabaseClient)return;
 
+  if(!authStateSubscription){
+    const {data}=supabaseClient.auth.onAuthStateChange((event,session)=>{
+      if(event==="INITIAL_SESSION" || loginAttemptInProgress)return;
+      Promise.resolve().then(async()=>{
+        if(loginAttemptInProgress)return;
+        if(session && await requireMfaForSession(session)){esconderUtilizador();return;}
+        currentUser=session?.user || null;
+        if(currentUser){
+          await carregarPerfil(currentUser);
+          mostrarUtilizador(currentUser);
+          iniciarPresenca();
+          await Promise.all([carregarPosts(),carregarCriadores(),carregarStories()]);
+          render();
+        }else{
+          pararPresenca();
+          currentProfile=null;
+          esconderUtilizador();
+        }
+      }).catch(error=>console.error("Estado de autenticação:",error));
+    });
+    authStateSubscription=data?.subscription||null;
+  }
+
   try{
     const {data,error}=await supabaseClient.auth.getSession();
     if(error){
       console.error(error);
       return;
     }
-
     if(data.session && await requireMfaForSession(data.session)){
       esconderUtilizador();
       return;
     }
     currentUser=data.session?.user || null;
-
     if(currentUser){
       await carregarPerfil(currentUser);
       mostrarUtilizador(currentUser);
@@ -1272,26 +1299,6 @@ async function verificarSessao(){
     }else{
       esconderUtilizador();
     }
-
-    supabaseClient.auth.onAuthStateChange(async (_event,session)=>{
-      if(loginAttemptInProgress)return;
-      if(session && await requireMfaForSession(session)){esconderUtilizador();return;}
-      currentUser=session?.user || null;
-
-      if(currentUser){
-        await carregarPerfil(currentUser);
-        mostrarUtilizador(currentUser);
-        iniciarPresenca();
-        await carregarPosts();
-        await carregarCriadores();
-        await carregarStories();
-        render();
-      }else{
-        pararPresenca();
-        currentProfile=null;
-        esconderUtilizador();
-      }
-    });
   }catch(error){
     console.error("Sessão:",error);
   }
@@ -2662,8 +2669,13 @@ async function completeLogin(user){
  loginAttemptInProgress=false;
  currentUser=user;
  try{await supabaseClient.rpc("vh_log_security_event",{p_event_type:"login"});}catch(e){}
- await carregarPerfil(currentUser);mostrarUtilizador(currentUser);closeModal();
- await carregarPosts();render();showToast("Login efetuado!");
+ await carregarPerfil(currentUser);
+ mostrarUtilizador(currentUser);
+ iniciarPresenca();
+ closeModal();
+ await Promise.all([carregarPosts(),carregarCriadores(),carregarStories()]);
+ render();
+ showToast("Login efetuado!");
 }
 
 function showLoginMfaPrompt(factorId,challengeId,user){
