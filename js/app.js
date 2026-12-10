@@ -39,9 +39,10 @@ function loadTurnstile(){
 async function mountAuthCaptcha(containerId){
   const container=document.getElementById(containerId); if(!container)return;
   turnstileToken=""; container.innerHTML="";
+  let target=container;
   try{
     await loadTurnstile();
-    const target=document.getElementById(containerId); if(!target)return;
+    target=document.getElementById(containerId); if(!target)return;
     if(turnstileWidgetId!==null){try{window.turnstile.remove(turnstileWidgetId);}catch(e){} turnstileWidgetId=null;}
     turnstileWidgetId=window.turnstile.render(target,{sitekey:TURNSTILE_SITE_KEY,theme:"auto",callback:(token)=>{turnstileToken=token;},"expired-callback":()=>{turnstileToken="";},"error-callback":()=>{turnstileToken="";}});
   }catch(error){target.textContent="Não foi possível carregar a verificação. Atualiza a página.";console.error("Turnstile:",error);}
