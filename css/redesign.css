@@ -2120,3 +2120,36 @@ html body[data-page="home"] #feed.feed article.post-card.x-style-post > .post-co
 #feed article.post-card.media-post>.post-media>.vh-media-actions button.vh-like-action.liked svg{fill:currentColor!important;stroke:currentColor!important}
 #feed article.post-card.media-post>.post-media>.vh-media-actions .vh-action-count{min-width:10px!important;font-size:11px!important;font-weight:750!important;color:inherit!important}
 @media(max-width:420px){#feed article.post-card.media-post>.post-media>.vh-media-actions{gap:3px!important;padding:5px!important}#feed article.post-card.media-post>.post-media>.vh-media-actions button{height:34px!important;min-height:34px!important;padding:0 7px!important;gap:5px!important;font-size:11px!important}#feed article.post-card.media-post>.post-media>.vh-media-actions button svg{width:16px!important;height:16px!important;flex-basis:16px!important}}
+
+
+/* Título da publicação: aparece acima das ações e desaparece após 7 segundos */
+@keyframes vhPostTitleSevenSeconds{
+  0%,88%{opacity:1;visibility:visible;transform:translateY(0)}
+  100%{opacity:0;visibility:hidden;transform:translateY(5px)}
+}
+#feed article.post-card.media-post>.post-media>.post-title-overlay{
+  position:absolute!important;
+  left:8px!important;
+  right:8px!important;
+  bottom:66px!important;
+  z-index:8!important;
+  padding:10px 12px!important;
+  border-radius:12px!important;
+  color:#fff!important;
+  background:linear-gradient(90deg,rgba(8,8,12,.76),rgba(8,8,12,.34))!important;
+  font-size:14px!important;
+  line-height:1.3!important;
+  font-weight:750!important;
+  text-align:left!important;
+  pointer-events:none!important;
+  animation:vhPostTitleSevenSeconds 7s ease forwards!important;
+}
+@media(max-width:420px){
+  #feed article.post-card.media-post>.post-media>.post-title-overlay{
+    bottom:59px!important;
+    left:6px!important;
+    right:6px!important;
+    font-size:13px!important;
+    padding:8px 10px!important;
+  }
+}
