@@ -1653,3 +1653,32 @@ body[data-page="home"] .tabs.home-only .tab{
 @media(max-width:370px){
   body[data-page="home"] .tabs.home-only .tab{padding:7px 10px!important;font-size:10px!important}
 }
+
+
+/* FEED — publicações de margem a margem, com cantos arredondados */
+body[data-page="home"] .feed{
+  width:100%!important;max-width:none!important;box-sizing:border-box!important;
+  gap:14px!important;border-top:0!important;overflow:visible!important;
+}
+body[data-page="home"] .feed .post-card.x-style-post{
+  box-sizing:border-box!important;width:100%!important;max-width:none!important;
+  margin:0!important;padding:15px 14px!important;
+  border:1px solid rgba(167,139,250,.16)!important;border-radius:19px!important;
+  background:linear-gradient(145deg,rgba(26,25,42,.97),rgba(17,17,27,.99))!important;
+  box-shadow:0 7px 22px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.035)!important;
+  overflow:hidden!important;
+}
+body[data-page="home"] .feed .post-card.x-style-post:hover{
+  background:linear-gradient(145deg,rgba(31,29,49,.99),rgba(19,18,30,.99))!important;
+  border-color:rgba(167,139,250,.28)!important;
+}
+@media(max-width:760px){
+  body[data-page="home"] .feed{
+    width:100vw!important;max-width:none!important;
+    margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;
+    padding:0!important;gap:12px!important;
+  }
+  body[data-page="home"] .feed .post-card.x-style-post{
+    width:100%!important;padding:14px 13px!important;border-radius:18px!important;
+  }
+}
