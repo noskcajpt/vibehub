@@ -306,7 +306,7 @@
   results.setAttribute("role","listbox");
   searchBox.insertAdjacentElement("afterend",results);
 
-  const pageFiles=["index.html","explorar.html","criar.html","mensagens.html","notificacoes.html","perfil.html","monetizacao.html","definicoes.html","admin.html","premium.html","privacidade.html","termos.html","redefinir-palavra-passe.html"];
+  const pageFiles=["index.html","explorar.html","criar.html","mensagens.html","notificacoes.html","curtidas.html","perfil.html","monetizacao.html","definicoes.html","admin.html","premium.html","privacidade.html","termos.html","redefinir-palavra-passe.html"];
   const pageNames={"index.html":"Início","explorar.html":"Explorar","criar.html":"Criar","mensagens.html":"Mensagens","notificacoes.html":"Notificações","curtidas.html":"Publicações curtidas","perfil.html":"Perfil","monetizacao.html":"Monetização","definicoes.html":"Definições","admin.html":"Área de moderação","premium.html":"Premium","privacidade.html":"Privacidade","termos.html":"Termos","redefinir-palavra-passe.html":"Redefinir palavra-passe"};
   const aliases={"administracao":["área de moderação","admin","moderação","painel de administração"],"administração":["área de moderação","admin","moderação"],"moderar":["área de moderação","moderação","admin"],"mensagem":["mensagens","chat"],"conversa":["mensagens","chat"],"pesquisa":["pesquisar","explorar"],"publicar":["criar","publicação"],"configuração":["definições","configurações"],"configuracao":["definições","configurações"],"conta":["perfil","definições"],"curtidas":["publicações curtidas","gostos","likes"],"gostos":["publicações curtidas","curtidas"]};
   const normalize=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt-PT").replace(/[^a-z0-9]+/g," ").trim();
