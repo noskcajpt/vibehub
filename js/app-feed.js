@@ -1005,30 +1005,32 @@ function modalBackdrop(event){
 
 function loginHTML(){
   return `
-    <div class="modal-head">
-      <h2>Entrar</h2>
-      <button class="close" onclick="closeModal()">×</button>
+    <div class="vh-login">
+      <div class="vh-login-brand"><span class="vh-login-mark">✦</span><span>VibeHub</span></div>
+      <div class="vh-login-intro">
+        <h2>Bem-vindo de volta</h2>
+        <p>Entra na tua conta para continuares a acompanhar a comunidade.</p>
+      </div>
+      <form class="vh-login-form" onsubmit="login(event)">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" type="email" placeholder="O teu email" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Palavra-passe</label>
+          <div class="password-field"><input id="loginPassword" type="password" placeholder="A tua palavra-passe" required autocomplete="current-password"><button type="button" class="password-toggle" onclick="toggleAuthPassword('loginPassword',this)">Mostrar</button></div>
+        </div>
+        <div class="vh-login-forgot"><button type="button" onclick="openForgotPassword()">Esqueceste-te da palavra-passe?</button></div>
+        <div class="vh-login-security"><label>Verificação de segurança</label><div id="loginCaptcha"></div></div>
+        <button type="submit" class="btn primary vh-login-submit">Entrar</button>
+        <div class="vh-login-divider"><span>ou</span></div>
+        <button type="button" class="btn vh-login-google" onclick="loginWithGoogle"><span aria-hidden="true">G</span> Continuar com Google</button>
+        <div id="loginMsg" class="msg"></div>
+        <div class="vh-login-signup">Ainda não tens conta? <button type="button" onclick="openModal('signup')">Criar conta</button></div>
+      </form>
     </div>
-    <form onsubmit="login(event)">
-      <div class="form-group">
-        <label>Email</label>
-        <input id="loginEmail" type="email" required autocomplete="email">
-      </div>
-      <div class="form-group">
-        <label>Palavra-passe</label>
-        <div class="password-field"><input id="loginPassword" type="password" required autocomplete="current-password"><button type="button" class="password-toggle" onclick="toggleAuthPassword('loginPassword',this)">Mostrar</button></div>
-      </div>
-      <div class="form-group"><label>Verificação de segurança</label><div id="loginCaptcha" style="min-height:65px;display:flex;align-items:center;justify-content:center;overflow:hidden"></div></div>
-      <button type="button" class="btn" style="width:100%;margin-top:10px" onclick="loginWithGoogle()">Continuar com Google</button><div id="loginMsg" class="msg"></div>
-      <div class="form-actions">
-        <button type="button" class="btn ghost" onclick="openForgotPassword()">Esqueci-me da palavra-passe</button>
-        <button type="button" class="btn ghost" onclick="openModal('signup')">Criar conta</button>
-        <button type="submit" class="btn primary">Entrar</button>
-      </div>
-    </form>
   `;
 }
-
 function signupHTML(){
   return `
     <div class="modal-head">
