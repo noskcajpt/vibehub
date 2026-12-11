@@ -5,6 +5,21 @@ let user=null,selected=null,people=[],sending=false;
 let realtimeChannel=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function linkifyText(value){
+ const safe=esc(value);
+ return safe.replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi,function(match){
+  let clean=match;
+  while(clean.length && ".,!?;:)}]".includes(clean.slice(-1)))clean=clean.slice(0,-1);
+  const tail=match.slice(clean.length);
+  const href=clean.startsWith("www.")?"https://"+clean:clean;
+  try{
+   const u=new URL(href.replace(/&amp;/g,"&"));
+   if(u.protocol!=="http:"&&u.protocol!=="https:")return match;
+   return '<a class="vh-text-link" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">'+clean+'</a>'+tail;
+  }catch{return match;}
+ });
+}
 const name=p=>p.display_name||p.name||p.username||"Utilizador";
 const initials=p=>name(p).trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"V";
 const avatar=p=>p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(p));
@@ -67,7 +82,7 @@ function sharedPostCard(post,creator,fallbackMessage){
   : premium?'<div class="shared-post-premium">🔒 Conteúdo Premium</div>':'';
  const creatorName=creator?(creator.display_name||creator.name||creator.username||"Criador"):"VibeHub";
  const creatorHandle=creator?.username?"@"+String(creator.username).replace(/^@/,""):"";
- return '<div class="shared-post-card"><div class="shared-post-label">PUBLICAÇÃO PARTILHADA</div><div class="shared-post-author">'+esc(creatorName)+(creatorHandle?' <span>'+esc(creatorHandle)+'</span>':'')+'</div>'+(post.title?'<strong class="shared-post-title">'+esc(post.title)+'</strong>':'')+(post.description?'<div class="shared-post-description">'+esc(post.description)+'</div>':'')+media+(premium?'<div class="shared-post-premium-note">Conteúdo exclusivo do criador</div>':'')+'</div>';
+ return '<div class="shared-post-card"><div class="shared-post-label">PUBLICAÇÃO PARTILHADA</div><div class="shared-post-author">'+esc(creatorName)+(creatorHandle?' <span>'+esc(creatorHandle)+'</span>':'')+'</div>'+(post.title?'<strong class="shared-post-title">'+esc(post.title)+'</strong>':'')+(post.description?'<div class="shared-post-description">'+linkifyText(post.description)+'</div>':'')+media+(premium?'<div class="shared-post-premium-note">Conteúdo exclusivo do criador</div>':'')+'</div>';
 }
 function displayMessage(m,sharedPosts,sharedCreators){
  const mine=String(m.sender_id)===String(user.id);
@@ -87,7 +102,7 @@ function displayMessage(m,sharedPosts,sharedCreators){
   else if(url&&m.media_type==="image")media='<a href="'+esc(url)+'" target="_blank" rel="noopener"><img src="'+esc(url)+'" alt="Imagem anexada" loading="lazy"></a>';
   else media='<span class="muted">Anexo indisponível.</span>';
  }
- return '<article class="bubble '+(mine?"me":"")+'">'+(body?'<div>'+esc(body)+'</div>':"")+(media?'<div class="message-attachment">'+media+'</div>':"")+'<time>'+esc(stamp(m.created_at))+'</time></article>';
+ return '<article class="bubble '+(mine?"me":"")+'">'+(body?'<div class="message-text">'+linkifyText(body)+'</div>':"")+(media?'<div class="message-attachment">'+media+'</div>':"")+'<time>'+esc(stamp(m.created_at))+'</time></article>';
 }
 async function loadChat(){
  if(!selected)return;
