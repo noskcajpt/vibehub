@@ -347,7 +347,7 @@ function render(){
   if(!selectedPostId && current==="all"){if(vhViewedPostsAtLoad===null)vhViewedPostsAtLoad=readVhSet(VH_VIEWED_POSTS_KEY());list=list.filter(p=>!vhViewedPostsAtLoad.has(String(p.id)));}
 
   if(current==="popular"){
-    list.sort((a,b)=>(b.likeCount||0)-(a.likeCount||0));
+    list.sort((a,b)=>{const likes=Number(b.likeCount||0)-Number(a.likeCount||0);if(likes)return likes;return new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime();});
   }
 
   if(current==="following"){
