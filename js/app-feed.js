@@ -17,6 +17,7 @@ let currentProfile = null;
 let posts = [];
 let stories = [];
 let storyPreviewObjectUrl = null;
+let storyAdvanceTimer = null;
 let creators = [];
 let current = "all";
 let toastTimer = null;
@@ -996,7 +997,7 @@ function openModal(type,data=null){
   else card.innerHTML=`<div class="modal-head"><h2>VibeHub</h2><button class="close" onclick="closeModal()">×</button></div>`;
 
   modal.classList.add("show");
-  if(type==="storyViewer") setupStoryViewerGestures(card);
+  if(type==="storyViewer"){setupStoryViewerGestures(card);startStoryPlayback(card,data);}else stopStoryPlayback();
   if(type==="login") mountAuthCaptcha("loginCaptcha");
   if(type==="signup") mountAuthCaptcha("signupCaptcha");
 }
@@ -3005,7 +3006,7 @@ function storyViewerHTML(data){
   const media=story.media_type==="video"
     ? '<video src="'+esc(story.media_url)+'" autoplay muted playsinline></video>'
     : '<img src="'+esc(story.media_url)+'" alt="Story de '+esc(story.creatorName)+'">';
-  const progress=group.map((item,i)=>'<span class="story-progress-track"><i style="width:'+(i<index?'100%':'0%')+'"></i></span>').join('');
+  const progress=group.map((item,i)=>'<span class="story-progress-track"><i class="'+(i===index?'story-progress-current':'')+'" style="width:'+(i<index?'100%':'0%')+'"></i></span>').join('');
   const heart=story.likedByMe?'♥':'♡';
   const isOwnStory=!!currentUser&&String(story.user_id)===String(currentUser.id);
   return '<div class="story-viewer" data-story-user="'+esc(story.user_id)+'">'+
@@ -3019,6 +3020,35 @@ function storyViewerHTML(data){
     '<span class="story-viewer-count">'+(index+1)+' / '+group.length+'</span></div>';
 }
 
+
+function stopStoryPlayback(){
+  if(storyAdvanceTimer){clearTimeout(storyAdvanceTimer);storyAdvanceTimer=null;}
+}
+function startStoryPlayback(card,data){
+  stopStoryPlayback();
+  const group=getStoryGroup(data?.userId);
+  const index=Math.max(0,Math.min(Number(data?.index)||0,group.length-1));
+  if(!group[index])return;
+  const fill=card.querySelector(".story-progress-current");
+  const video=card.querySelector(".story-viewer-media video");
+  const advance=()=>{if(currentModal.type==="storyViewer")stepStory(1);};
+  if(video){
+    const setDuration=()=>{
+      const duration=Number(video.duration);
+      if(!Number.isFinite(duration)||duration<=0)return;
+      if(fill){fill.style.animationDuration=duration+"s";fill.style.animationName="vhStoryFill";}
+      stopStoryPlayback();
+      storyAdvanceTimer=setTimeout(advance,duration*1000);
+    };
+    video.addEventListener("loadedmetadata",setDuration,{once:true});
+    video.addEventListener("ended",advance,{once:true});
+    if(video.readyState>=1)setDuration();
+    else storyAdvanceTimer=setTimeout(advance,30000);
+  }else{
+    if(fill){fill.style.animationDuration="6s";fill.style.animationName="vhStoryFill";}
+    storyAdvanceTimer=setTimeout(advance,6000);
+  }
+}
 function setupStoryViewerGestures(card){
   const media=card?.querySelector('.story-viewer-media');
   if(!media)return;
