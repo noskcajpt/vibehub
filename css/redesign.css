@@ -1447,3 +1447,7 @@ html body[data-page="mensagens"] #chatLayout > .chat-window[hidden]{
 .vh-profile-post-link{display:block;min-width:0;color:inherit!important;text-decoration:none!important;border-radius:inherit;overflow:hidden}
 .vh-profile-post-link:focus-visible{outline:2px solid #a78bfa;outline-offset:3px}
 .vh-profile-post-link .vh-profile-post{height:100%;cursor:pointer}
+
+/* Perfil: garantir que cada publicação recebe o toque no telemóvel. */
+.vh-profile-post-link{position:relative!important;z-index:2!important;display:block!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}
+.vh-profile-post-link .vh-profile-post{pointer-events:none!important}
