@@ -1264,3 +1264,32 @@ body[data-page="mensagens"] .chat-layout:not(.chat-open) .chat-list{width:100%!i
 @media(max-width:760px){
  html body[data-page="mensagens"] .chat-layout:not(.chat-open) .chat-list{max-width:none!important}
 }
+
+
+/* FIX REAL DO HISTÓRICO: as mensagens não podem encolher para caber no ecrã.
+   O excesso de mensagens passa a criar scroll dentro de #chatMessages. */
+html body[data-page="mensagens"] #chatMessages{
+  display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
+  flex:1 1 0!important;height:0!important;min-height:0!important;max-height:none!important;
+  overflow-x:hidden!important;overflow-y:scroll!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
+  touch-action:pan-y!important;scrollbar-width:thin!important;
+}
+html body[data-page="mensagens"] #chatMessages > .bubble{
+  flex:0 0 auto!important;flex-shrink:0!important;
+  min-height:max-content!important;height:auto!important;max-height:none!important;
+}
+html body[data-page="mensagens"] #chatMessages > .chat-empty,
+html body[data-page="mensagens"] #chatMessages > .message-attachment{
+  flex:0 0 auto!important;
+}
+@media(max-width:760px){
+  html body[data-page="mensagens"] .chat-layout.chat-open,
+  html body[data-page="mensagens"] .chat-layout.chat-open .chat-window{
+    min-height:0!important;height:100%!important;max-height:100%!important;
+  }
+  html body[data-page="mensagens"] #chatMessages{
+    min-height:0!important;height:0!important;flex:1 1 0!important;
+    overflow-y:scroll!important;touch-action:pan-y!important;
+  }
+}
