@@ -1256,3 +1256,11 @@ body[data-page="mensagens"] #chatNotice{display:none!important}
   html body[data-page="mensagens"] .chat-compose .btn{min-height:42px!important;padding:0 12px!important;font-size:12px!important}
   html body[data-page="mensagens"] .bubble{max-width:88%!important}
 }
+
+/* Estado oculto da conversa e lista em largura total antes de selecionar */
+html body[data-page="mensagens"] .chat-window[hidden]{display:none!important}
+body[data-page="mensagens"] .chat-layout:not(.chat-open){grid-template-columns:minmax(0,1fr)!important}
+body[data-page="mensagens"] .chat-layout:not(.chat-open) .chat-list{width:100%!important;max-width:680px!important;margin:0 auto!important}
+@media(max-width:760px){
+ html body[data-page="mensagens"] .chat-layout:not(.chat-open) .chat-list{max-width:none!important}
+}
