@@ -2104,3 +2104,13 @@ html body[data-page="home"] #feed.feed article.post-card.x-style-post > .post-co
  #feed article.post-card.media-post>.post-media>.vh-media-actions button{gap:3px!important;padding:5px 6px!important;font-size:10px!important}
  #feed article.post-card.media-post>.post-media>.vh-media-actions svg{width:15px!important;height:15px!important;flex-basis:15px!important}
 }
+
+
+/* Publicação: manter o título acima e mostrar apenas os símbolos */
+#feed article.post-card.media-post>.post-media>.vh-media-actions{display:flex!important;flex-direction:row!important;align-items:center!important;gap:18px!important;padding:7px 12px!important}
+#feed article.post-card.media-post>.post-media>.vh-media-actions .vh-action-label,
+#feed article.post-card.media-post>.post-media>.vh-media-actions .like-count,
+#feed article.post-card.media-post>.post-media>.vh-media-actions .vh-action-count{display:none!important}
+#feed article.post-card.media-post>.post-media>.vh-media-actions button{width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;padding:4px!important;justify-content:center!important}
+#feed article.post-card.media-post>.post-media>.vh-media-actions button svg{width:22px!important;height:22px!important;flex:0 0 22px!important}
+#feed article.post-card.media-post>.post-media>.post-title-overlay{position:absolute!important;z-index:65!important;left:14px!important;right:14px!important;bottom:67px!important;top:auto!important;display:block!important;width:auto!important;max-width:calc(100% - 28px)!important;margin:0!important;padding:0!important;background:transparent!important;color:#fff!important;font-size:14px!important;font-weight:700!important;line-height:1.35!important;text-shadow:0 2px 6px rgba(0,0,0,.9)!important}
