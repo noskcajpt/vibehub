@@ -2763,13 +2763,31 @@ async function carregarStories(){
       profiles=result.data||[];
     }
     const byId=new Map(profiles.map(p=>[String(p.id),p]));
+    const storyIds=rows.map(story=>story.id).filter(Boolean);
+    let storyLikes=[];
+    if(storyIds.length){
+      const likesResult=await supabaseClient.from("story_likes").select("story_id,user_id").in("story_id",storyIds);
+      if(likesResult.error)throw likesResult.error;
+      storyLikes=likesResult.data||[];
+    }
+    const likeStats=new Map();
+    storyLikes.forEach(like=>{
+      const key=String(like.story_id);
+      const stat=likeStats.get(key)||{count:0,likedByMe:false};
+      stat.count++;
+      if(String(like.user_id)===String(currentUser.id))stat.likedByMe=true;
+      likeStats.set(key,stat);
+    });
     stories=rows.map(story=>{
       const profile=byId.get(String(story.user_id))||{};
+      const stats=likeStats.get(String(story.id))||{count:0,likedByMe:false};
       return {
         ...story,
         creatorName:profile.display_name||profile.name||profile.username||"Utilizador",
         username:profile.username||"",
-        avatar_url:profile.avatar_url||""
+        avatar_url:profile.avatar_url||"",
+        likeCount:stats.count,
+        likedByMe:stats.likedByMe
       };
     });
     renderStories();
@@ -2930,39 +2948,68 @@ function storyViewerHTML(data){
     ? '<video src="'+esc(story.media_url)+'" autoplay muted playsinline></video>'
     : '<img src="'+esc(story.media_url)+'" alt="Story de '+esc(story.creatorName)+'">';
   const progress=group.map((item,i)=>'<span class="story-progress-track"><i style="width:'+(i<index?'100%':'0%')+'"></i></span>').join('');
+  const heart=story.likedByMe?'♥':'♡';
   return '<div class="story-viewer" data-story-user="'+esc(story.user_id)+'">'+
     '<div class="story-progress">'+progress+'</div>'+
     '<div class="story-viewer-head"><a class="story-viewer-user" href="perfil.html?id='+encodeURIComponent(story.user_id)+'"><span class="story-viewer-avatar">'+avatar+'</span><span><strong>'+esc(story.creatorName)+'</strong><small>@'+esc(String(story.username||'').replace(/^@/,''))+'</small></span></a>'+
     '<button class="close" type="button" onclick="closeModal()" aria-label="Fechar">×</button></div>'+
-    '<div class="story-viewer-media">'+media+
-      '<button class="story-tap-zone left" type="button" onclick="stepStory(-1)" aria-label="Story anterior"></button>'+
-      '<button class="story-tap-zone right" type="button" onclick="stepStory(1)" aria-label="Próximo Story"></button>'+
-    '</div>'+
+    '<div class="story-viewer-media">'+media+'</div>'+
+    '<button class="story-like-button'+(story.likedByMe?' is-liked':'')+'" type="button" onclick="toggleStoryLike(\''+esc(story.id)+'\',this)" aria-pressed="'+String(!!story.likedByMe)+'" aria-label="'+(story.likedByMe?'Retirar gosto':'Gostar do Story')+'"><span class="story-like-heart">'+heart+'</span><span class="story-like-count">'+Number(story.likeCount||0)+'</span></button>'+
     (story.caption?'<p class="story-viewer-caption">'+esc(story.caption)+'</p>':'')+
     '<span class="story-viewer-count">'+(index+1)+' / '+group.length+'</span></div>';
 }
 
 function setupStoryViewerGestures(card){
-  const viewer=card?.querySelector('.story-viewer');
-  const media=viewer?.querySelector('.story-viewer-media');
+  const media=card?.querySelector('.story-viewer-media');
   if(!media)return;
-  let startX=0,startY=0,moved=false;
+  let start=null;
   media.addEventListener('pointerdown',event=>{
-    if(event.target.closest('button'))return;
-    startX=event.clientX;startY=event.clientY;moved=false;
-  },{passive:true});
+    if(event.button!==undefined&&event.button!==0)return;
+    start={x:event.clientX,y:event.clientY};
+    try{media.setPointerCapture(event.pointerId);}catch(e){}
+  });
   media.addEventListener('pointerup',event=>{
-    if(!startX || event.target.closest('button'))return;
-    const dx=event.clientX-startX,dy=event.clientY-startY;
-    if(Math.abs(dx)>55 && Math.abs(dx)>Math.abs(dy)*1.25){
-      moved=true;
+    if(!start)return;
+    const dx=event.clientX-start.x,dy=event.clientY-start.y;
+    const rect=media.getBoundingClientRect();
+    start=null;
+    if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.15){
+      event.preventDefault();
       stepStoryPerson(dx<0?1:-1);
+      return;
     }
-    startX=0;startY=0;
-  },{passive:true});
-  media.addEventListener('click',event=>{
-    if(moved){event.preventDefault();event.stopPropagation();moved=false;}
-  },true);
+    if(Math.abs(dy)>35)return;
+    event.preventDefault();
+    stepStory(event.clientX>=rect.left+rect.width/2?1:-1);
+  });
+  media.addEventListener('pointercancel',()=>{start=null;});
+}
+
+async function toggleStoryLike(storyId,button){
+  if(!currentUser||!supabaseClient){openModal("login");return;}
+  const story=stories.find(item=>String(item.id)===String(storyId));
+  if(!story||button?.disabled)return;
+  if(button)button.disabled=true;
+  try{
+    if(story.likedByMe){
+      const {error}=await supabaseClient.from("story_likes").delete()
+        .eq("story_id",storyId).eq("user_id",currentUser.id);
+      if(error)throw error;
+      story.likedByMe=false;
+      story.likeCount=Math.max(0,Number(story.likeCount||0)-1);
+    }else{
+      const {error}=await supabaseClient.from("story_likes").insert({story_id:storyId,user_id:currentUser.id});
+      if(error)throw error;
+      story.likedByMe=true;
+      story.likeCount=Number(story.likeCount||0)+1;
+    }
+    const data={...currentModal.data};
+    openModal("storyViewer",data);
+  }catch(error){
+    console.error("Story like:",error);
+    showToast("Não foi possível gostar deste Story.");
+    if(button)button.disabled=false;
+  }
 }
 
 function stepStory(direction){
