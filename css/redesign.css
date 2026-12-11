@@ -733,3 +733,30 @@ body[data-page="admin"] .staff-actions select{min-height:36px!important;border-r
  body[data-page="admin"] .staff-post-head{flex-direction:column!important;gap:8px!important}
  body[data-page="admin"] .staff-comment{align-items:flex-start!important}
 }
+
+
+/* Limites de rolagem: evitar o efeito elástico quando a página chega ao fim */
+html,body{
+  overscroll-behavior-y:none!important;
+  overscroll-behavior-x:none!important;
+}
+body{
+  min-height:100dvh!important;
+  overflow-x:hidden!important;
+}
+@supports not (height:100dvh){
+  body{min-height:100vh!important}
+}
+
+/* Notificações: todos os ícones e fundos na identidade roxa do VibeHub */
+body[data-page="notificacoes"] .notification-card-icon,
+body[data-page="notificacoes"] .notification-card-icon.comment,
+body[data-page="notificacoes"] .notification-card-icon.message,
+body[data-page="notificacoes"] .notification-card-icon.follow,
+body[data-page="notificacoes"] .notification-card-icon.like,
+body[data-page="notificacoes"] .notification-card-icon.general{
+  color:#c4b5fd!important;
+  background:linear-gradient(145deg,rgba(139,92,246,.25),rgba(109,40,217,.12))!important;
+  border-color:rgba(167,139,250,.24)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 5px 14px rgba(76,29,149,.16)!important;
+}
