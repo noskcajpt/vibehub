@@ -535,3 +535,14 @@ body[data-page="mensagens"] .chat-window{margin-top:0!important}
  body[data-page="mensagens"] .people{max-height:calc(100dvh - 72px)!important}
  body[data-page="mensagens"] .person-row{padding:12px 9px!important;min-height:66px!important}
 }
+
+/* Conversa individual em página própria */
+body[data-page="conversa"] .wrap{width:100%!important;max-width:920px!important;margin:0 auto!important;padding:0 12px 12px!important}
+body[data-page="conversa"] .content{padding:0!important;margin:0!important}
+body[data-page="conversa"] #peopleList{display:none!important}
+body[data-page="conversa"] .chat-layout{display:block!important;min-height:0!important;margin:0!important;padding:0!important}
+body[data-page="conversa"] .chat-window{display:flex!important;flex-direction:column!important;width:100%!important;height:calc(100dvh - env(safe-area-inset-top) - 12px)!important;min-height:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+body[data-page="conversa"] .chat-head{position:sticky;top:0;z-index:2;padding:10px 12px!important;background:rgba(15,14,24,.94)!important;backdrop-filter:blur(16px);border-bottom:1px solid var(--border)!important}
+body[data-page="conversa"] .chat-messages{height:auto!important;max-height:none!important;min-height:0!important;flex:1 1 auto!important;padding:16px 12px!important}
+body[data-page="conversa"] .chat-compose{padding:10px 8px calc(10px + env(safe-area-inset-bottom))!important;background:rgba(15,14,24,.96)!important}
+@media(max-width:680px){body[data-page="conversa"] .wrap{padding:0 6px!important}body[data-page="conversa"] .chat-window{height:calc(100dvh - env(safe-area-inset-top))!important}}
