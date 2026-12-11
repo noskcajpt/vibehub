@@ -2027,7 +2027,7 @@ async function addComment(event,postId){
   }
 }
 
-async async function postAction(type,postId){
+async function postAction(type,postId){
   if(!currentUser){openModal("login");return;}
   if(type!=="premium")return;
   const post=posts.find(p=>String(p.id)===String(postId));
