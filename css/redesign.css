@@ -517,3 +517,21 @@ body[data-page="home"] #feed .x-style-post.media-post .post-media{
 .create-composer .msg{margin-top:8px}
 .create-composer .close{width:36px;height:36px;border-radius:50%;background:#ffffff0b;border:1px solid var(--border);color:var(--text);font-size:23px}
 @media(max-width:600px){.create-composer{padding:18px!important;border-radius:20px}.create-composer-form textarea#postTitle{min-height:220px;font-size:15px!important}.create-composer-bottom{gap:9px}.create-upload{padding:0 12px}.create-submit{min-width:86px!important}}
+
+
+/* Mensagens: interface limpa e lista de pessoas no topo */
+body[data-page="mensagens"] .wrap{width:100%!important;max-width:920px!important;margin:0 auto!important;padding:0 12px 24px!important}
+body[data-page="mensagens"] .content{padding-top:calc(6px + env(safe-area-inset-top))!important;margin-top:0!important}
+body[data-page="mensagens"] .chat-layout{margin-top:0!important;padding-top:0!important;min-height:0!important;gap:0!important}
+body[data-page="mensagens"] .chat-list{margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;max-height:none!important}
+body[data-page="mensagens"] .chat-list h2{display:none!important}
+body[data-page="mensagens"] .people{max-height:calc(100dvh - 100px)!important;overflow-y:auto!important}
+body[data-page="mensagens"] .person-row{padding:13px 10px!important;min-height:68px!important;border-bottom:1px solid var(--border)!important;background:transparent!important}
+body[data-page="mensagens"] .chatNotice,body[data-page="mensagens"] #chatNotice{display:none!important}
+body[data-page="mensagens"] .chat-window{margin-top:0!important}
+@media(max-width:680px){
+ body[data-page="mensagens"] .wrap{padding:0 8px 12px!important}
+ body[data-page="mensagens"] .content{padding-top:calc(2px + env(safe-area-inset-top))!important}
+ body[data-page="mensagens"] .people{max-height:calc(100dvh - 72px)!important}
+ body[data-page="mensagens"] .person-row{padding:12px 9px!important;min-height:66px!important}
+}
