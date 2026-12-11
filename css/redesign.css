@@ -628,3 +628,51 @@ body[data-page="mensagens"] .person-row .avatar{display:flex!important;align-ite
 body[data-page="mensagens"] .person-row .avatar img{display:block!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;max-width:100%!important;max-height:100%!important;aspect-ratio:1/1!important;object-fit:cover!important;border-radius:50%!important}
 body[data-page="mensagens"] .person-row{display:flex!important;align-items:center!important;gap:12px!important}
 @media(max-width:600px){body[data-page="notificacoes"] .notification-card{gap:11px!important;padding:12px 10px!important}body[data-page="notificacoes"] .notification-card-icon{width:42px!important;height:42px!important;flex-basis:42px!important;border-radius:14px!important}body[data-page="mensagens"] .person-row .avatar{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex-basis:44px!important}}
+
+
+/* Monetização: interface compacta, sem cabeçalho nem texto redundante */
+body[data-page="monetizacao"] .top,
+body[data-page="monetizacao"] .footer{display:none!important}
+body[data-page="monetizacao"] .wrap{width:100%!important;max-width:980px!important;margin:0 auto!important;padding:calc(10px + env(safe-area-inset-top)) 14px 28px!important}
+body[data-page="monetizacao"] .content{padding:0!important;margin:0!important}
+body[data-page="monetizacao"] .eyebrow,
+body[data-page="monetizacao"] .content>.title,
+body[data-page="monetizacao"] .content>.sub{display:none!important}
+body[data-page="monetizacao"] .money-grid{gap:10px!important}
+body[data-page="monetizacao"] .panel{padding:16px!important;border-radius:15px!important}
+body[data-page="monetizacao"] .panel>p{display:none!important}
+body[data-page="monetizacao"] .panel h2{margin:0 0 10px!important;font-size:15px!important;font-weight:750!important}
+body[data-page="monetizacao"] .money-status{margin:0 0 10px!important;padding:8px 10px!important;font-size:11px!important;line-height:1.35!important}
+body[data-page="monetizacao"] .money-item{padding:10px 11px!important;border-radius:11px!important}
+body[data-page="monetizacao"] .money-item strong{margin:0!important;font-size:13px!important}
+body[data-page="monetizacao"] .money-item small{display:block;margin-top:3px!important;font-size:11px!important}
+body[data-page="monetizacao"] .money-price{font-size:20px!important;margin:7px 0!important}
+body[data-page="monetizacao"] .money-form{gap:8px!important;margin-top:8px!important}
+body[data-page="monetizacao"] .money-form label{font-size:11px!important}
+@media(max-width:700px){
+ body[data-page="monetizacao"] .wrap{padding:calc(5px + env(safe-area-inset-top)) 9px 18px!important}
+ body[data-page="monetizacao"] .money-grid{gap:8px!important}
+ body[data-page="monetizacao"] .panel{padding:13px!important}
+}
+
+/* Anexos no chat: limitar imagens, vídeos e publicações partilhadas */
+body[data-page="conversa"] .message-attachment,
+body[data-page="mensagens"] .message-attachment{display:block!important;width:fit-content!important;max-width:min(250px,68vw)!important;margin-top:7px!important;overflow:hidden!important;border-radius:12px!important}
+body[data-page="conversa"] .message-attachment img,
+body[data-page="mensagens"] .message-attachment img{display:block!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:260px!important;object-fit:contain!important;border-radius:12px!important}
+body[data-page="conversa"] .message-attachment video,
+body[data-page="mensagens"] .message-attachment video{display:block!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:260px!important;object-fit:contain!important;border-radius:12px!important}
+body[data-page="conversa"] .message-attachment a,
+body[data-page="mensagens"] .message-attachment a{display:block!important;max-width:100%!important}
+body[data-page="conversa"] .bubble,
+body[data-page="mensagens"] .bubble{max-width:min(78%,330px)!important;overflow:hidden!important}
+@media(max-width:600px){
+ body[data-page="conversa"] .message-attachment,
+ body[data-page="mensagens"] .message-attachment{max-width:min(220px,64vw)!important}
+ body[data-page="conversa"] .message-attachment img,
+ body[data-page="mensagens"] .message-attachment img,
+ body[data-page="conversa"] .message-attachment video,
+ body[data-page="mensagens"] .message-attachment video{max-height:220px!important}
+ body[data-page="conversa"] .bubble,
+ body[data-page="mensagens"] .bubble{max-width:82%!important}
+}
