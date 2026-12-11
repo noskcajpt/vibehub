@@ -1046,3 +1046,41 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 .premium-access-option .btn:disabled{opacity:.55;cursor:not-allowed}
 .premium-access-note{text-align:center;color:var(--muted);font-size:11px}
 @media(max-width:420px){.premium-access{gap:13px}.premium-access-option{padding:11px}.premium-access-option-info strong{font-size:15px}.premium-access-top h2{font-size:21px}}
+/* FIX DEFINITIVO — scroll interno do histórico de mensagens no telemóvel */
+@media (max-width:760px){
+ html body[data-page="mensagens"]{
+  position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;min-height:0!important;
+  overflow:hidden!important;overscroll-behavior:none!important;
+ }
+ html body[data-page="mensagens"] .wrap{
+  position:fixed!important;inset:0!important;display:flex!important;flex-direction:column!important;
+  width:100%!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+  margin:0!important;padding:68px 8px calc(100px + env(safe-area-inset-bottom))!important;
+  overflow:hidden!important;box-sizing:border-box!important;flex:none!important;
+ }
+ html body[data-page="mensagens"] main.content{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+  width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+ }
+ html body[data-page="mensagens"] .chat-layout.chat-open{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+  width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+ }
+ html body[data-page="mensagens"] .chat-layout.chat-open .chat-window{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+  width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;
+  margin:0!important;overflow:hidden!important;
+ }
+ html body[data-page="mensagens"] #chatHeader{flex:0 0 auto!important}
+ html body[data-page="mensagens"] #chatMessages{
+  display:flex!important;flex:1 1 0!important;width:100%!important;
+  height:1px!important;min-height:0!important;max-height:none!important;
+  overflow-x:hidden!important;overflow-y:scroll!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
+  touch-action:pan-y!important;pointer-events:auto!important;
+ }
+ html body[data-page="mensagens"] #selectedAttachment,
+ html body[data-page="mensagens"] #messageForm{flex:0 0 auto!important}
+}
