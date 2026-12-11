@@ -2107,8 +2107,8 @@ html body[data-page="home"] #feed.feed article.post-card.x-style-post > .post-co
 
 
 /* Contorno roxo discreto nas publicações */
-#feed article.post-card.x-style-post{border:1px solid rgba(160,125,235,.10)!important;box-shadow:0 5px 20px rgba(0,0,0,.16)!important}
-#feed article.post-card.media-post>.post-media{border:1px solid rgba(160,125,235,.09)!important;box-shadow:none!important;border-radius:18px!important}
+#feed article.post-card.x-style-post{border:0!important;box-shadow:0 5px 20px rgba(0,0,0,.16)!important}
+#feed article.post-card.media-post>.post-media{border:0!important;outline:0!important;box-shadow:none!important;border-radius:18px!important}
 
 
 /* Ações de media — Gostar, Comentar e Partilhar */
