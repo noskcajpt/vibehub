@@ -849,3 +849,65 @@ body[data-page="perfil"] .top,body[data-page="perfil"] .footer{display:none!impo
 .story-like-button.is-liked .story-like-heart{color:#ff4d8d!important}
 .story-like-button .story-like-count{font-size:12px!important;font-weight:750!important;font-variant-numeric:tabular-nums!important}
 .story-like-button:disabled{opacity:.65!important}
+
+
+/* VibeHub — refinamento da navegação e do perfil em ecrãs móveis. */
+.vh-glass-sidebar .vh-account{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  width:100%!important;min-width:0!important;min-height:64px!important;
+  margin:12px 0 10px!important;padding:12px 10px!important;
+  border:1px solid rgba(255,255,255,.075)!important;border-radius:15px!important;
+  background:rgba(255,255,255,.035)!important;color:#f5f2ff!important;
+  box-shadow:none!important;text-align:left!important;gap:11px!important;
+}
+.vh-glass-sidebar .vh-account:hover{background:rgba(167,139,250,.10)!important;border-color:rgba(167,139,250,.24)!important}
+.vh-glass-sidebar .vh-account .ic{display:grid!important;place-items:center!important;flex:0 0 42px!important;width:42px!important;height:42px!important}
+.vh-glass-sidebar .vh-avatar{
+  display:grid!important;place-items:center!important;overflow:hidden!important;
+  width:42px!important;height:42px!important;flex:0 0 42px!important;
+  border:1px solid rgba(255,255,255,.16)!important;border-radius:50%!important;
+  background:linear-gradient(145deg,#a78bfa,#6d28d9)!important;color:#fff!important;
+  font-size:14px!important;font-weight:800!important;
+}
+.vh-glass-sidebar .vh-avatar img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+.vh-glass-sidebar .vh-account::after{content:"A minha conta  ›";display:block!important;min-width:0!important;color:#ded8ed!important;font-size:13px!important;font-weight:650!important}
+.vh-glass-sidebar .vh-logout{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  width:100%!important;min-height:48px!important;margin:0!important;padding:0 12px!important;
+  border:1px solid rgba(255,255,255,.09)!important;border-radius:14px!important;
+  background:rgba(255,255,255,.035)!important;color:#e5dfef!important;
+  font-size:13px!important;font-weight:650!important;gap:10px!important;
+}
+.vh-glass-sidebar .vh-logout .ic{display:grid!important;place-items:center!important;flex:0 0 34px!important;width:34px!important}
+.vh-glass-sidebar .vh-logout svg{width:19px!important;height:19px!important}
+
+/* Publicações no perfil: tipografia compacta, alinhada e legível. */
+.vh-profile-posts-head{align-items:baseline!important;margin-top:18px!important;padding-top:17px!important}
+.vh-profile-posts-head h2{font-size:16px!important;letter-spacing:-.35px!important}
+.vh-profile-posts-head span{font-size:12px!important;font-weight:650!important}
+.vh-profile-post-grid{gap:5px!important}
+.vh-profile-post{border-radius:9px!important;background:#15131e!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.035)!important}
+.vh-profile-post>img,.vh-profile-post>video{transition:transform .25s ease!important}
+.vh-profile-text-post{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:12px 10px!important;background:
+    radial-gradient(circle at 85% 12%,rgba(167,139,250,.18),transparent 42%),
+    linear-gradient(145deg,#211b30,#11111a 78%)!important;
+  color:#f0eafa!important;font-size:clamp(10px,2.7vw,12px)!important;
+  font-weight:550!important;line-height:1.5!important;letter-spacing:-.08px!important;
+  text-align:left!important;overflow-wrap:anywhere!important;
+  -webkit-line-clamp:6!important;
+}
+.vh-profile-post-title{
+  right:7px!important;bottom:7px!important;left:7px!important;
+  display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+  overflow:hidden!important;padding:7px 9px!important;border:1px solid rgba(255,255,255,.12)!important;
+  border-radius:8px!important;background:rgba(8,8,13,.68)!important;
+  color:#fff!important;font-size:10px!important;font-weight:650!important;line-height:1.35!important;
+  -webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;
+}
+@media(max-width:520px){
+ .vh-profile-post-grid{gap:4px!important}
+ .vh-profile-text-post{padding:9px 8px!important;-webkit-line-clamp:5!important}
+ .vh-profile-post-title{font-size:9px!important;padding:6px 7px!important}
+}
