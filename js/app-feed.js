@@ -644,8 +644,9 @@ function setupFeedRealtime(){
   if(!supabaseClient || !currentUser || feedRealtimeChannel)return;
   const refreshFeed=async()=>{
     if(!currentUser)return;
-    await carregarPosts();
+    await Promise.all([carregarPosts(),carregarCriadores()]);
     render();
+    if(document.getElementById("explorePanel")?.classList.contains("show"))renderExplore();
   };
   feedRealtimeChannel=supabaseClient
     .channel("vh-feed-"+currentUser.id)
@@ -862,18 +863,24 @@ async function carregarLikesDoUtilizador(){
 async function carregarCriadores(){
   if(!supabaseClient)return;
   try{
-    const {data,error}=await supabaseClient
-      .from("profiles")
-      .select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at")
-      .limit(50);
-
-    if(error){
-      console.warn("Perfis não carregados:",error.message);
-      creators=[];
-      return;
-    }
-    creators=data||[];
+    const [profilesRes,followsRes]=await Promise.all([
+      supabaseClient.from("profiles")
+        .select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at"),
+      supabaseClient.from("follows").select("following_id")
+    ]);
+    if(profilesRes.error)throw profilesRes.error;
+    if(followsRes.error)throw followsRes.error;
+    const followerCounts={};
+    (followsRes.data||[]).forEach(row=>{
+      const id=String(row.following_id||"");
+      if(id)followerCounts[id]=(followerCounts[id]||0)+1;
+    });
+    creators=(profilesRes.data||[]).map(profile=>({
+      ...profile,
+      followerCount:followerCounts[String(profile.id)]||0
+    }));
   }catch(e){
+    console.warn("Perfis/ranking de seguidores não carregados:",e?.message||e);
     creators=[];
   }
 }
@@ -882,91 +889,50 @@ function renderExplore(){
   const grid=document.getElementById("exploreGrid");
   if(!grid)return;
 
-  if(!creators.length){
-    const unique=[];
-    const seen=new Set();
-    posts.forEach(p=>{
-      const key=p.creator_id || p.creatorUsername || p.creatorName;
-      if(!seen.has(key)){
-        seen.add(key);
-        unique.push({
-          id:p.creator_id,
-          display_name:p.creatorName,
-          username:p.creatorUsername,
-          avatar_url:p.avatar_url,
-          bio:"Criador no VibeHub."
-        });
-      }
-    });
-    creators=unique;
-  }
-
   const query=(document.getElementById("exploreSearch")?.value||"").trim().toLowerCase();
-  const userResults=creators.filter(c=>{
-    const name=(c.display_name||c.name||"").toLowerCase();
-    const username=(c.username||"").toLowerCase();
-    return !query || name.includes(query) || username.includes(query);
-  });
-  const postResults=posts.filter(p=>{
-    const title=(p.title||"").toLowerCase();
-    return !query || title.includes(query);
-  });
+  const topPosts=[...posts]
+    .filter(p=>p.access_type!=="premium" && p.access_type!=="exclusive")
+    .filter(p=>!query || `${p.title||""} ${p.description||""} ${p.creatorName||""} ${p.creatorUsername||""}`.toLowerCase().includes(query))
+    .sort((a,b)=>Number(b.likeCount||0)-Number(a.likeCount||0) || new Date(b.created_at||0)-new Date(a.created_at||0))
+    .slice(0,5);
+  const topCreators=[...creators]
+    .filter(c=>String(c.id)!==String(currentUser?.id||""))
+    .filter(c=>!query || `${c.display_name||c.name||""} ${c.username||""}`.toLowerCase().includes(query))
+    .sort((a,b)=>Number(b.followerCount||0)-Number(a.followerCount||0))
+    .slice(0,3);
 
-  if(!creators.length && !posts.length){
-    grid.innerHTML=`<div class="empty">Ainda não existem resultados.</div>`;
-    return;
-  }
+  const profileCards=topCreators.map((c,index)=>{
+    const name=c.display_name||c.name||c.username||"Utilizador";
+    const avatar=c.avatar_url ? `<img src="${esc(c.avatar_url)}" alt="">` : initials(name);
+    return `<button class="vh-explore-profile" type="button" onclick="openCreator('${esc(c.id)}')" aria-label="Abrir perfil de ${esc(name)}">
+      <span class="vh-explore-profile-avatar">${avatar}</span>
+      <span class="vh-explore-profile-name">${esc(name)}</span>
+      <span class="vh-explore-profile-count">${Number(c.followerCount||0).toLocaleString("pt-PT")} seguidores</span>
+    </button>`;
+  }).join("");
 
-  let html="";
+  const postCards=topPosts.map((p,index)=>{
+    const mediaUrl=(p.access_type==="premium"||p.access_type==="exclusive") ? "" : safeVibeStorageUrl(p.displayMediaUrl||p.media_url,"public");
+    const isVideo=p.media_type==="video" || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(mediaUrl||"");
+    const media=mediaUrl
+      ? (isVideo ? `<video src="${esc(mediaUrl)}" muted playsinline preload="metadata"></video>` : `<img src="${esc(mediaUrl)}" alt="${esc(p.title||"Publicação")}" loading="lazy">`)
+      : `<span class="vh-explore-post-placeholder">${esc((p.title||p.description||"VibeHub").slice(0,70))}</span>`;
+    return `<button class="vh-explore-post vh-explore-post-${index+1}" type="button" onclick="openPost('${esc(p.id)}')" aria-label="Ver publicação de ${esc(p.creatorName||"Criador")}">
+      ${media}<span class="vh-explore-post-shade"></span>
+      <span class="vh-explore-post-meta"><strong>${esc(p.creatorName||"Criador")}</strong><span>♥ ${Number(p.likeCount||0).toLocaleString("pt-PT")}</span></span>
+    </button>`;
+  }).join("");
 
-  if(userResults.length){
-    html+=`<div style="grid-column:1/-1"><div class="explore-results-title">Utilizadores</div></div>`;
-    html+=userResults.map(c=>{
-      const avatar=c.avatar_url
-        ? `<img src="${esc(c.avatar_url)}" alt="">`
-        : initials(c.display_name || c.username || "V");
-      return `
-        <div class="creator-card" onclick="openCreator('${esc(c.id||"")}')">
-          <div class="creator-card-top">
-            <div class="avatar">${avatar}</div>
-            <div>
-              <strong>${esc(c.display_name || c.name || "Utilizador")}</strong>
-              <div class="creator-handle">${c.username ? "@"+esc(c.username.replace(/^@/,"")) : ""}</div>
-            </div>
-          </div>
-          ${currentUser && String(c.id)!==String(currentUser.id) ? `<button class="btn" style="width:100%;margin-top:10px" onclick="event.stopPropagation();toggleFollowProfile('${esc(c.id||"")}')">Seguir</button>` : ""}
-        </div>
-      `;
-    }).join("");
-  }
-
-  if(postResults.length){
-    html+=`<div style="grid-column:1/-1"><div class="explore-results-title">Publicações</div></div>`;
-    html+=postResults.map(p=>{
-      const avatar=p.avatar_url
-        ? `<img src="${esc(p.avatar_url)}" alt="">`
-        : initials(p.creatorName || "V");
-      return `
-        <div class="explore-post-card">
-          <div class="creator-card-top">
-            <div class="avatar">${avatar}</div>
-            <div>
-              <strong>${esc(p.title||"Sem título")}</strong>
-              <div class="creator-handle">${esc(p.creatorName||"Criador")}${p.creatorUsername ? " · @"+esc(p.creatorUsername.replace(/^@/,"")) : ""}</div>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  if(!html){
-    grid.innerHTML=`<div class="empty" style="grid-column:1/-1">Nenhum resultado encontrado.</div>`;
-  }else{
-    grid.innerHTML=html;
-  }
+  grid.innerHTML=`
+    <section class="vh-explore-section vh-explore-people">
+      <div class="vh-explore-heading"><h2>Perfis em destaque</h2><span>Top 3</span></div>
+      <div class="vh-explore-profile-row">${profileCards||'<div class="vh-explore-empty">Ainda não há perfis suficientes.</div>'}</div>
+    </section>
+    <section class="vh-explore-section vh-explore-popular">
+      <div class="vh-explore-heading"><h2>Publicações populares</h2><span>Top 5 · Mais gostos</span></div>
+      <div class="vh-explore-mosaic">${postCards||'<div class="vh-explore-empty">Ainda não há publicações populares.</div>'}</div>
+    </section>`;
 }
-
 /* =========================
    MODAIS
 ========================= */
