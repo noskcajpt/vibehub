@@ -10,7 +10,7 @@ async function init(){
  try{
   const session=await window.vibeSession?.();user=session?.user||null;
   if(!user){say("Inicia sessão para editar o perfil.",true);$("profileForm").hidden=true;return;}
-  const {data,error}=await db.from("profiles").select("id,display_name,name,username,bio").eq("id",user.id).maybeSingle();
+  const {data,error}=await db.from("profiles").select("id,display_name,name,username,bio,avatar_url").eq("id",user.id).maybeSingle();
   if(error||!data)throw error||new Error("Não foi possível carregar o perfil.");
   $("displayName").value=data.display_name||data.name||"";
   $("username").value=data.username||"";
