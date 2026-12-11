@@ -2030,3 +2030,39 @@ html body[data-page="home"] #feed.feed article.post-card.x-style-post > .post-co
 }
 #feed article.post-card.media-post > .post-media > .vh-media-actions button.liked{color:#ff557d!important}
 #feed article.post-card.media-post > .post-media > .vh-media-actions .like-count{color:#fff!important}
+
+
+/* VIBEHUB — ações da publicação organizadas sobre a mídia */
+#feed article.post-card.media-post > .post-media > .vh-media-actions{
+  position:absolute!important;left:14px!important;bottom:14px!important;right:auto!important;top:auto!important;
+  z-index:50!important;display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:flex-start!important;gap:6px!important;width:max-content!important;
+  max-width:calc(100% - 28px)!important;padding:7px 9px!important;margin:0!important;
+  border:1px solid rgba(255,255,255,.25)!important;border-radius:16px!important;
+  background:rgba(12,12,18,.78)!important;box-shadow:0 5px 18px rgba(0,0,0,.25)!important;
+  backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
+}
+#feed article.post-card.media-post > .post-media > .vh-media-actions button{
+  display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+  gap:5px!important;min-width:0!important;min-height:34px!important;padding:5px 8px!important;
+  border:0!important;border-radius:10px!important;background:transparent!important;color:#fff!important;
+  font-size:12px!important;font-weight:650!important;white-space:nowrap!important;
+}
+#feed article.post-card.media-post > .post-media > .vh-media-actions button+button{
+  border-left:1px solid rgba(255,255,255,.16)!important;border-radius:0 10px 10px 0!important;
+}
+#feed article.post-card.media-post > .post-media > .vh-media-actions svg{
+  flex:0 0 18px!important;width:18px!important;height:18px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;
+}
+#feed article.post-card.media-post > .post-media > .vh-media-actions .vh-action-label{display:inline!important}
+#feed article.post-card.media-post > .post-media > .vh-media-actions .like-count,
+#feed article.post-card.media-post > .post-media > .vh-media-actions .vh-action-count{
+  color:rgba(255,255,255,.78)!important;font-size:11px!important;font-weight:600!important;
+}
+#feed article.post-card.media-post > .post-media > .vh-media-actions button.liked{color:#ff668c!important}
+@media(max-width:420px){
+ #feed article.post-card.media-post > .post-media > .vh-media-actions{left:9px!important;bottom:9px!important;gap:2px!important;padding:5px!important}
+ #feed article.post-card.media-post > .post-media > .vh-media-actions button{gap:4px!important;padding:5px 6px!important;font-size:11px!important}
+ #feed article.post-card.media-post > .post-media > .vh-media-actions svg{width:16px!important;height:16px!important;flex-basis:16px!important}
+}
