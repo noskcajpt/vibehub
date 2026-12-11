@@ -41,37 +41,71 @@ $("emailForm").addEventListener("submit",async e=>{
  await logEvent("email_change_requested");msg("emailMessage","Pedido enviado. Confirma a alteração através dos emails de confirmação enviados pelo Supabase.");$("emailForm").reset();
 });
 async function loadMfa(){
- if(!user){msg("mfaStatus","Inicia sessão para gerir a autenticação de dois fatores.");$("mfaEnableBtn").hidden=true;return;}
+ if(!user){msg("mfaStatus","Inicia sessão para gerir a proteção da conta.");$("mfaEnableBtn").hidden=true;return;}
  try{
   const {data,error}=await db.auth.mfa.listFactors();if(error)throw error;
   totpFactor=(data?.totp||[]).find(x=>x.status==="verified")||null;
-  $("mfaEnableBtn").hidden=!!totpFactor;$("mfaEnableBtn").style.setProperty("display",totpFactor?"none":"inline-flex","important");$("mfaDisable").hidden=!totpFactor;
-  msg("mfaStatus",totpFactor?"2FA ativa através de aplicação autenticadora.":"2FA ainda não está ativa.");
- }catch(e){msg("mfaStatus","Não foi possível consultar o estado de 2FA: "+e.message);}
+  const status=$("mfaStatus");
+  status.classList.toggle("is-active",!!totpFactor);
+  status.innerHTML='<span class="vh-mfa-dot"></span><span></span>';
+  status.querySelector("span:last-child").textContent=totpFactor?"Proteção ativa · aplicação autenticadora ligada":"Proteção ainda não está ativa";
+  $("mfaEnableBtn").hidden=!!totpFactor;
+  $("mfaEnableBtn").style.display=totpFactor?"none":"inline-flex";
+  $("mfaDisable").hidden=!totpFactor;
+ }catch(e){msg("mfaStatus","Não foi possível consultar a proteção. Atualiza a página e tenta novamente.");}
 }
 $("mfaEnableBtn").addEventListener("click",async()=>{
- msg("mfaMessage","A preparar configuração…");
+ const button=$("mfaEnableBtn");button.disabled=true;button.textContent="A preparar…";msg("mfaMessage","");
  try{
   const {data,error}=await db.auth.mfa.enroll({factorType:"totp",friendlyName:"VibeHub"});
-  if(error)throw error;pendingFactor=data;
-  $("mfaQr").src=data.totp.qr_code;$("mfaSecret").textContent="Chave manual: "+data.totp.secret;
-  $("mfaSetup").hidden=false;$("mfaEnableBtn").hidden=true;msg("mfaMessage","Digitaliza o QR code e introduz o código gerado.");
- }catch(e){msg("mfaMessage","Não foi possível iniciar 2FA. Confirma se MFA TOTP está disponível no projeto Supabase.");}
+  if(error)throw error;
+  pendingFactor=data;
+  $("mfaQr").src=data.totp.qr_code;
+  $("mfaSecret").textContent=data.totp.secret;
+  $("mfaSetup").hidden=false;button.hidden=true;
+  $("mfaCode").value="";
+  $("mfaCode").focus();
+  msg("mfaMessage","Configuração iniciada. Conclui os dois passos para ativar a proteção.");
+ }catch(e){msg("mfaMessage","Não foi possível iniciar a configuração. Tenta novamente mais tarde.");}
+ finally{button.disabled=false;button.textContent="Ativar verificação em dois passos";}
 });
+$("mfaCopySecret").addEventListener("click",async()=>{
+ const secret=pendingFactor?.totp?.secret;if(!secret)return;
+ try{await navigator.clipboard.writeText(secret);msg("mfaMessage","Chave copiada. Mantém-na privada e não a partilhes.");}
+ catch(_){msg("mfaMessage","Não foi possível copiar automaticamente. Podes introduzir a chave manualmente na aplicação.");}
+});
+$("mfaCode").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,6);});
 $("mfaVerifyForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!pendingFactor)return;msg("mfaMessage","A verificar código…");
+ e.preventDefault();if(!pendingFactor)return;
+ const code=$("mfaCode").value.trim();if(!/^[0-9]{6}$/.test(code)){msg("mfaMessage","Introduz os seis dígitos apresentados pela aplicação.");return;}
+ const button=$("mfaVerifyBtn");button.disabled=true;button.textContent="A confirmar…";msg("mfaMessage","A confirmar o código…");
  try{
   const challenge=await db.auth.mfa.challenge({factorId:pendingFactor.id});if(challenge.error)throw challenge.error;
-  const verified=await db.auth.mfa.verify({factorId:pendingFactor.id,challengeId:challenge.data.id,code:$("mfaCode").value.trim()});
+  const verified=await db.auth.mfa.verify({factorId:pendingFactor.id,challengeId:challenge.data.id,code});
   if(verified.error)throw verified.error;
-  await logEvent("mfa_enabled");$("mfaSetup").hidden=true;$("mfaCode").value="";pendingFactor=null;
-  msg("mfaMessage","Autenticação de dois fatores ativada.");await loadMfa();
- }catch(e){msg("mfaMessage","Código inválido ou configuração expirada. Tenta novamente.");}
+  await logEvent("mfa_enabled");
+  $("mfaSetup").hidden=true;$("mfaCode").value="";pendingFactor=null;
+  msg("mfaMessage","Verificação em dois passos ativada com sucesso.");
+  await loadMfa();
+ }catch(e){msg("mfaMessage","O código não foi aceite ou expirou. Confirma o código atual e tenta novamente.");$("mfaCode").select();}
+ finally{button.disabled=false;button.textContent="Confirmar e ativar";}
+});
+$("mfaCancelBtn").addEventListener("click",async()=>{
+ if(pendingFactor){
+  try{await db.auth.mfa.unenroll({factorId:pendingFactor.id});}catch(e){console.warn("Não foi possível cancelar o fator pendente:",e.message);}
+ }
+ pendingFactor=null;$("mfaSetup").hidden=true;$("mfaQr").removeAttribute("src");$("mfaSecret").textContent="";$("mfaCode").value="";
+ $("mfaEnableBtn").hidden=!!totpFactor;$("mfaEnableBtn").style.display=totpFactor?"none":"inline-flex";
+ msg("mfaMessage","Configuração cancelada.");
 });
 $("mfaDisableBtn").addEventListener("click",async()=>{
- if(!totpFactor||!confirm("Queres desativar a autenticação de dois fatores?"))return;
- try{const r=await db.auth.mfa.unenroll({factorId:totpFactor.id});if(r.error)throw r.error;await logEvent("mfa_disabled");msg("mfaMessage","2FA desativada.");await loadMfa();}
- catch(e){msg("mfaMessage","Não foi possível desativar 2FA. Tenta novamente.");}
+ if(!totpFactor||!confirm("Queres desativar a verificação em dois passos nesta conta?"))return;
+ const button=$("mfaDisableBtn");button.disabled=true;button.textContent="A desativar…";
+ try{
+  const r=await db.auth.mfa.unenroll({factorId:totpFactor.id});if(r.error)throw r.error;
+  await logEvent("mfa_disabled");msg("mfaMessage","Verificação em dois passos desativada.");await loadMfa();
+ }catch(e){msg("mfaMessage","Não foi possível desativar. Poderá ser necessário confirmar primeiro a sessão com um código de verificação.");}
+ finally{button.disabled=false;button.textContent="Desativar verificação em dois passos";}
 });
 $("deleteAccountForm").addEventListener("submit",async e=>{
  e.preventDefault();if($("deleteConfirm").value.trim()!=="ELIMINAR"){msg("deleteMessage","Escreve ELIMINAR exatamente para confirmar.");return;}
