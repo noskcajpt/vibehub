@@ -315,6 +315,27 @@ function toggleFeedVideoMute(event,button){
   if(!video.muted)video.play().catch(()=>{});
 }
 
+function setupPostTitleVisibility(root=document){
+  const titles=root.querySelectorAll(".post-title-overlay:not(.vh-title-observed)");
+  if(!titles.length)return;
+  if(!("IntersectionObserver" in window)){
+    titles.forEach(title=>title.classList.add("vh-title-visible"));
+    return;
+  }
+  const observer=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(!entry.isIntersecting)return;
+      const title=entry.target;
+      title.classList.add("vh-title-visible");
+      observer.unobserve(title);
+    });
+  },{threshold:0.35});
+  titles.forEach(title=>{
+    title.classList.add("vh-title-observed");
+    observer.observe(title);
+  });
+}
+
 function render(){
   const feed=document.getElementById("feed");
   if(!feed)return;
@@ -370,6 +391,7 @@ function render(){
   }
 
   feed.innerHTML=list.map(renderPost).join("");
+  setupPostTitleVisibility(feed);
   setupFeedCaptionExpansion();
   setupFeedVideoPlayback();
   setupPostViewTracking();
