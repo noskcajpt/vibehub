@@ -2153,3 +2153,13 @@ html body[data-page="home"] #feed.feed article.post-card.x-style-post > .post-co
     padding:8px 10px!important;
   }
 }
+
+/* O contador do título só começa quando a própria zona do título entra no ecrã. */
+#feed article.post-card.media-post>.post-media>.post-title-overlay{
+  opacity:0!important;
+  visibility:hidden!important;
+  animation:none!important;
+}
+#feed article.post-card.media-post>.post-media>.post-title-overlay.vh-title-visible{
+  animation:vhPostTitleSevenSeconds 7s ease forwards!important;
+}
