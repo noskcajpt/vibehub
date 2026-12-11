@@ -532,7 +532,7 @@ function renderPost(post){
   }
 
   const price=access && post.price!=null ? `<span class="post-price">${Number(post.price).toFixed(2).replace(".",",")} € · compra individual</span>` : "";
-  const captionText=String(post.description||"");
+  const captionText=String(post.description || (!post.media_url ? post.title : "") || "");
   const caption=captionText ? `<div class="post-caption is-clamped" id="caption-${esc(post.id)}"><span class="caption-text">${esc(captionText)}</span><button class="caption-more" type="button" aria-expanded="false" hidden onclick="togglePostText('${esc(post.id)}',this)">Ver mais</button></div>` : "";
   return `
     <article id="post-${esc(post.id)}" class="post-card x-style-post ${access?"premium-post":""}">
