@@ -82,7 +82,7 @@ function sharedPostCard(post,creator,fallbackMessage){
   : premium?'<div class="shared-post-premium">🔒 Conteúdo Premium</div>':'';
  const creatorName=creator?(creator.display_name||creator.name||creator.username||"Criador"):"VibeHub";
  const creatorHandle=creator?.username?"@"+String(creator.username).replace(/^@/,""):"";
- return '<div class="shared-post-card"><div class="shared-post-label">PUBLICAÇÃO PARTILHADA</div><div class="shared-post-author">'+esc(creatorName)+(creatorHandle?' <span>'+esc(creatorHandle)+'</span>':'')+'</div>'+(post.title?'<strong class="shared-post-title">'+esc(post.title)+'</strong>':'')+(post.description?'<div class="shared-post-description">'+linkifyText(post.description)+'</div>':'')+media+(premium?'<div class="shared-post-premium-note">Conteúdo exclusivo do criador</div>':'')+'</div>';
+ return '<div class="shared-post-card" data-open-post="'+esc(post.id)+'" role="link" tabindex="0" aria-label="Abrir publicação original"><div class="shared-post-label">PUBLICAÇÃO PARTILHADA · ABRIR</div><div class="shared-post-author">'+esc(creatorName)+(creatorHandle?' <span>'+esc(creatorHandle)+'</span>':'')+'</div>'+(post.title?'<strong class="shared-post-title">'+esc(post.title)+'</strong>':'')+(post.description?'<div class="shared-post-description">'+linkifyText(post.description)+'</div>':'')+media+(premium?'<div class="shared-post-premium-note">Conteúdo exclusivo do criador</div>':'')+'</div>';
 }
 function displayMessage(m,sharedPosts,sharedCreators){
  const mine=String(m.sender_id)===String(user.id);
@@ -131,6 +131,22 @@ async function loadChat(){
  $("chatMessages").innerHTML=data?.length?data.map(message=>displayMessage(message,sharedPosts,sharedCreators)).join(""):'<div class="chat-empty">Ainda não há mensagens. Envia a primeira!</div>';
  $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
 }
+$("chatMessages").addEventListener("click",e=>{
+ const card=e.target.closest(".shared-post-card[data-open-post]");
+ if(!card||e.target.closest("video,button,a"))return;
+ const url=new URL("index.html",window.location.href);
+ url.searchParams.set("post",card.dataset.openPost);
+ window.location.href=url.href;
+});
+$("chatMessages").addEventListener("keydown",e=>{
+ if(e.key!=="Enter"&&e.key!==" ")return;
+ const card=e.target.closest(".shared-post-card[data-open-post]");
+ if(!card)return;
+ e.preventDefault();
+ const url=new URL("index.html",window.location.href);
+ url.searchParams.set("post",card.dataset.openPost);
+ window.location.href=url.href;
+});
 $("peopleList").addEventListener("click",e=>{
  const row=e.target.closest("[data-person]");if(!row)return;
  const personId=String(row.dataset.person||"");
@@ -148,6 +164,8 @@ function handleAttachmentChange(input){
  label.hidden=false;
 }
 $("attachmentInput").addEventListener("change",()=>handleAttachmentChange($("attachmentInput")));
+$("cameraButton").addEventListener("click",()=>{if(!selected||sending)return;$("cameraInput").click();});
+$("cameraInput").addEventListener("change",()=>handleAttachmentChange($("cameraInput")));
 
 $("messageForm").addEventListener("submit",async e=>{
  e.preventDefault();
@@ -180,6 +198,7 @@ $("messageForm").addEventListener("submit",async e=>{
   if(result.error)throw result.error;
   $("messageInput").value="";
   $("attachmentInput").value="";
+  $("cameraInput").value="";
   selectedFile=null;
   $("selectedAttachment").hidden=true;
   $("selectedAttachment").textContent="";
