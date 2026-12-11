@@ -26,66 +26,48 @@
 .money-status{padding:11px 13px;border:1px solid var(--border);border-radius:11px;color:var(--muted);font-size:13px;line-height:1.5}
 @media(max-width:700px){.money-grid{grid-template-columns:1fr}.wrap{display:block}.side{position:static;margin-bottom:18px}}
 </style>
-<link rel="stylesheet" href="css/redesign.css?v=20261210-app-redesign1">
+<link rel="stylesheet" href="css/redesign.css?v=20261211-clean-money-chat-media1">
 </head>
 <body data-page="monetizacao">
-<header class="top">
-  <a class="logo" href="index.html">Vibe<span>Hub</span></a>
-  <div class="top-actions">
-    <span class="muted" id="accountLabel" style="font-size:12px">A verificar…</span>
-    <a class="btn" href="index.html">Voltar ao VibeHub</a>
-  </div>
-</header>
 <div class="wrap">
   <main class="content">
-    <div class="eyebrow">Criadores e comunidade</div>
-    <h1 class="title">Monetização</h1>
-    <p class="sub">Acompanha compras, assinaturas e prepara o teu plano mensal.</p>
     <div id="monetizationStatus" class="money-status">A verificar a tua conta…</div>
     <div class="money-grid">
       <section class="panel">
-        <h2>Assinatura mensal do criador</h2>
-        <p>Define um preço mensal de referência para os teus conteúdos Premium.</p>
+        <h2>Assinatura</h2>
         <div id="currentPlan" class="money-price">—</div>
         <form id="planForm" class="money-form">
           <div><label for="monthlyPrice">Preço mensal (€)</label><input id="monthlyPrice" type="number" min="0.50" max="500" step="0.01" placeholder="4,99" required></div>
           <button class="btn primary" type="submit">Guardar como rascunho</button>
         </form>
-        <p class="money-muted" style="margin-top:12px">O plano fica desativado e não será apresentado para compra até os pagamentos serem configurados e validados por um adulto responsável.</p>
-      </section>
+        </section>
       <section class="panel money-wide">
-        <h2>Preços das publicações Premium</h2>
-        <p>Altera aqui o preço de compra individual de cada publicação. Os valores ficam guardados como rascunho; não são cobrados pagamentos.</p>
+        <h2>Publicações Premium</h2>
         <div id="premiumPostPrices" class="money-list"><div class="money-muted">A carregar publicações…</div></div>
       </section>
       <section class="panel">
-        <h2>As minhas compras</h2>
-        <p>Publicações que desbloqueaste através de compra individual.</p>
+        <h2>Compras</h2>
         <div id="purchaseList" class="money-list"><div class="money-muted">A carregar…</div></div>
       </section>
       <section class="panel">
-        <h2>As minhas assinaturas</h2>
-        <p>Acesso mensal aos conteúdos dos criadores que segues.</p>
+        <h2>Assinaturas</h2>
         <div id="subscriptionList" class="money-list"><div class="money-muted">A carregar…</div></div>
       </section>
       <section class="panel">
-        <h2>As minhas vendas</h2>
-        <p>Compras individuais das tuas publicações.</p>
+        <h2>Vendas</h2>
         <div id="salesList" class="money-list"><div class="money-muted">A carregar…</div></div>
       </section>
       <section class="panel">
-        <h2>Os meus subscritores</h2>
-        <p>Assinaturas mensais associadas ao teu perfil.</p>
+        <h2>Subscritores</h2>
         <div id="creatorSubscriptionList" class="money-list"><div class="money-muted">A carregar…</div></div>
       </section>
     </div>
   </main>
 </div>
-<footer class="footer">VibeHub · Monetização segura</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase.js"></script>
 <script src="js/navigation.js"></script>
 <script src="js/glass-nav.js?v=20261210-authstate1"></script>
-<script src="js/monetizacao.js?v=20261210-buttons-fix1"></script>
+<script src="js/monetizacao.js?v=20261211-clean-money-chat-media1"></script>
 </body>
 </html>
