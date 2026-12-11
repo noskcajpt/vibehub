@@ -2588,6 +2588,12 @@ function takeChatPhoto(){
 
 function selectChatMedia(input){
   const file=input?.files?.[0]||null;
+  if(file&&file.size>500*1024*1024){
+    showToast("O ficheiro deve ter no máximo 500 MB.");
+    input.value="";
+    selectedChatFile=null;
+    return;
+  }
   selectedChatFile=file;
   const label=document.getElementById("chatSelectedFile");
   if(label){
@@ -2623,6 +2629,7 @@ async function sendChat(event){
     let media_type=null;
 
     if(selectedChatFile){
+      if(selectedChatFile.size>500*1024*1024){showToast("O ficheiro deve ter no máximo 500 MB.");return;}
       const safeName=selectedChatFile.name.replace(/[^a-zA-Z0-9._-]/g,"_");
       const path=`${currentUser.id}/${selectedChatUser.id}/chat-${Date.now()}-${safeName}`;
       const {error:uploadError}=await supabaseClient.storage
