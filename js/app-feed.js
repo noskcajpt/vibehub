@@ -1082,27 +1082,25 @@ function profileHTML(){
 }
 
 function createPostHTML(mode=null){
-  const mediaOnly=mode==="media";
-  const textOnly=mode==="text";
   return `
-    <div class="modal-head"><h2>${mediaOnly?"Criar Post":textOnly?"Publicar Texto":"Criar publicação"}</h2><button class="close" onclick="closeModal()">×</button></div>
-    <form onsubmit="createPost(event)">
-      ${!mediaOnly?`<div class="form-group"><label>Texto</label><textarea id="postTitle" maxlength="2000" rows="4" placeholder="O que queres escrever?" ${textOnly?"required":""}></textarea></div>`:`<div class="form-group"><label>Nome da publicação</label><input id="postTitle" type="text" maxlength="120" placeholder="Dá um nome ao teu vídeo ou publicação"></div>`}
-      ${!textOnly?`<div class="form-group">
-        <label>Foto ou vídeo</label>
-        <label class="media-picker" for="postMediaFile">Adicionar foto ou vídeo</label>
-        <input id="postMediaFile" type="file" accept="image/*,video/*" hidden onchange="showSelectedMedia(this)">
-        <div id="postMediaName" class="media-name">Nenhum ficheiro selecionado</div>
-      </div>`:""}
-      ${mediaOnly?`<div class="form-group"><label>Tipo</label><select id="postAccess" onchange="togglePostPrice()"><option value="free">Público</option><option value="premium">Premium · exclusivo</option></select></div>
-      <div id="postPriceGroup" class="form-group" style="display:none">
-        <label>Preço da compra individual (€)</label>
-        <input id="postPrice" type="number" min="0.50" max="500" step="0.01" placeholder="4,99">
-        <small style="color:var(--muted)">A assinatura mensal do teu perfil será configurada separadamente.</small>
-      </div>`:""}
-      <div id="postMsg" class="msg"></div>
-      <div class="form-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn primary" type="submit">Publicar</button></div>
-    </form>`;
+    <div class="create-composer">
+      <div class="create-composer-head">
+        <div><span class="create-kicker">VIBEHUB · NOVA PUBLICAÇÃO</span><h2>Criar post</h2></div>
+        <button class="close" type="button" onclick="closeModal()" aria-label="Fechar">×</button>
+      </div>
+      <form class="create-composer-form" onsubmit="createPost(event)">
+        <textarea id="postTitle" maxlength="2000" rows="7" placeholder="O que queres partilhar? Escreve ou cola aqui a tua publicação…" aria-label="Texto da publicação"></textarea>
+        <div class="create-composer-bottom">
+          <label class="create-upload" for="postMediaFile" role="button">
+            <span class="create-upload-icon">＋</span><span>Carregar post</span>
+          </label>
+          <input id="postMediaFile" type="file" accept="image/*,video/*" hidden onchange="showSelectedMedia(this)">
+          <button class="btn primary create-submit" type="submit">Post</button>
+        </div>
+        <div id="postMediaName" class="create-file-name" aria-live="polite"></div>
+        <div id="postMsg" class="msg" role="status"></div>
+      </form>
+    </div>`;
 }
 
 function mediaViewerHTML(post){
