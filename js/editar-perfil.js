@@ -5,6 +5,19 @@ const $=id=>document.getElementById(id);
 const msg=$("profileMessage");
 let user=null;
 const say=(text,error=false)=>{msg.textContent=text;msg.style.color=error?"#ff8c97":"";};
+
+$("avatarFile").addEventListener("change",()=>{
+ const file=$("avatarFile").files?.[0];
+ if(!file)return;
+ if(!file.type.startsWith("image/")){say("Escolhe uma imagem válida.",true);$("avatarFile").value="";return;}
+ if(file.size>5*1024*1024){say("A imagem deve ter até 5 MB.",true);$("avatarFile").value="";return;}
+ $("avatarPreview").src=URL.createObjectURL(file);
+ $("avatarPreview").hidden=false;
+ const size=file.size>=1024*1024?(file.size/1024/1024).toFixed(1)+" MB":Math.max(1,Math.round(file.size/1024))+" KB";
+ $("avatarFileName").textContent="Imagem pronta · "+size;
+ say("");
+});
+
 async function init(){
  if(!db){say("Não foi possível ligar ao serviço.",true);return;}
  try{
@@ -15,6 +28,7 @@ async function init(){
   $("displayName").value=data.display_name||data.name||"";
   $("username").value=data.username||"";
   $("bio").value=data.bio||"";
+  if(data.avatar_url){$("avatarPreview").src=data.avatar_url;$("avatarPreview").hidden=false;$("avatarFileName").textContent="Foto de perfil atual";}
  }catch(error){say(error.message||"Não foi possível carregar o perfil.",true);}
 }
 $("profileForm").addEventListener("submit",async event=>{
