@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-PT" translate="no">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<meta name="google" content="notranslate"><meta name="theme-color" content="#0b0d10">
+<title>Publicações curtidas · VibeHub</title>
+<link rel="stylesheet" href="css/app.css?v=20261210-responsive-nav2">
+<link rel="stylesheet" href="css/redesign.css?v=20261211-liked-posts">
+<style>
+.vh-liked-page{width:100%;max-width:980px;margin:0 auto;padding:18px 14px 90px;box-sizing:border-box}
+.vh-liked-head{display:flex;align-items:center;gap:12px;margin:0 0 20px}
+.vh-liked-head h1{font-size:22px;margin:0;font-weight:800}
+.vh-liked-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.vh-liked-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.vh-liked-card{display:block;min-width:0;text-decoration:none;color:inherit}
+.vh-liked-media{position:relative;aspect-ratio:1/1;overflow:hidden;border-radius:8px;background:var(--card2)}
+.vh-liked-media>img,.vh-liked-media>video{display:block;width:100%;height:100%;object-fit:cover}
+.vh-liked-text{display:grid;place-items:center;width:100%;height:100%;padding:14px;box-sizing:border-box;text-align:center;overflow:hidden;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.vh-liked-overlay{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:22px 8px 8px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff}
+.vh-liked-avatar{display:grid;place-items:center;flex:0 0 23px;width:23px;height:23px;border-radius:50%;overflow:hidden;background:#292536;font-size:9px;font-weight:800}
+.vh-liked-avatar img{width:100%;height:100%;object-fit:cover}
+.vh-liked-name{font-size:10px;font-weight:750;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vh-liked-title{width:100%;font-size:10px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vh-liked-lock{position:absolute;top:7px;right:7px;padding:4px 7px;border-radius:20px;background:rgba(0,0,0,.68);color:#fff;font-size:10px}
+.vh-liked-empty{grid-column:1/-1;padding:55px 18px;text-align:center;color:var(--muted);font-size:14px}
+@media(min-width:700px){.vh-liked-grid{gap:10px}.vh-liked-media{border-radius:12px}.vh-liked-head h1{font-size:25px}}
+</style>
+</head>
+<body data-page="curtidas">
+<main class="vh-liked-page">
+<header class="vh-liked-head"><div><h1>Publicações curtidas</h1><p>Todas as publicações de que gostaste.</p></div></header>
+<section id="likedPostsGrid" class="vh-liked-grid"><div class="vh-liked-empty">A carregar…</div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script><script src="js/navigation.js"></script>
+<script src="js/glass-nav.js?v=20261211-liked-posts"></script>
+<script src="js/curtidas.js?v=20261211-liked-posts"></script>
+<script src="js/scroll-boundary.js?v=20261211-conditional-scroll"></script>
+</body></html>
