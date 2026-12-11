@@ -47,6 +47,33 @@
   overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;
  }
 }
+
+/* Correção do scroll do histórico de mensagens em telemóveis */
+@media(max-width:760px){
+ body[data-page="mensagens"] .wrap{
+  display:flex!important;flex-direction:column!important;
+ }
+ body[data-page="mensagens"] main.content{
+  flex:1 1 auto!important;height:calc(100dvh - 168px)!important;
+  min-height:0!important;max-height:calc(100dvh - 168px)!important;
+ }
+ body[data-page="mensagens"] .chat-layout.chat-open{
+  display:flex!important;flex:1 1 auto!important;
+  height:100%!important;min-height:0!important;max-height:100%!important;
+ }
+ body[data-page="mensagens"] .chat-layout.chat-open .chat-window{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  height:100%!important;min-height:0!important;max-height:100%!important;
+ }
+ body[data-page="mensagens"] #chatMessages.chat-messages{
+  display:flex!important;flex:1 1 auto!important;
+  width:100%!important;height:auto!important;min-height:0!important;
+  max-height:none!important;overflow-y:scroll!important;overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;
+  touch-action:pan-y!important;pointer-events:auto!important;
+ }
+}
+
 </style><link rel="stylesheet" href="css/redesign.css?v=20261211-smooth-motion">
 </head>
 <body data-page="mensagens">
@@ -54,6 +81,6 @@
 <main class="content">
 <div id="chatLayout" class="chat-layout"><section class="chat-list"><div id="peopleList" class="people"><div class="chat-empty">A carregar…</div></div></section><section id="chatWindow" class="chat-window" hidden><div id="chatHeader" class="chat-head">Seleciona uma pessoa</div><div id="chatMessages" class="chat-messages"><div class="chat-empty">Escolhe alguém na lista para abrir a conversa.</div></div><div id="selectedAttachment" class="selected-attachment" hidden></div><form id="messageForm" class="chat-compose"><label id="attachButton" class="attach-button" for="attachmentInput" role="button" tabindex="0" aria-label="Anexar foto ou vídeo" title="Anexar foto ou vídeo" aria-disabled="true" tabindex="-1">＋</label><input id="attachmentInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm" hidden><input id="messageInput" class="field" placeholder="Escreve uma mensagem…" maxlength="2000" autocomplete="off" disabled><button id="sendButton" class="btn primary" disabled>Enviar</button></form></section></div><p id="chatNotice" class="notice" hidden></p></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase.js"></script><script src="js/navigation.js"></script>
-<script src="js/glass-nav.js?v=20261211-icons-refined"></script><script src="js/mensagens.js?v=20261211-chat-loading-fix"></script>
+<script src="js/glass-nav.js?v=20261211-icons-refined"></script><script src="js/mensagens.js?v=20261211-chat-scroll-fix"></script>
 <script src="js/scroll-boundary.js?v=20261211-conditional-scroll"></script>
 </body></html>
