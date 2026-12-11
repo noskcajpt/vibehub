@@ -2156,10 +2156,12 @@ html body[data-page="home"] #feed.feed article.post-card.x-style-post > .post-co
 
 /* O contador do título só começa quando a própria zona do título entra no ecrã. */
 #feed article.post-card.media-post>.post-media>.post-title-overlay{
-  opacity:0!important;
-  visibility:hidden!important;
+  opacity:0;
+  visibility:hidden;
   animation:none!important;
 }
 #feed article.post-card.media-post>.post-media>.post-title-overlay.vh-title-visible{
+  opacity:1;
+  visibility:visible;
   animation:vhPostTitleSevenSeconds 7s ease forwards!important;
 }
