@@ -950,3 +950,74 @@ body[data-page="perfil"] .top,body[data-page="perfil"] .footer{display:none!impo
   color:#aaa4bb!important;font-size:9px!important;line-height:1.2!important;
 }
 .vh-glass-sidebar .vh-search:focus-within>.ic{color:#fff!important;background:linear-gradient(145deg,#9b72ff,#7044d8)!important}
+
+
+/* VibeHub — microinterações suaves e consistentes. */
+:root{--vh-motion-fast:150ms;--vh-motion:220ms;--vh-ease:cubic-bezier(.2,.75,.25,1)}
+button,a,[role="button"],input,textarea,select,
+.vh-item,.vh-search,.vh-home-nav-toggle,.post-card,.vh-profile-post,
+.story-item,.story,.profile-action,.action-btn{
+  -webkit-tap-highlight-color:transparent;
+}
+button,a,[role="button"],.vh-item,.vh-search,.vh-home-nav-toggle,
+.post-card,.vh-profile-post,.story-item,.story,.profile-action,.action-btn{
+  transition:transform var(--vh-motion) var(--vh-ease),
+    box-shadow var(--vh-motion) var(--vh-ease),
+    background-color var(--vh-motion) ease,
+    border-color var(--vh-motion) ease,
+    color var(--vh-motion) ease,
+    opacity var(--vh-motion) ease!important;
+}
+button:not(:disabled):hover,[role="button"]:not([aria-disabled="true"]):hover,
+.vh-home-nav-toggle:hover{
+  filter:brightness(1.08);
+}
+button:not(:disabled):active,[role="button"]:not([aria-disabled="true"]):active,
+.vh-home-nav-toggle:active{
+  transform:scale(.97)!important;
+}
+a:active,.vh-item:active{transform:scale(.985)}
+button:focus-visible,a:focus-visible,[role="button"]:focus-visible,
+input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid rgba(167,139,250,.85)!important;
+  outline-offset:3px!important;
+}
+.post-card,.vh-profile-post,.story-item,.story{
+  will-change:transform;
+}
+@media(hover:hover) and (pointer:fine){
+  .post-card:hover,.vh-profile-post:hover,.story-item:hover,.story:hover{
+    transform:translateY(-3px);
+    box-shadow:0 14px 34px rgba(0,0,0,.24);
+  }
+  .vh-item:hover{transform:translateX(3px)}
+  .vh-profile-post:hover>img,.vh-profile-post:hover>video{transform:scale(1.025)}
+}
+.vh-glass-sidebar .vh-search-results{
+  animation:vhSearchIn 180ms var(--vh-ease) both;
+  transform-origin:top center;
+}
+.vh-glass-sidebar .vh-search-result:hover{transform:translateX(3px)}
+.vh-glass-sidebar .vh-search-result:active{transform:scale(.985)}
+@keyframes vhSearchIn{
+  from{opacity:0;transform:translateY(-6px) scale(.99)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes vhSoftEnter{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:no-preference){
+  body[data-page="home"] .post-card,
+  body[data-page="perfil"] .vh-profile-post{
+    animation:vhSoftEnter 360ms var(--vh-ease) both;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
