@@ -2045,29 +2045,20 @@ async function postAction(type,postId){
 function premiumPurchaseHTML(data){
   const post=data?.post||{};
   const plan=data?.plan;
-  const amount=post.price!=null?`${Number(post.price).toFixed(2).replace(".",",")} €`:"Preço não definido";
-  const monthly=plan?`${Number(plan.monthly_price).toFixed(2).replace(".",",")} € / mês`:"Assinatura mensal ainda não configurada";
-  return `
-    <div class="modal-head"><h2>Aceder ao conteúdo</h2><button class="close" onclick="closeModal()">×</button></div>
-    <div class="panel" style="margin:0">
-      <strong>${esc(post.title||"Publicação Premium")}</strong>
-      <p style="color:var(--muted)">Criador: ${esc(post.creatorName||"Criador")}</p>
-      <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:14px">
-        <h3 style="margin:0 0 5px">Compra individual</h3>
-        <p style="margin:0 0 10px;color:var(--muted)">Desbloqueia esta publicação sem prazo de validade.</p>
-        <strong>${amount}</strong>
-        <button class="btn primary" style="width:100%;margin-top:10px" disabled>Comprar · pagamentos em preparação</button>
-      </div>
-      <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:14px">
-        <h3 style="margin:0 0 5px">Assinatura mensal</h3>
-        <p style="margin:0 0 10px;color:var(--muted)">Acede aos conteúdos Premium deste criador enquanto a assinatura estiver ativa.</p>
-        <strong>${monthly}</strong>
-        <button class="btn" style="width:100%;margin-top:10px" disabled>${plan?"Assinar · pagamentos em preparação":"Plano mensal indisponível"}</button>
-      </div>
-      <p class="msg" style="margin-top:14px">Os pagamentos reais ainda não estão ativos. Nenhuma compra será cobrada nesta fase.</p>
-    </div>`;
+  const amount=post.price!=null?Number(post.price).toFixed(2).replace(".",",")+" €":"—";
+  const monthly=plan?Number(plan.monthly_price).toFixed(2).replace(".",",")+" € / mês":"Indisponível";
+  const name=post.creatorName||"Criador";
+  const username=post.creatorUsername?"@"+String(post.creatorUsername).replace(/^@/,""):"Criador Premium";
+  const avatar=post.avatar_url?'<img src="'+esc(post.avatar_url)+'" alt="">':initials(name);
+  return '<div class="premium-access">'+
+    '<div class="premium-access-top"><div><span class="premium-access-label">VIBEHUB · PREMIUM</span><h2>Aceder ao conteúdo</h2></div><button class="close" onclick="closeModal()" aria-label="Fechar">×</button></div>'+
+    '<div class="premium-access-post"><span class="premium-access-lock">✦</span><div class="premium-access-post-info"><span>PUBLICAÇÃO PREMIUM</span><strong>'+esc(post.title||"Conteúdo exclusivo")+'</strong></div></div>'+
+    '<div class="premium-access-creator"><div class="premium-access-avatar">'+avatar+'</div><div class="premium-access-creator-info"><strong>'+esc(name)+'</strong><span>'+esc(username)+'</span></div><span class="premium-access-creator-tag">CRIADOR</span></div>'+
+    '<div class="premium-access-options">'+
+      '<div class="premium-access-option"><div class="premium-access-option-info"><span>COMPRA ÚNICA</span><strong>'+amount+'</strong></div><button class="btn primary" disabled>Comprar</button></div>'+
+      '<div class="premium-access-option"><div class="premium-access-option-info"><span>ASSINATURA MENSAL</span><strong>'+monthly+'</strong></div><button class="btn" disabled>Assinar</button></div>'+
+    '</div><div class="premium-access-note">Pagamentos brevemente disponíveis</div></div>';
 }
-
 /* =========================
    NOTIFICAÇÕES
 ========================= */
