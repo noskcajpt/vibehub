@@ -2846,37 +2846,23 @@ function renderStories(){
   const bar=document.getElementById("storiesBar");
   if(!bar||!currentUser)return;
   const groups=new Map();
-  stories.forEach(story=>{
-    const key=String(story.user_id);
-    if(!groups.has(key))groups.set(key,[]);
-    groups.get(key).push(story);
-  });
+  stories.forEach(story=>{const key=String(story.user_id);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(story);});
+  const viewed=readVhSet(VH_VIEWED_STORIES_KEY());
   const ownProfile=currentProfile||{};
   const ownName=ownProfile.display_name||ownProfile.name||ownProfile.username||"O teu story";
-  const ownAvatar=ownProfile.avatar_url
-    ? '<img src="'+esc(ownProfile.avatar_url)+'" alt="">'
-    : esc(initials(ownName));
-  const ownButton='<button class="story-item story-add" type="button" onclick="openCreateStory()" aria-label="Adicionar Story">'+
-    '<span class="story-ring"><span class="story-avatar">'+ownAvatar+'</span><span class="story-plus">+</span></span>'+
-    '<span class="story-name">O teu story</span></button>';
-  const people=[...groups.entries()]
-    .filter(([id])=>id!==String(currentUser.id))
-    .map(([id,items])=>({id,items,first:items[0]}));
+  const ownAvatar=ownProfile.avatar_url?'<img src="'+esc(ownProfile.avatar_url)+'" alt="">':esc(initials(ownName));
+  const ownButton='<button class="story-item story-add" type="button" onclick="openCreateStory()" aria-label="Adicionar Story"><span class="story-ring"><span class="story-avatar">'+ownAvatar+'</span><span class="story-plus">+</span></span><span class="story-name">O teu story</span></button>';
+  const people=[...groups.entries()].filter(([id])=>id!==String(currentUser.id)).map(([id,items])=>({id,items,first:items[0]}));
   const ownStories=groups.get(String(currentUser.id));
-  const ownView=ownStories?.length
-    ? '<button class="story-item" type="button" onclick="openStoryViewer(\''+esc(currentUser.id)+'\')"><span class="story-ring"><span class="story-avatar">'+ownAvatar+'</span></span><span class="story-name">Tu</span></button>'
-    : "";
+  const ownUnseen=(ownStories||[]).some(item=>!viewed.has(String(item.id)));
+  const ownView=ownStories?.length?'<button class="story-item" type="button" onclick="openStoryViewer(\''+esc(currentUser.id)+'\')"><span class="story-ring '+(ownUnseen?'':'story-seen')+'"><span class="story-avatar">'+ownAvatar+'</span></span><span class="story-name">Tu</span></button>':"";
   bar.innerHTML=ownButton+ownView+people.map(group=>{
     const item=group.first;
-    const avatar=item.avatar_url
-      ? '<img src="'+esc(item.avatar_url)+'" alt="">'
-      : esc(initials(item.creatorName));
-    return '<button class="story-item" type="button" onclick="openStoryViewer(\''+esc(group.id)+'\')">'+
-      '<span class="story-ring"><span class="story-avatar">'+avatar+'</span></span>'+
-      '<span class="story-name">'+esc(item.creatorName)+'</span></button>';
+    const unseen=group.items.some(story=>!viewed.has(String(story.id)));
+    const avatar=item.avatar_url?'<img src="'+esc(item.avatar_url)+'" alt="">':esc(initials(item.creatorName));
+    return '<button class="story-item" type="button" onclick="openStoryViewer(\''+esc(group.id)+'\')"><span class="story-ring '+(unseen?'':'story-seen')+'"><span class="story-avatar">'+avatar+'</span></span><span class="story-name">'+esc(item.creatorName)+'</span></button>';
   }).join("");
 }
-
 function openCreateStory(){
   if(!currentUser){openModal("login");return;}
   openModal("storyCreate");
@@ -2986,6 +2972,8 @@ function storyViewerHTML(data){
   const index=Math.max(0,Math.min(Number(data?.index)||0,group.length-1));
   const story=group[index];
   if(!story)return '<div class="empty">Este Story já não está disponível.</div>';
+  markVhSeen(VH_VIEWED_STORIES_KEY(),story.id);
+  renderStories();
   const avatar=story.avatar_url
     ? '<img src="'+esc(story.avatar_url)+'" alt="">'
     : esc(initials(story.creatorName));
