@@ -1481,3 +1481,7 @@ html body[data-page="mensagens"] #chatLayout > .chat-window[hidden]{
 .vh-login-signup{text-align:center;color:var(--muted);font-size:13px;padding-top:5px}
 .vh-login-form .msg{margin:0}
 @media(max-width:480px){#modalCard:has(.vh-login){width:calc(100% - 20px)!important;padding:22px 18px!important;border-radius:20px!important}.vh-login-brand{margin-bottom:22px}}
+
+/* Stories já vistos ficam neutros até surgir uma publicação nova. */
+.story-ring.story-seen{background:var(--card2)!important;border:1px solid var(--border)!important}
+.story-ring.story-seen .story-avatar{border-color:var(--card)!important}
