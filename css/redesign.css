@@ -1485,3 +1485,23 @@ html body[data-page="mensagens"] #chatLayout > .chat-window[hidden]{
 /* Stories já vistos ficam neutros até surgir uma publicação nova. */
 .story-ring.story-seen{background:var(--card2)!important;border:1px solid var(--border)!important}
 .story-ring.story-seen .story-avatar{border-color:var(--card)!important}
+
+
+/* Seleção de mídia — cartões compactos e nomes legíveis */
+.create-upload,.media-picker,.vh-profile-file-picker{display:inline-flex!important;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 15px!important;border:1px solid rgba(167,139,250,.34)!important;border-radius:13px!important;background:linear-gradient(135deg,rgba(124,92,255,.19),rgba(124,92,255,.07))!important;color:var(--text)!important;font-size:13px!important;font-weight:750!important;cursor:pointer;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.create-upload:active,.media-picker:active,.vh-profile-file-picker:active{transform:scale(.98)}
+.create-upload-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:rgba(167,139,250,.18);font-size:20px!important;line-height:1}
+.create-file-name,.media-name{display:inline-flex;align-items:center;gap:7px;max-width:100%;margin-top:8px;padding:7px 10px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.035);color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.vh-media-ready{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px;border:1px solid rgba(167,139,250,.22);border-radius:14px;background:rgba(124,92,255,.055)}
+.vh-media-ready[hidden]{display:none!important}
+.vh-media-ready-thumb{display:block;width:68px;height:68px;flex:0 0 68px;object-fit:cover;border-radius:10px;background:var(--card2)}
+.vh-media-ready-details{display:grid;gap:5px;min-width:0}
+.vh-media-ready-details strong{font-size:13px;color:var(--text)}
+.vh-media-ready-details span{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.avatar-upload .media-picker{margin:0}
+.avatar-upload-preview{flex:0 0 58px}
+.vh-profile-edit-file{display:grid;gap:9px}
+.vh-profile-edit-file input[type=file]{display:none}
+.vh-profile-edit-preview{display:flex;align-items:center;gap:12px;min-width:0;padding:10px;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.025)}
+.vh-profile-edit-preview img{width:62px;height:62px;flex:0 0 62px;object-fit:cover;border-radius:50%;background:var(--card2)}
+.vh-profile-edit-preview span{min-width:0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
