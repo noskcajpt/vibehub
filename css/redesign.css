@@ -1506,3 +1506,9 @@ html body[data-page="mensagens"] #chatLayout > .chat-window[hidden]{
 .vh-profile-edit-preview img[hidden]{display:none!important}
 .vh-profile-edit-preview img{width:62px;height:62px;flex:0 0 62px;object-fit:cover;border-radius:50%;background:var(--card2)}
 .vh-profile-edit-preview span{min-width:0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+
+
+/* Menu de opções nas publicações do próprio utilizador */
+body[data-page="home"] #feed .post-card-head{position:relative!important;overflow:visible!important;padding-right:42px!important}
+body[data-page="home"] #feed .post-owner-dots{position:absolute!important;right:5px!important;top:50%!important;transform:translateY(-50%)!important;width:34px!important;height:34px!important;z-index:20!important;border-radius:50%!important;background:rgba(25,25,32,.88)!important;border:1px solid rgba(255,255,255,.16)!important}
+body[data-page="home"] #feed .post-owner-menu{top:calc(50% + 20px)!important;right:5px!important;z-index:100!important}
