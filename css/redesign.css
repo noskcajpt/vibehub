@@ -1293,3 +1293,48 @@ html body[data-page="mensagens"] #chatMessages > .message-attachment{
     overflow-y:scroll!important;touch-action:pan-y!important;
   }
 }
+
+
+/* MENSAGENS — painel inteiro elevado e afastado da margem inferior do telemóvel.
+   Aplica-se tanto à lista de pessoas como à janela da conversa. */
+@media(max-width:760px){
+  html body[data-page="mensagens"]{
+    height:100%!important;min-height:0!important;overflow:hidden!important;
+  }
+  html body[data-page="mensagens"] .wrap{
+    display:flex!important;flex-direction:column!important;
+    width:100%!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+    margin:0!important;padding:56px 12px calc(112px + env(safe-area-inset-bottom))!important;
+    box-sizing:border-box!important;overflow:hidden!important;
+  }
+  html body[data-page="mensagens"] main.content{
+    display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+    width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+    margin:0!important;padding:0!important;box-sizing:border-box!important;overflow:hidden!important;
+  }
+  html body[data-page="mensagens"] #chatLayout,
+  html body[data-page="mensagens"] #chatLayout.chat-open{
+    display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+    width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+    margin:0!important;overflow:hidden!important;
+  }
+  html body[data-page="mensagens"] #chatLayout > .chat-list,
+  html body[data-page="mensagens"] #chatLayout > .chat-window,
+  html body[data-page="mensagens"] #chatLayout.chat-open > .chat-window{
+    display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+    width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+    margin:0!important;overflow:hidden!important;box-sizing:border-box!important;
+  }
+  html body[data-page="mensagens"] #peopleList,
+  html body[data-page="mensagens"] #chatMessages{
+    flex:1 1 0!important;height:auto!important;min-height:0!important;max-height:none!important;
+    overflow-y:auto!important;overflow-x:hidden!important;
+    -webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;
+  }
+  html body[data-page="mensagens"] .messages-list-head,
+  html body[data-page="mensagens"] #chatHeader,
+  html body[data-page="mensagens"] #selectedAttachment,
+  html body[data-page="mensagens"] #messageForm{
+    flex:0 0 auto!important;
+  }
+}
