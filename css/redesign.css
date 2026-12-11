@@ -1021,3 +1021,28 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
     transition-duration:.01ms!important;
   }
 }
+
+/* Modal compacto de acesso Premium */
+.premium-access{display:grid;gap:16px;padding:2px}
+.premium-access-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.premium-access-top h2{margin:4px 0 0;font-size:23px;letter-spacing:-.6px}
+.premium-access-label,.premium-access-post-info>span,.premium-access-option-info>span{display:block;color:#a98aff;font-size:10px;font-weight:800;letter-spacing:1.15px}
+.premium-access-post{display:flex;align-items:center;gap:12px;padding:15px;border:1px solid rgba(164,119,255,.2);border-radius:16px;background:linear-gradient(120deg,rgba(124,92,255,.16),rgba(124,92,255,.045))}
+.premium-access-lock{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:rgba(124,92,255,.2);color:#cbbaff;font-size:22px}
+.premium-access-post-info{min-width:0}
+.premium-access-post-info strong{display:block;margin-top:4px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.premium-access-creator{display:flex;align-items:center;gap:11px;padding:2px 1px}
+.premium-access-avatar{display:grid;place-items:center;overflow:hidden;flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:#29213b;color:#e3d8ff;font-weight:800}
+.premium-access-avatar img{width:100%;height:100%;object-fit:cover}
+.premium-access-creator-info{display:grid;gap:3px;min-width:0}
+.premium-access-creator-info strong{font-size:14px}
+.premium-access-creator-info span{color:var(--muted);font-size:12px}
+.premium-access-creator-tag{margin-left:auto;padding:6px 9px;border-radius:20px;background:rgba(124,92,255,.12);color:#bda8ff;font-size:9px;font-weight:800;letter-spacing:.7px}
+.premium-access-options{display:grid;gap:9px}
+.premium-access-option{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.025)}
+.premium-access-option-info{display:grid;gap:5px}
+.premium-access-option-info strong{font-size:17px}
+.premium-access-option .btn{min-width:94px;white-space:nowrap}
+.premium-access-option .btn:disabled{opacity:.55;cursor:not-allowed}
+.premium-access-note{text-align:center;color:var(--muted);font-size:11px}
+@media(max-width:420px){.premium-access{gap:13px}.premium-access-option{padding:11px}.premium-access-option-info strong{font-size:15px}.premium-access-top h2{font-size:21px}}
