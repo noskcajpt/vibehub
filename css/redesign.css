@@ -546,3 +546,41 @@ body[data-page="conversa"] .chat-head{position:sticky;top:0;z-index:2;padding:10
 body[data-page="conversa"] .chat-messages{height:auto!important;max-height:none!important;min-height:0!important;flex:1 1 auto!important;padding:16px 12px!important}
 body[data-page="conversa"] .chat-compose{padding:10px 8px calc(10px + env(safe-area-inset-bottom))!important;background:rgba(15,14,24,.96)!important}
 @media(max-width:680px){body[data-page="conversa"] .wrap{padding:0 6px!important}body[data-page="conversa"] .chat-window{height:calc(100dvh - env(safe-area-inset-top))!important}}
+
+/* Página de notificações — limpa, compacta e organizada */
+body[data-page="notificacoes"] .top,body[data-page="notificacoes"] .footer{display:none!important}
+body[data-page="notificacoes"] .wrap{width:100%!important;max-width:760px!important;margin:0 auto!important;padding:0 14px 24px!important}
+body[data-page="notificacoes"] .content{padding:calc(8px + env(safe-area-inset-top)) 0 0!important;margin:0!important}
+body[data-page="notificacoes"] .notifications-page{width:100%;min-height:calc(100dvh - 8px);padding:0!important}
+body[data-page="notificacoes"] .notifications-toolbar{display:flex;align-items:center;justify-content:space-between;min-height:42px;margin:0 0 10px;padding:0 2px}
+body[data-page="notificacoes"] .notifications-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:linear-gradient(145deg,#8b5cf633,#8b5cf610);color:#c4b5fd;font-size:23px}
+body[data-page="notificacoes"] .notifications-read-all{border:1px solid rgba(167,139,250,.25)!important;border-radius:999px!important;background:rgba(139,92,246,.12)!important;color:#d7caff!important;padding:9px 14px!important;font-size:12px!important;font-weight:750!important;cursor:pointer}
+body[data-page="notificacoes"] .notifications-read-all:disabled{opacity:.45;cursor:default}
+body[data-page="notificacoes"] .notifications-list{display:flex;flex-direction:column;gap:8px;margin:0!important}
+body[data-page="notificacoes"] .notification-card{position:relative;display:flex;align-items:center;gap:13px;min-width:0;padding:14px 13px;border:1px solid rgba(255,255,255,.065);border-radius:16px;background:linear-gradient(115deg,rgba(26,24,39,.88),rgba(17,17,27,.88));transition:background .18s ease,border-color .18s ease}
+body[data-page="notificacoes"] .notification-card.is-unread{border-color:rgba(167,139,250,.28);background:linear-gradient(115deg,rgba(88,63,142,.18),rgba(20,19,32,.96))}
+body[data-page="notificacoes"] .notification-card-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:14px;background:rgba(167,139,250,.12);color:#c4b5fd;font-size:20px;font-weight:800}
+body[data-page="notificacoes"] .notification-card-icon.comment{background:rgba(96,165,250,.13);color:#93c5fd}
+body[data-page="notificacoes"] .notification-card-icon.message{background:rgba(45,212,191,.12);color:#5eead4}
+body[data-page="notificacoes"] .notification-card-icon.follow{background:rgba(74,222,128,.12);color:#86efac}
+body[data-page="notificacoes"] .notification-card-icon.like{background:rgba(251,113,133,.12);color:#fda4af}
+body[data-page="notificacoes"] .notification-card-body{flex:1;min-width:0}
+body[data-page="notificacoes"] .notification-card-text{color:var(--text);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+body[data-page="notificacoes"] .notification-card-body time{display:block;margin-top:5px;color:var(--muted);font-size:11px}
+body[data-page="notificacoes"] .notification-unread-dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#a78bfa;box-shadow:0 0 12px #a78bfa66}
+body[data-page="notificacoes"] .notifications-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:48vh;padding:30px 18px;text-align:center;color:var(--muted)}
+body[data-page="notificacoes"] .notifications-empty-icon{display:grid;place-items:center;width:58px;height:58px;margin-bottom:5px;border:1px solid rgba(167,139,250,.22);border-radius:20px;background:rgba(139,92,246,.1);color:#c4b5fd;font-size:30px}
+body[data-page="notificacoes"] .notifications-empty strong{color:var(--text);font-size:17px}
+body[data-page="notificacoes"] .notifications-empty span:last-child{font-size:13px}
+body[data-page="notificacoes"] .notifications-loading{display:grid;place-items:center;min-height:35vh}
+body[data-page="notificacoes"] .notifications-loader{width:24px;height:24px;border:2px solid rgba(167,139,250,.2);border-top-color:#a78bfa;border-radius:50%;animation:vh-notifications-spin .8s linear infinite}
+@keyframes vh-notifications-spin{to{transform:rotate(360deg)}}
+body[data-page="notificacoes"] .notifications-message{min-height:20px;margin-top:10px;color:var(--muted);font-size:12px}
+@media(max-width:600px){
+ body[data-page="notificacoes"] .wrap{padding:0 9px 14px!important}
+ body[data-page="notificacoes"] .content{padding-top:calc(3px + env(safe-area-inset-top))!important}
+ body[data-page="notificacoes"] .notifications-toolbar{min-height:38px;margin-bottom:8px}
+ body[data-page="notificacoes"] .notification-card{gap:11px;padding:12px 10px;border-radius:14px}
+ body[data-page="notificacoes"] .notification-card-icon{width:39px;height:39px;flex-basis:39px;border-radius:12px}
+ body[data-page="notificacoes"] .notification-card-text{font-size:13px}
+}
