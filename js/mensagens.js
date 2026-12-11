@@ -72,14 +72,17 @@ async function loadChat(){
 }
 $("peopleList").addEventListener("click",e=>{
  const row=e.target.closest("[data-person]");if(!row)return;
- selected=people.find(p=>String(p.id)===String(row.dataset.person))||null;
- $("chatWindow").hidden=!selected;
- $("chatLayout").classList.toggle("chat-open",!!selected);
- renderPeople();loadChat();
+ const personId=String(row.dataset.person||"");
+ if(!personId)return;
+ window.location.href="conversa.html?id="+encodeURIComponent(personId);
 });
 $("chatHeader").addEventListener("click",e=>{
  const back=e.target.closest("#backToPeople");
  if(!back)return;
+ if(new URLSearchParams(window.location.search).has("id")){
+  window.location.href="mensagens.html";
+  return;
+ }
  selected=null;
  $("chatWindow").hidden=true;
  $("chatLayout").classList.remove("chat-open");
@@ -178,7 +181,23 @@ async function init(){
  if(!db){$("peopleList").innerHTML='<div class="chat-empty">Sem ligação à base de dados.</div>';notice("Verifica a configuração do Supabase.",true);return;}
  const session=await window.vibeSession();user=session?.user||null;
  if(!user){$("peopleList").innerHTML='<div class="chat-empty">Inicia sessão para consultar as tuas mensagens.<br><br><a class="btn primary" href="index.html">Abrir VibeHub</a></div>';return;}
- await loadPeople();
+ const conversationId=new URLSearchParams(window.location.search).get("id");
+ if(conversationId){
+  const profile=await db.from("profiles").select("id,display_name,name,username,avatar_url").eq("id",conversationId).maybeSingle();
+  if(profile.error||!profile.data){
+   $("peopleList").innerHTML="";
+   $("chatWindow").hidden=false;
+   $("chatMessages").innerHTML='<div class="chat-empty">Não foi possível encontrar esta pessoa.</div>';
+   $("chatHeader").innerHTML='<button type="button" class="chat-back" id="backToPeople">← Voltar</button>';
+  }else{
+   selected=profile.data;
+   $("chatWindow").hidden=false;
+   $("chatLayout").classList.add("chat-open");
+   await loadChat();
+  }
+ }else{
+  await loadPeople();
+ }
  setupRealtime();
  // Ao entrar na área de mensagens, limpa o aviso das mensagens novas.
  const cleared=await db.from("notifications").update({is_read:true})
