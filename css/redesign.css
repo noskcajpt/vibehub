@@ -1724,3 +1724,69 @@ html body[data-page="home"] #feed.feed>.post-card .post-media video{
     max-height:78vh!important;
   }
 }
+
+
+/* AJUSTE DEFINITIVO — mídia alinhada exatamente ao contorno do cartão */
+html body[data-page="home"] #feed.feed>.post-card{
+  padding:0!important;
+  overflow:hidden!important;
+  border-radius:17px!important;
+  box-sizing:border-box!important;
+}
+html body[data-page="home"] #feed.feed>.post-card>.post-card-head{
+  width:100%!important;
+  box-sizing:border-box!important;
+  padding:13px 14px 10px!important;
+}
+html body[data-page="home"] #feed.feed>.post-card>.post-content{
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  padding:0!important;
+  margin:0!important;
+  overflow:visible!important;
+}
+html body[data-page="home"] #feed.feed>.post-card .post-media{
+  position:relative!important;
+  inset:auto!important;
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  background:#08090d!important;
+}
+html body[data-page="home"] #feed.feed>.post-card .post-media>img,
+html body[data-page="home"] #feed.feed>.post-card .post-media>video{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  object-fit:contain!important;
+  box-sizing:border-box!important;
+}
+html body[data-page="home"] #feed.feed>.post-card .post-content>.post-caption{
+  box-sizing:border-box!important;
+  padding:12px 14px 0!important;
+  margin:0!important;
+}
+html body[data-page="home"] #feed.feed>.post-card .post-content>.post-caption-footer{
+  box-sizing:border-box!important;
+  padding:0 14px!important;
+}
+html body[data-page="home"] #feed.feed>.post-card .post-content>.actions{
+  box-sizing:border-box!important;
+  padding-left:14px!important;
+  padding-right:14px!important;
+}
