@@ -3,7 +3,7 @@
 const db=window.vibeSupabase;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let channel=null, refreshTimer=null, loading=false;
+let channel=null, refreshTimer=null, loading=false, latestData={profiles:[],posts:[],likes:[],follows:[]};
 const SUPABASE_HOST="nxurfosepxatjsbfqnks.supabase.co";
 function mediaUrl(value){
   try{
@@ -18,15 +18,18 @@ function initials(value){
 }
 function profileName(p){return p.display_name||p.name||p.username||"Utilizador";}
 function render(profiles,posts,likes,follows){
+  latestData={profiles,posts,likes,follows};
+  const query=String(document.getElementById("exploreSearch")?.value||"").trim().toLocaleLowerCase("pt-PT");
   const counts={};
   (likes||[]).forEach(row=>{const id=String(row.post_id||"");if(id)counts[id]=(counts[id]||0)+1;});
   const followerCounts={};
   (follows||[]).forEach(row=>{const id=String(row.following_id||"");if(id)followerCounts[id]=(followerCounts[id]||0)+1;});
   const byId=new Map((profiles||[]).map(p=>[String(p.id),p]));
-  const topProfiles=[...(profiles||[])].sort((a,b)=>(followerCounts[String(b.id)]||0)-(followerCounts[String(a.id)]||0)).slice(0,3);
+  const topProfiles=[...(profiles||[])].filter(p=>!query||`${profileName(p)} ${p.username||""}`.toLocaleLowerCase("pt-PT").includes(query)).sort((a,b)=>(followerCounts[String(b.id)]||0)-(followerCounts[String(a.id)]||0)).slice(0,query?30:3);
   const topPosts=[...(posts||[])].filter(p=>p.access_type!=="premium"&&p.access_type!=="exclusive")
     .map(p=>({...p,_likes:counts[String(p.id)]||0,_profile:byId.get(String(p.creator_id))||{}}))
-    .sort((a,b)=>b._likes-a._likes||new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,5);
+    .filter(p=>!query||`${p.title||""} ${p.description||""} ${p._profile.display_name||""} ${p._profile.name||""} ${p._profile.username||""}`.toLocaleLowerCase("pt-PT").includes(query))
+    .sort((a,b)=>b._likes-a._likes||new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,query?30:5);
   $("exploreProfiles").innerHTML=topProfiles.length?topProfiles.map(p=>{
     const name=profileName(p),url=mediaUrl(p.avatar_url);
     return '<a class="vh-explore-profile" href="perfil.html?id='+encodeURIComponent(p.id)+'" aria-label="Abrir perfil de '+esc(name)+'"><span class="vh-explore-profile-avatar">'+(url?'<img src="'+esc(url)+'" alt="">':esc(initials(name)))+'</span><span class="vh-explore-profile-name">'+esc(name)+'</span><span class="vh-explore-profile-count">'+(followerCounts[String(p.id)]||0).toLocaleString("pt-PT")+' seguidores</span></a>';
@@ -38,8 +41,9 @@ function render(profiles,posts,likes,follows){
     const creator=profileName(p._profile);
     return '<a class="vh-explore-post vh-explore-post-'+(i+1)+'" href="index.html?post='+encodeURIComponent(p.id)+'" aria-label="Ver publicação de '+esc(creator)+'">'+media+'<span class="vh-explore-post-shade"></span><span class="vh-explore-post-meta"><strong>'+esc(creator)+'</strong><span>♥ '+p._likes.toLocaleString("pt-PT")+'</span></span></a>';
   }).join(""):'<div class="vh-explore-empty">Ainda não existem publicações populares.</div>';
-  $("exploreNotice").textContent="";
+  $("exploreNotice").textContent=query?`Resultados da pesquisa para: ${query}`:"";
 }
+window.vhFilterExplore=function(){if(latestData.profiles.length||latestData.posts.length)render(latestData.profiles,latestData.posts,latestData.likes,latestData.follows);};
 async function load(){
   if(loading||!db)return;loading=true;
   try{
