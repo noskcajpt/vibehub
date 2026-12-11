@@ -896,7 +896,6 @@ function renderExplore(){
     .sort((a,b)=>Number(b.likeCount||0)-Number(a.likeCount||0) || new Date(b.created_at||0)-new Date(a.created_at||0))
     .slice(0,5);
   const topCreators=[...creators]
-    .filter(c=>String(c.id)!==String(currentUser?.id||""))
     .filter(c=>!query || `${c.display_name||c.name||""} ${c.username||""}`.toLowerCase().includes(query))
     .sort((a,b)=>Number(b.followerCount||0)-Number(a.followerCount||0))
     .slice(0,3);
