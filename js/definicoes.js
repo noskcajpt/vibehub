@@ -69,10 +69,19 @@ $("mfaEnableBtn").addEventListener("click",async()=>{
  }catch(e){msg("mfaMessage","Não foi possível iniciar a configuração. Tenta novamente mais tarde.");}
  finally{button.disabled=false;button.textContent="Ativar verificação em dois passos";}
 });
+function getOtpAuthUri(){
+ const secret=pendingFactor?.totp?.secret;if(!secret)return "";
+ const label=encodeURIComponent("VibeHub:"+(user?.email||"conta"));
+ return "otpauth://totp/"+label+"?secret="+encodeURIComponent(secret)+"&issuer="+encodeURIComponent("VibeHub")+"&algorithm=SHA1&digits=6&period=30";
+}
 $("mfaCopySecret").addEventListener("click",async()=>{
  const secret=pendingFactor?.totp?.secret;if(!secret)return;
- try{await navigator.clipboard.writeText(secret);msg("mfaMessage","Chave copiada. Mantém-na privada e não a partilhes.");}
- catch(_){msg("mfaMessage","Não foi possível copiar automaticamente. Podes introduzir a chave manualmente na aplicação.");}
+ try{await navigator.clipboard.writeText(secret);msg("mfaMessage","Chave copiada. Na aplicação autenticadora, escolhe adicionar conta por chave de configuração e cola-a. Mantém-na privada.");}
+ catch(_){msg("mfaMessage","Copia a chave apresentada e escolhe adicionar conta por chave de configuração na aplicação autenticadora.");}
+});
+$("mfaOpenApp").addEventListener("click",()=>{
+ const uri=getOtpAuthUri();if(!uri)return;
+ window.location.href=uri;
 });
 $("mfaCode").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,6);});
 $("mfaVerifyForm").addEventListener("submit",async e=>{
