@@ -2228,20 +2228,6 @@ async function toggleFollowProfile(id){
       if(r.error)throw r.error;
     }
 
-    let profile=null;
-    if(currentModal?.type==="creator" && currentModal?.data &&
-       String(currentModal.data.id)===String(id)){
-      profile=currentModal.data;
-    }else{
-      profile=creators.find(x=>String(x.id)===String(id)) || null;
-    }
-
-    if(profile){
-      profile._isFollowing=!following;
-      profile._stats=await getProfileStats(id);
-      openModal("creator",profile);
-    }
-
     await Promise.all([carregarCriadores(),carregarPessoasOnline()]);
     showToast(following ? "Deixaste de seguir este utilizador." : "Agora segues este utilizador.");
   }catch(e){
