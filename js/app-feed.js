@@ -1041,8 +1041,7 @@ async function getProfileStats(userId){
 
 async function openMyProfile(){
   if(!currentUser){openModal("login");return;}
-  if(currentProfile){ currentProfile._stats=await getProfileStats(currentUser.id); }
-  openModal("profile");
+  location.href="perfil.html";
 }
 
 function profileHTML(){
