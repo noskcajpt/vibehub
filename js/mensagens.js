@@ -61,7 +61,7 @@ function displayMessage(m){
 }
 async function loadChat(){
  if(!selected)return;
- $("chatHeader").innerHTML='<a class="chat-profile-link" href="perfil.html?id='+encodeURIComponent(selected.id)+'" aria-label="Abrir perfil de '+esc(name(selected))+'"><span class="avatar">'+avatar(selected)+'</span><span class="chat-profile-meta"><strong class="chat-person-name">'+esc(name(selected))+'</strong><small>Ver perfil</small></span></a>';
+ $("chatHeader").innerHTML='<a class="chat-back-arrow" href="mensagens.html" aria-label="Voltar às mensagens">‹</a><a class="chat-profile-link" href="perfil.html?id='+encodeURIComponent(selected.id)+'" aria-label="Abrir perfil de '+esc(name(selected))+'"><span class="avatar">'+avatar(selected)+'</span><span class="chat-profile-meta"><strong class="chat-person-name">'+esc(name(selected))+'</strong><small>Ver perfil</small></span></a>';
  $("messageInput").disabled=false;$("sendButton").disabled=false;$("photoButton").disabled=false;$("videoButton").disabled=false;
  $("chatMessages").innerHTML='<div class="chat-empty">A carregar mensagens…</div>';
  const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:true}).limit(100);
@@ -171,7 +171,7 @@ async function init(){
    $("peopleList").innerHTML="";
    $("chatWindow").hidden=false;
    $("chatMessages").innerHTML='<div class="chat-empty">Não foi possível encontrar esta pessoa.</div>';
- $("chatHeader").innerHTML='<a class="chat-profile-link" href="perfil.html?id='+encodeURIComponent(selected.id)+'" aria-label="Abrir perfil de '+esc(name(selected))+'"><span class="avatar">'+avatar(selected)+'</span><span class="chat-profile-meta"><strong class="chat-person-name">'+esc(name(selected))+'</strong><small>Ver perfil</small></span></a>';
+ $("chatHeader").innerHTML='<a class="chat-back-arrow" href="mensagens.html" aria-label="Voltar às mensagens">‹</a><span class="chat-profile-unavailable">Conversa</span>';
   }else{
    selected=profile.data;
    $("chatWindow").hidden=false;
