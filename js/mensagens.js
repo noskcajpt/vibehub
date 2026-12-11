@@ -44,12 +44,42 @@ function safeAttachmentURL(value){
   return url.href;
  }catch{return "";}
 }
-function displayMessage(m){
+function safePublicPostURL(value){
+ try{
+  const url=new URL(String(value||""));
+  if(url.protocol!=="https:"||url.hostname!=="nxurfosepxatjsbfqnks.supabase.co")return "";
+  if(!url.pathname.startsWith("/storage/v1/object/public/media/"))return "";
+  return url.href;
+ }catch{return "";}
+}
+function sharedPostCard(post,creator,fallbackMessage){
+ if(!post){
+  const fallback=safePublicPostURL(fallbackMessage?.media_url);
+  const video=fallbackMessage?.media_type==="video";
+  const media=fallback?(video?'<video controls playsinline preload="metadata" src="'+esc(fallback)+'"></video>':'<img loading="lazy" src="'+esc(fallback)+'" alt="Publicação partilhada">'):'';
+  return '<div class="shared-post-card"><div class="shared-post-label">PUBLICAÇÃO PARTILHADA</div>'+(media?'<div class="shared-post-media">'+media+'</div>':'<div class="shared-post-unavailable">Esta publicação já não está disponível.</div>')+'</div>';
+ }
+ const premium=post.access_type==="premium"||post.access_type==="exclusive";
+ const mediaUrl=safePublicPostURL(premium?post.preview_url:post.media_url);
+ const isVideo=post.media_type==="video"&&!premium;
+ const media=mediaUrl
+  ? '<div class="shared-post-media">'+(isVideo?'<video controls playsinline preload="metadata" src="'+esc(mediaUrl)+'"></video>':'<img loading="lazy" src="'+esc(mediaUrl)+'" alt="'+esc(post.title||"Publicação")+'">')+'</div>'
+  : premium?'<div class="shared-post-premium">🔒 Conteúdo Premium</div>':'';
+ const creatorName=creator?(creator.display_name||creator.name||creator.username||"Criador"):"VibeHub";
+ const creatorHandle=creator?.username?"@"+String(creator.username).replace(/^@/,""):"";
+ return '<div class="shared-post-card"><div class="shared-post-label">PUBLICAÇÃO PARTILHADA</div><div class="shared-post-author">'+esc(creatorName)+(creatorHandle?' <span>'+esc(creatorHandle)+'</span>':'')+'</div>'+(post.title?'<strong class="shared-post-title">'+esc(post.title)+'</strong>':'')+(post.description?'<div class="shared-post-description">'+esc(post.description)+'</div>':'')+media+(premium?'<div class="shared-post-premium-note">Conteúdo exclusivo do criador</div>':'')+'</div>';
+}
+function displayMessage(m,sharedPosts,sharedCreators){
  const mine=String(m.sender_id)===String(user.id);
  const raw=String(m.content||"");
- const shared=/^__VIBEHUB_POST__/.test(raw);
+ const match=raw.match(/^__VIBEHUB_POST__(.+)$/);
  const mediaMarker=/^__VIBEHUB_MEDIA__/.test(raw);
- const body=shared?"Publicação partilhada":mediaMarker?"":raw;
+ if(match){
+  const post=sharedPosts.get(String(match[1]));
+  const creator=post?sharedCreators.get(String(post.creator_id)):null;
+  return '<article class="bubble '+(mine?"me":"")+'">'+sharedPostCard(post,creator,m)+'<time>'+esc(stamp(m.created_at))+'</time></article>';
+ }
+ const body=mediaMarker?"":raw;
  let media="";
  if(m.media_url){
   const url=safeAttachmentURL(m.media_url);
@@ -66,8 +96,24 @@ async function loadChat(){
  $("chatMessages").innerHTML='<div class="chat-empty">A carregar mensagens…</div>';
  const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:true}).limit(100);
  if(error){$("chatMessages").innerHTML='<div class="chat-empty">Não foi possível abrir esta conversa. '+esc(error.message)+'</div>';return;}
+ const sharedIds=[...new Set((data||[]).map(message=>{
+  const match=String(message.content||"").match(/^__VIBEHUB_POST__(.+)$/);
+  return match?String(match[1]):null;
+ }).filter(Boolean))];
+ const sharedPosts=new Map(),sharedCreators=new Map();
+ if(sharedIds.length){
+  const sharedResult=await db.from("posts").select("id,creator_id,title,description,media_url,preview_url,media_type,access_type").in("id",sharedIds);
+  if(!sharedResult.error){
+   for(const post of (sharedResult.data||[]))sharedPosts.set(String(post.id),post);
+   const creatorIds=[...new Set((sharedResult.data||[]).map(post=>post.creator_id).filter(Boolean).map(String))];
+   if(creatorIds.length){
+    const creatorResult=await db.from("profiles").select("id,display_name,name,username,avatar_url").in("id",creatorIds);
+    if(!creatorResult.error)for(const creator of (creatorResult.data||[]))sharedCreators.set(String(creator.id),creator);
+   }
+  }else console.warn("Não foi possível carregar as publicações partilhadas:",sharedResult.error.message);
+ }
  for(const message of (data||[])){if(String(message.media_url||"").startsWith("private:")){const path=message.media_url.slice(8);const signed=await db.storage.from("private-messages").createSignedUrl(path,3600);message.media_url=signed.data?.signedUrl||null;}}
- $("chatMessages").innerHTML=data?.length?data.map(displayMessage).join(""):'<div class="chat-empty">Ainda não há mensagens. Envia a primeira!</div>';
+ $("chatMessages").innerHTML=data?.length?data.map(message=>displayMessage(message,sharedPosts,sharedCreators)).join(""):'<div class="chat-empty">Ainda não há mensagens. Envia a primeira!</div>';
  $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
 }
 $("peopleList").addEventListener("click",e=>{
