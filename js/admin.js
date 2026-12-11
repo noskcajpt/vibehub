@@ -97,9 +97,34 @@ async function init(){
   if(adminCheck.error||moderatorCheck.error){status.textContent="Erro ao verificar permissões: "+(adminCheck.error?.message||moderatorCheck.error?.message);return;}
   role=adminCheck.data===true?"admin":moderatorCheck.data===true?"moderator":"user";
   if(role!=="admin"&&role!=="moderator"){status.textContent="Esta conta não tem permissões de administração. Confirma que estás na conta correta.";return;}
+  const factors=await db.auth.mfa.listFactors();
+  if(factors.error){status.textContent="Não foi possível consultar a proteção da conta. Atualiza a página.";return;}
+  const factor=(factors.data?.totp||[]).find(item=>item.status==="verified");
+  if(!factor){status.textContent="A área de moderação exige verificação em dois passos. Vai a Definições → Editar definições e ativa a 2FA antes de continuar.";return;}
   const assurance=await db.auth.mfa.getAuthenticatorAssuranceLevel();
   if(assurance.error){status.textContent="Não foi possível confirmar a autenticação de dois fatores. Atualiza a página e tenta novamente.";return;}
-  if(assurance.data?.currentLevel!=="aal2"){status.textContent="A área de moderação exige autenticação de dois fatores. Ativa a 2FA em Definições e volta a entrar para confirmar o código.";return;}
+  if(assurance.data?.currentLevel!=="aal2"){
+    status.textContent="Confirma o código da aplicação autenticadora para entrar na área de moderação.";
+    const challenge=await db.auth.mfa.challenge({factorId:factor.id});
+    if(challenge.error){status.textContent="Não foi possível iniciar a confirmação 2FA. Volta a iniciar sessão e tenta novamente.";return;}
+    const form=document.createElement("form");
+    form.className="staff-mfa-form";
+    form.innerHTML='<label for="staffMfaCode">Código de seis dígitos</label><input id="staffMfaCode" class="field" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required><button class="btn primary" type="submit">Confirmar e entrar</button><p class="staff-empty" id="staffMfaMessage" role="status"></p>';
+    status.insertAdjacentElement("afterend",form);
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();
+      const code=$("staffMfaCode").value.trim(),message=$("staffMfaMessage"),button=form.querySelector("button");
+      if(!/^[0-9]{6}$/.test(code)){message.textContent="Introduz os seis dígitos.";return;}
+      button.disabled=true;message.textContent="A confirmar…";
+      try{
+        const verified=await db.auth.mfa.verify({factorId:factor.id,challengeId:challenge.data.id,code});
+        if(verified.error)throw verified.error;
+        form.remove();await init();
+      }catch(error){message.textContent="Código incorreto ou expirado. Confirma o código atual e tenta novamente."; $("staffMfaCode").select();}
+      finally{button.disabled=false;}
+    });
+    return;
+  }
   status.textContent=role==="admin"?"Acesso autorizado · Administrador":"Acesso autorizado · Moderador";
   document.querySelectorAll("main.wrap > section.panel").forEach(section=>{if(section.id!=="rolePanel")section.hidden=false;});
   await loadPostsAndComments();
