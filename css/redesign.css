@@ -913,3 +913,40 @@ body[data-page="perfil"] .top,body[data-page="perfil"] .footer{display:none!impo
 }
 
 .vh-mfa-start[hidden]{display:none!important}
+
+
+/* Pesquisa da navegação — ícone e campo com acabamento mais claro. */
+.vh-glass-sidebar .vh-search{
+  display:flex!important;align-items:center!important;gap:8px!important;
+  min-height:46px!important;padding:5px 9px!important;
+  border:1px solid rgba(167,139,250,.16)!important;
+  border-radius:15px!important;
+  background:linear-gradient(135deg,rgba(167,139,250,.09),rgba(255,255,255,.025))!important;
+  transition:border-color .18s ease,background .18s ease,box-shadow .18s ease!important;
+}
+.vh-glass-sidebar .vh-search:focus-within{
+  border-color:rgba(167,139,250,.62)!important;
+  background:rgba(139,92,246,.11)!important;
+  box-shadow:0 0 0 3px rgba(139,92,246,.12)!important;
+}
+.vh-glass-sidebar .vh-search>.ic{
+  display:grid!important;place-items:center!important;flex:0 0 30px!important;
+  width:30px!important;height:30px!important;border-radius:10px!important;
+  color:#c4b5fd!important;background:rgba(139,92,246,.16)!important;
+}
+.vh-glass-sidebar .vh-search>.ic svg{
+  display:block!important;width:18px!important;height:18px!important;
+  stroke:currentColor!important;stroke-width:2.15!important;
+}
+.vh-glass-sidebar .vh-search input{
+  min-width:0!important;height:34px!important;padding:0!important;
+  border:0!important;outline:0!important;background:transparent!important;
+  color:#f5f2ff!important;font-size:12px!important;font-weight:550!important;
+}
+.vh-glass-sidebar .vh-search input::placeholder{color:#9690aa!important;opacity:1!important}
+.vh-glass-sidebar .vh-search kbd{
+  flex:0 0 auto!important;padding:3px 6px!important;border:1px solid rgba(255,255,255,.10)!important;
+  border-radius:6px!important;background:rgba(255,255,255,.045)!important;
+  color:#aaa4bb!important;font-size:9px!important;line-height:1.2!important;
+}
+.vh-glass-sidebar .vh-search:focus-within>.ic{color:#fff!important;background:linear-gradient(145deg,#9b72ff,#7044d8)!important}
