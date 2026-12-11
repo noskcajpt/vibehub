@@ -1900,3 +1900,76 @@ html body[data-page="home"] #feed.feed > .post-card > .post-content > .post-capt
     border-radius:14px!important;
   }
 }
+
+
+/* OVERRIDE FORTE: retirar fundos dos blocos cinzentos da publicação */
+html body[data-page="home"] #feed.feed article.post-card.x-style-post,
+html body[data-page="home"] #feed.feed article.post-card.x-style-post.media-post{
+  background:transparent!important;
+  background-color:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  padding:0!important;
+  border-radius:0!important;
+  overflow:visible!important;
+}
+html body[data-page="home"] #feed.feed article.post-card.x-style-post > .post-card-head,
+html body[data-page="home"] #feed.feed article.post-card.x-style-post > .post-content,
+html body[data-page="home"] #feed.feed article.post-card.x-style-post > .post-content > *,
+html body[data-page="home"] #feed.feed article.post-card.x-style-post .post-caption,
+html body[data-page="home"] #feed.feed article.post-card.x-style-post .post-caption-footer,
+html body[data-page="home"] #feed.feed article.post-card.x-style-post .actions{
+  background:transparent!important;
+  background-color:transparent!important;
+  box-shadow:none!important;
+}
+html body[data-page="home"] #feed.feed article.post-card.x-style-post > .post-media{
+  display:block!important;
+  position:relative!important;
+  inset:auto!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:2px solid #8b5cf6!important;
+  border-radius:18px!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  background:transparent!important;
+}
+html body[data-page="home"] #feed.feed article.post-card.x-style-post > .post-media > img,
+html body[data-page="home"] #feed.feed article.post-card.x-style-post > .post-media > video{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:78vh!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:15px!important;
+  object-fit:contain!important;
+  box-sizing:border-box!important;
+}
+html body[data-page="home"] #feed.feed article.post-card.x-style-post > .post-content{
+  display:block!important;
+  position:relative!important;
+  inset:auto!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:8px 14px 12px!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:0!important;
+  box-sizing:border-box!important;
+}
