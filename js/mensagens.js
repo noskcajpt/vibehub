@@ -159,7 +159,7 @@ function handleAttachmentChange(input){
  selectedFile=input.files?.[0]||null;
  const label=$("selectedAttachment");
  if(!selectedFile){label.hidden=true;label.textContent="";return;}
- if(selectedFile.size>10*1024*1024){notice("O ficheiro ultrapassa o limite de 10 MB.",true);selectedFile=null;input.value="";label.hidden=true;return;}
+ if(selectedFile.size>500*1024*1024){notice("O ficheiro ultrapassa o limite de 500 MB.",true);selectedFile=null;input.value="";label.hidden=true;return;}
  label.textContent=(selectedFile.type.startsWith("video/")?"Vídeo: ":"Foto: ")+selectedFile.name+" · envia para anexar";
  label.hidden=false;
 }
@@ -182,7 +182,7 @@ $("messageForm").addEventListener("submit",async e=>{
   if(file){
    const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/quicktime","video/webm"];
    if(!allowed.includes(file.type))throw new Error("Formato não suportado. Usa JPG, PNG, WEBP, GIF, MP4, MOV ou WEBM.");
-   if(file.size>10*1024*1024)throw new Error("O ficheiro ultrapassa o limite de 10 MB.");
+   if(file.size>500*1024*1024)throw new Error("O ficheiro ultrapassa o limite de 500 MB.");
    mediaType=file.type.startsWith("video/")?"video":"image";
    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90)||"anexo";
    uploadedPath=user.id+"/"+receiver.id+"/chat-"+Date.now()+"-"+safeName;
