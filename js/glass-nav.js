@@ -243,7 +243,13 @@
 
   // Qualquer destino escolhido na navegação fecha primeiro o menu da página inicial.
   items.forEach(item=>{
-    item.addEventListener("click",()=>closeHomeNav());
+    item.addEventListener("click",event=>{
+      closeHomeNav();
+      if(item.dataset.pageLink==="mensagens"){
+        event.preventDefault();
+        window.location.assign(new URL("mensagens.html",window.location.href).href);
+      }
+    });
   });
   const pill=bar.querySelector(".vh-pill"),tip=document.createElement("div");tip.className="vh-tip";tip.setAttribute("role","tooltip");document.body.appendChild(tip);
   let active=items.find(a=>a.dataset.pageLink===page)||null;
