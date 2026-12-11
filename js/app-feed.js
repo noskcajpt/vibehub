@@ -249,6 +249,7 @@ function setBottomActive(id){
   document.getElementById(id)?.classList.add("active");
 }
 
+let vhViewedPostsAtLoad=null;
 const VH_VIEWED_POSTS_KEY=()=> "vh-viewed-posts:"+String(currentUser?.id||"guest");
 const VH_VIEWED_STORIES_KEY=()=> "vh-viewed-stories:"+String(currentUser?.id||"guest");
 function readVhSet(key){try{const v=JSON.parse(localStorage.getItem(key)||"[]");return new Set(Array.isArray(v)?v.map(String):[]);}catch(_){return new Set();}}
@@ -343,7 +344,7 @@ function render(){
     );
   }
 
-  if(!selectedPostId && current==="all"){const viewed=readVhSet(VH_VIEWED_POSTS_KEY());list=list.filter(p=>!viewed.has(String(p.id)));}
+  if(!selectedPostId && current==="all"){if(vhViewedPostsAtLoad===null)vhViewedPostsAtLoad=readVhSet(VH_VIEWED_POSTS_KEY());list=list.filter(p=>!vhViewedPostsAtLoad.has(String(p.id)));}
 
   if(current==="popular"){
     list.sort((a,b)=>(b.likeCount||0)-(a.likeCount||0));
