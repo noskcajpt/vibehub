@@ -8,7 +8,7 @@ const avatarMarkup=p=>p?.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':e
 function postCard(post){
  const media=post.media_url?(post.media_type==="video"?'<video src="'+esc(post.media_url)+'" muted playsinline preload="metadata"></video>':'<img src="'+esc(post.media_url)+'" alt="">'):'<div class="vh-profile-text-post">'+esc(post.description||post.title||"Publicação")+'</div>';
  const title=post.media_url?(post.title||post.description||""):"";
- return '<article class="vh-profile-post">'+media+(title?'<span class="vh-profile-post-title">'+esc(title)+'</span>':'')+'</article>';
+ return '<a class="vh-profile-post-link" href="index.html?post='+encodeURIComponent(post.id)+'" aria-label="Abrir publicação"><article class="vh-profile-post">'+media+(title?'<span class="vh-profile-post-title">'+esc(title)+'</span>':'')+'</article></a>';
 }
 async function load(){
  const container=$("profileContent");
