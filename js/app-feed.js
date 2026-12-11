@@ -332,8 +332,9 @@ function render(){
     list=list.filter(p=>String(p.id)===String(selectedPostId));
   }
 
-  // O separador "Para ti" mostra apenas publicações de outras pessoas, exceto ao abrir uma publicação específica.
-  if(!selectedPostId && current==="all" && currentUser?.id){
+  // Nunca mostrar as próprias publicações nos separadores do feed.
+  // A abertura direta por URL continua disponível.
+  if(!selectedPostId && currentUser?.id){
     list=list.filter(p=>String(p.creator_id)!==String(currentUser.id));
   }
 
