@@ -137,6 +137,22 @@ function esc(value){
     .replace(/'/g,"&#039;");
 }
 
+function linkifyPostText(value){
+ const safe=esc(value);
+ return safe.replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi,function(match){
+  let clean=match;
+  while(clean.length && ".,!?;:)}]".includes(clean.slice(-1)))clean=clean.slice(0,-1);
+  const tail=match.slice(clean.length);
+  const href=clean.startsWith("www.")?"https://"+clean:clean;
+  try{
+   const u=new URL(href.replace(/&amp;/g,"&"));
+   if(u.protocol!=="http:"&&u.protocol!=="https:")return match;
+   return '<a class="vh-text-link" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">'+clean+'</a>'+tail;
+  }catch{return match;}
+ });
+}
+
+
 function initials(name){
   const text=(name||"V").trim();
   return text.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase() || "V";
@@ -519,7 +535,7 @@ function renderPost(post){
   const timeLabel=!createdAt || Number.isNaN(createdAt.getTime()) ? "" : age<60000 ? "agora" : age<3600000 ? Math.floor(age/60000)+" min" : age<86400000 ? Math.floor(age/3600000)+" h" : Math.floor(age/86400000)+" d";
   const creatorHead=`<div class="post-head creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')"><div class="avatar">${avatar}</div><div class="creator-meta"><div class="creator-name">${esc(post.creatorName||"Criador")}</div><div class="creator-handle">${esc(post.creatorUsername?"@"+post.creatorUsername.replace(/^@/,""):"")}${timeLabel ? " · "+timeLabel : ""}</div></div></div>`;
   let media="";
-  const titleOverlay = post.title ? `<div class="post-title-overlay">${esc(post.title)}</div>` : "";
+  const titleOverlay = post.title ? `<div class="post-title-overlay">${linkifyPostText(post.title)}</div>` : "";
 
   if(access && !mediaUrl){
     media=previewUrl
@@ -533,7 +549,7 @@ function renderPost(post){
 
   const price=access && post.price!=null ? `<span class="post-price">${Number(post.price).toFixed(2).replace(".",",")} € · compra individual</span>` : "";
   const captionText=String(post.description || (!post.media_url ? post.title : "") || "");
-  const caption=captionText ? `<div class="post-caption is-clamped" id="caption-${esc(post.id)}"><span class="caption-text">${esc(captionText)}</span><button class="caption-more" type="button" aria-expanded="false" hidden onclick="togglePostText('${esc(post.id)}',this)">Ver mais</button></div>` : "";
+  const caption=captionText ? `<div class="post-caption is-clamped" id="caption-${esc(post.id)}"><span class="caption-text">${linkifyPostText(captionText)}</span><button class="caption-more" type="button" aria-expanded="false" hidden onclick="togglePostText('${esc(post.id)}',this)">Ver mais</button></div>` : "";
   return `
     <article id="post-${esc(post.id)}" class="post-card x-style-post ${access?"premium-post":""} ${mediaUrl ? "media-post" : ""} ${!mediaUrl && captionText ? "text-only-post" : ""}">
       <div class="post-card-head">${creatorHead}</div>
