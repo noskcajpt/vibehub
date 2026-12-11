@@ -1147,7 +1147,7 @@ function createPostHTML(mode=null){
         <textarea id="postTitle" maxlength="2000" rows="7" placeholder="O que queres partilhar? Escreve ou cola aqui a tua publicação…" aria-label="Texto da publicação"></textarea>
         <div class="create-composer-bottom">
           <label class="create-upload" for="postMediaFile" role="button">
-            <span class="create-upload-icon">＋</span><span>Carregar post</span>
+            <span class="create-upload-icon">＋</span><span>Adicionar foto ou vídeo</span>
           </label>
           <input id="postMediaFile" type="file" accept="image/*,video/*" hidden onchange="showSelectedMedia(this)">
           <button class="btn primary create-submit" type="submit">Post</button>
