@@ -8,6 +8,8 @@ let commentsByPost=new Map();
 let profilesById=new Map();
 let profileSearchTimer=null;
 let postSearchTimer=null;
+let staffStatsTimer=null;
+let staffStatsChannel=null;
 
 const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 const shortId=value=>String(value||"").slice(0,8);
@@ -20,6 +22,37 @@ function postMarkup(post){
  const comments=commentsByPost.get(post.id)||[];
  return '<article class="staff-post" data-post-id="'+esc(post.id)+'"><div class="staff-post-head"><div class="staff-meta"><strong>'+esc(post.title||post.description||"Publicação sem título")+'</strong><small>Por '+esc(profileLabel(post.creator_id))+' · '+esc(dateLabel(post.created_at))+'</small>'+(post.description&&post.title?'<p>'+esc(post.description)+'</p>':"")+'</div><div class="staff-actions"><button class="btn danger" data-action="delete-post" data-id="'+esc(post.id)+'">Remover publicação</button></div></div><div class="staff-comments">'+(comments.length?comments.map(comment=>'<div class="staff-comment" data-comment-id="'+esc(comment.id)+'"><div class="staff-meta"><strong>'+esc(profileLabel(comment.user_id))+'</strong><small>'+esc(dateLabel(comment.created_at))+'</small><p>'+esc(comment.content)+'</p></div><button class="btn danger" data-action="delete-comment" data-id="'+esc(comment.id)+'">Remover</button></div>').join(""):'<p class="staff-empty">Ainda sem comentários.</p>')+'</div></article>';
 }
+
+async function refreshSiteStats(){
+ const onlineEl=$("staffOnlineCount"),totalEl=$("staffTotalCount"),updatedEl=$("staffStatsUpdated");
+ if(!onlineEl||!totalEl)return;
+ const cutoff=new Date(Date.now()-90000).toISOString();
+ const [online,total]=await Promise.all([
+  db.from("profiles").select("id",{count:"exact",head:true}).eq("is_online",true).gt("last_seen",cutoff),
+  db.from("profiles").select("id",{count:"exact",head:true})
+ ]);
+ if(online.error||total.error){
+  onlineEl.textContent="—";totalEl.textContent="—";
+  if(updatedEl)updatedEl.textContent="Não foi possível atualizar os dados.";
+  return;
+ }
+ onlineEl.textContent=Number(online.count||0).toLocaleString("pt-PT");
+ totalEl.textContent=Number(total.count||0).toLocaleString("pt-PT");
+ if(updatedEl)updatedEl.textContent="Atualizado às "+new Date().toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+function startSiteStats(){
+ refreshSiteStats();
+ clearInterval(staffStatsTimer);
+ staffStatsTimer=setInterval(refreshSiteStats,10000);
+ try{
+  if(staffStatsChannel)db.removeChannel(staffStatsChannel);
+  staffStatsChannel=db.channel("vh-staff-live-stats")
+   .on("postgres_changes",{event:"*",schema:"public",table:"profiles"},()=>refreshSiteStats())
+   .subscribe();
+ }catch(error){console.warn("Atualização em tempo real indisponível:",error);}
+}
+window.addEventListener("pagehide",()=>{clearInterval(staffStatsTimer);if(staffStatsChannel)db.removeChannel(staffStatsChannel);});
+
 function renderPosts(list=postsCache){$("staffPosts").innerHTML=list.map(postMarkup).join("")||'<p class="staff-empty">Sem publicações.</p>';}
 async function loadPostsAndComments(){
  const box=$("staffPosts");
@@ -126,6 +159,7 @@ async function init(){
     return;
   }
   status.textContent=role==="admin"?"Acesso autorizado · Administrador":"Acesso autorizado · Moderador";
+  startSiteStats();
   document.querySelectorAll("main.wrap > section.panel").forEach(section=>{if(section.id!=="rolePanel")section.hidden=false;});
   await loadPostsAndComments();
   if(role==="admin"){$("rolePanel").hidden=false;await loadUsers();}
