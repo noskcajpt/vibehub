@@ -33,12 +33,30 @@
 @keyframes staffPurpleBlink{0%,100%{background:transparent;box-shadow:0 0 0 0 rgba(168,85,247,0)}50%{background:rgba(168,85,247,.16);box-shadow:0 0 0 3px rgba(168,85,247,.9),0 0 18px rgba(168,85,247,.7)}}
 .staff-flash{border-radius:10px;animation:staffPurpleBlink .5s ease-in-out 6}
 @media(max-width:600px){.staff-row{align-items:flex-start;flex-direction:column}.staff-post-head{flex-direction:column}}
+
+.staff-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.staff-stat-card{position:relative;display:flex;align-items:center;gap:12px;min-width:0;padding:16px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(145deg,rgba(124,92,255,.10),rgba(255,255,255,.025))}
+.staff-stat-icon{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:13px;background:rgba(124,92,255,.16);color:#c4b5fd;font-size:21px}
+.staff-stat-card strong,.staff-stat-card small{display:block}
+.staff-stat-card strong{font-size:clamp(22px,5vw,30px);line-height:1.15;font-variant-numeric:tabular-nums}
+.staff-stat-card small{margin-top:4px;color:var(--muted);font-size:12px}
+.staff-live-dot{position:absolute;right:13px;top:13px;width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.12)}
+.staff-stats-updated{margin:10px 0 0;color:var(--muted);font-size:11px}
+@media(max-width:420px){.staff-stats-grid{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="css/redesign.css?v=20261211-smooth-motion">
 </head>
 <body data-page="admin">
 <main class="wrap" style="display:block;max-width:900px">
 <div class="admin-heading"><h1 class="title">Moderação</h1><p class="sub" id="staffStatus">A validar permissões…</p></div>
+<section class="panel staff-stats-panel" hidden>
+<h2>Atividade do site</h2>
+<div class="staff-stats-grid">
+ <article class="staff-stat-card"><span class="staff-stat-icon">●</span><div><strong id="staffOnlineCount">—</strong><small>Contas online agora</small></div><i class="staff-live-dot"></i></article>
+ <article class="staff-stat-card"><span class="staff-stat-icon">♙</span><div><strong id="staffTotalCount">—</strong><small>Contas registadas até hoje</small></div></article>
+</div>
+<p id="staffStatsUpdated" class="staff-stats-updated">A carregar estatísticas…</p>
+</section>
 <section class="panel" hidden>
 <h2>Pesquisar</h2>
 <div class="staff-search-grid"><div class="staff-search-box"><input id="staffSearch" type="search" placeholder="Pesquisar perfis, publicações ou comentários…" aria-label="Pesquisar perfis e publicações"><div id="searchResults" class="staff-list"><p class="staff-empty">Escreve pelo menos 2 caracteres para pesquisar.</p></div></div></div>
@@ -50,7 +68,7 @@
 <script src="js/supabase.js"></script>
 <script src="js/navigation.js"></script>
 <script src="js/glass-nav.js?v=20261211-liked-nav"></script>
-<script src="js/admin.js?v=20261211-mfa-inline2"></script>
+<script src="js/admin.js?v=20261211-live-stats1"></script>
 <script src="js/scroll-boundary.js?v=20261211-conditional-scroll"></script>
 </body>
 </html>
