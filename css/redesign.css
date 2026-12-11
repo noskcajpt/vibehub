@@ -1441,3 +1441,9 @@ html body[data-page="mensagens"] #chatLayout > .chat-window[hidden]{
 }
 .vh-text-link:active{opacity:.75}
 .message-text{white-space:pre-wrap;overflow-wrap:anywhere}
+
+
+/* PERFIL — cada publicação funciona como atalho para a vista de feed. */
+.vh-profile-post-link{display:block;min-width:0;color:inherit!important;text-decoration:none!important;border-radius:inherit;overflow:hidden}
+.vh-profile-post-link:focus-visible{outline:2px solid #a78bfa;outline-offset:3px}
+.vh-profile-post-link .vh-profile-post{height:100%;cursor:pointer}
