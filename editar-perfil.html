@@ -8,14 +8,14 @@
 <title>Editar perfil · VibeHub</title>
 <link rel="stylesheet" href="css/style.css?v=20261210-hiddenfix1">
 <link rel="stylesheet" href="css/app.css?v=20261210-responsive-nav2">
-<link rel="stylesheet" href="css/redesign.css?v=20261211-profile-typography-nav2">
-</head>
+<link rel="stylesheet" href="css/redesign.css?v=20261211-media-ready2">
+<style>.vh-profile-field-label{font-size:13px;color:var(--muted);display:block}.vh-profile-edit-file{margin-bottom:4px}</style></head>
 <body data-page="editar-perfil">
 <main class="vh-profile-page">
 <header class="vh-profile-top"><a href="perfil.html" class="vh-profile-back" aria-label="Voltar">‹</a><strong>Editar perfil</strong><span></span></header>
 <section class="vh-profile-edit vh-profile-edit-page">
 <form id="profileForm">
-<label>Foto de perfil<input id="avatarFile" type="file" accept="image/*"></label>
+<div class="vh-profile-edit-file"><span class="vh-profile-field-label">Foto de perfil</span><label class="vh-profile-file-picker" for="avatarFile">＋ Escolher imagem</label><input id="avatarFile" type="file" accept="image/*"><div class="vh-profile-edit-preview"><img id="avatarPreview" alt="Pré-visualização da foto" hidden><span id="avatarFileName">Nenhuma imagem selecionada</span></div></div>
 <label>Nome<input id="displayName" maxlength="60" required></label>
 <label>Username<input id="username" maxlength="30" placeholder="ex.: jackson"></label>
 <label>Bio<textarea id="bio" maxlength="500" rows="4"></textarea></label>
@@ -26,6 +26,6 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase.js"></script>
-<script src="js/editar-perfil.js?v=20261211-profile-edit-page"></script>
+<script src="js/editar-perfil.js?v=20261211-media-ready2"></script>
 <script src="js/scroll-boundary.js?v=20261211-conditional-scroll"></script>
 </body></html>
