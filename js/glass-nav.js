@@ -43,7 +43,7 @@
     shield:'<path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/>',
     logout:'<path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>'
   };
-  const svg = name => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(icons[name]||'')+'"/></svg>';
+  const svg = name => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke">'+(icons[name]||'<circle cx="12" cy="12" r="8"/>')+'</svg>';
   const main = [
     ["home","index.html","home","Início"],
     ["explorar","explorar.html","search","Explorar"],
