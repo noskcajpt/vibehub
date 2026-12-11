@@ -1431,3 +1431,13 @@ html body[data-page="mensagens"] #chatLayout > .chat-window[hidden]{
  .shared-post-card{width:min(100%,300px);padding:8px}
  .shared-post-media img,.shared-post-media video{max-height:300px}
 }
+
+
+/* Links partilhados em mensagens e publicações. */
+.vh-text-link{
+ color:#c4b5fd!important;text-decoration:underline!important;
+ text-decoration-thickness:1px;text-underline-offset:3px;
+ overflow-wrap:anywhere;word-break:break-word;
+}
+.vh-text-link:active{opacity:.75}
+.message-text{white-space:pre-wrap;overflow-wrap:anywhere}
