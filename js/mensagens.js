@@ -62,7 +62,7 @@ function displayMessage(m){
 async function loadChat(){
  if(!selected)return;
  $("chatHeader").innerHTML='<a class="chat-back-arrow" href="mensagens.html" aria-label="Voltar às mensagens">‹</a><a class="chat-profile-link" href="perfil.html?id='+encodeURIComponent(selected.id)+'" aria-label="Abrir perfil de '+esc(name(selected))+'"><span class="avatar">'+avatar(selected)+'</span><span class="chat-profile-meta"><strong class="chat-person-name">'+esc(name(selected))+'</strong><small>Ver perfil</small></span></a>';
- $("messageInput").disabled=false;$("sendButton").disabled=false;$("photoButton").disabled=false;$("videoButton").disabled=false;
+ $("messageInput").disabled=false;$("sendButton").disabled=false;$("attachButton").setAttribute("aria-disabled","false");$("attachButton").removeAttribute("tabindex");
  $("chatMessages").innerHTML='<div class="chat-empty">A carregar mensagens…</div>';
  const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:true}).limit(100);
  if(error){$("chatMessages").innerHTML='<div class="chat-empty">Não foi possível abrir esta conversa. '+esc(error.message)+'</div>';return;}
@@ -74,7 +74,7 @@ $("peopleList").addEventListener("click",e=>{
  const row=e.target.closest("[data-person]");if(!row)return;
  const personId=String(row.dataset.person||"");
  if(!personId)return;
- window.location.href="conversa.html?id="+encodeURIComponent(personId);
+ window.location.href="mensagens.html?id="+encodeURIComponent(personId);
 });
 let selectedFile=null;
 
@@ -86,10 +86,7 @@ function handleAttachmentChange(input){
  label.textContent=(selectedFile.type.startsWith("video/")?"Vídeo: ":"Foto: ")+selectedFile.name+" · envia para anexar";
  label.hidden=false;
 }
-$("photoButton").addEventListener("click",()=>$("attachmentInput").click());
-$("videoButton").addEventListener("click",()=>$("videoInput").click());
 $("attachmentInput").addEventListener("change",()=>handleAttachmentChange($("attachmentInput")));
-$("videoInput").addEventListener("change",()=>handleAttachmentChange($("videoInput")));
 
 $("messageForm").addEventListener("submit",async e=>{
  e.preventDefault();
@@ -99,7 +96,7 @@ $("messageForm").addEventListener("submit",async e=>{
  const receiver=selected;
  sending=true;
  $("sendButton").disabled=true;
- $("photoButton").disabled=true;$("videoButton").disabled=true;
+ $("attachButton").setAttribute("aria-disabled","true");$("attachButton").setAttribute("tabindex","-1");
 
  $("sendButton").textContent="A enviar…";
  let uploadedPath=null;
@@ -122,7 +119,6 @@ $("messageForm").addEventListener("submit",async e=>{
   if(result.error)throw result.error;
   $("messageInput").value="";
   $("attachmentInput").value="";
-  $("videoInput").value="";
   selectedFile=null;
   $("selectedAttachment").hidden=true;
   $("selectedAttachment").textContent="";
@@ -137,8 +133,8 @@ $("messageForm").addEventListener("submit",async e=>{
  }finally{
   sending=false;
   $("sendButton").disabled=!selected;
-  $("photoButton").disabled=!selected;
-  $("videoButton").disabled=!selected;
+  $("attachButton").setAttribute("aria-disabled",String(!selected));
+  if(selected)$("attachButton").removeAttribute("tabindex");else $("attachButton").setAttribute("tabindex","-1");
   $("sendButton").textContent="Enviar";
  }
 });
