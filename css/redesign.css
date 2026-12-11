@@ -1338,3 +1338,10 @@ html body[data-page="mensagens"] #chatMessages > .message-attachment{
     flex:0 0 auto!important;
   }
 }
+
+
+/* FIX: não mostrar a janela de conversa enquanto o atributo hidden estiver ativo.
+   Esta regra tem de prevalecer sobre o display:flex do painel móvel. */
+html body[data-page="mensagens"] #chatLayout > .chat-window[hidden]{
+  display:none!important;
+}
