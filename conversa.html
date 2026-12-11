@@ -8,7 +8,7 @@
 <title>Conversa · VibeHub</title>
 <link rel="stylesheet" href="css/style.css?v=20261210-hiddenfix1">
 <link rel="stylesheet" href="css/app.css?v=20261210-responsive-nav2">
-<link rel="stylesheet" href="css/redesign.css?v=20261211-conversation-page1">
+<link rel="stylesheet" href="css/redesign.css?v=20261211-chat-standard2">
 </head>
 <body data-page="conversa">
 <div class="wrap"><main class="content">
@@ -19,10 +19,11 @@
 <div id="chatMessages" class="chat-messages"><div class="chat-empty">A carregar mensagens…</div></div>
 <div id="selectedAttachment" class="selected-attachment" hidden></div>
 <form id="messageForm" class="chat-compose">
-<label id="attachButton" class="attach-button" for="attachmentInput" role="button" tabindex="-1" aria-label="Anexar foto ou vídeo" title="Anexar foto ou vídeo" aria-disabled="true">＋</label>
-<input id="attachmentInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm" hidden>
+<div class="chat-media-actions"><button id="photoButton" class="chat-media-button" type="button" disabled aria-label="Adicionar foto">▧ <span>Foto</span></button><button id="videoButton" class="chat-media-button" type="button" disabled aria-label="Adicionar vídeo">▷ <span>Vídeo</span></button></div>
+<input id="attachmentInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+<input id="videoInput" type="file" accept="video/mp4,video/quicktime,video/webm" hidden>
 <input id="messageInput" class="field" placeholder="Escreve uma mensagem…" maxlength="2000" autocomplete="off" disabled>
-<button id="sendButton" class="btn primary" disabled>Enviar</button>
+<button id="sendButton" class="chat-send-button" disabled aria-label="Enviar mensagem">Enviar</button>
 </form>
 </section>
 </div><p id="chatNotice" class="notice" hidden></p>
@@ -30,5 +31,5 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase.js"></script><script src="js/navigation.js"></script>
 <script src="js/glass-nav.js?v=20261210-authstate1"></script>
-<script src="js/mensagens.js?v=20261211-conversation-page1"></script>
+<script src="js/mensagens.js?v=20261211-chat-standard3"></script>
 </body></html>
