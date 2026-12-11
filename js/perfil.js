@@ -37,7 +37,7 @@ function render(stats){
  $("profileContent").innerHTML='<div class="vh-profile-hero"><div class="vh-profile-avatar">'+avatarMarkup(profile)+'</div><div class="vh-profile-identity"><h1>'+esc(name)+'</h1><p>'+esc(username)+'</p></div></div>'+
  (profile.bio?'<p class="vh-profile-bio">'+esc(profile.bio)+'</p>':'')+
  '<div class="vh-profile-stats"><div><strong>'+stats.followers+'</strong><span>Seguidores</span></div><div><strong>'+stats.following+'</strong><span>A seguir</span></div><div><strong>'+stats.likes+'</strong><span>Curtidas</span></div></div>'+
- (!own?'<div class="vh-profile-actions"><button id="profileFollowBtn" class="vh-profile-primary" type="button">'+(following?"A seguir":"Seguir")+'</button><button class="vh-profile-secondary" type="button" onclick="location.href=\'mensagens.html\'">Mensagem</button></div>':'<div class="vh-profile-actions"><button class="vh-profile-secondary" type="button" onclick="document.getElementById(\'editProfilePanel\').scrollIntoView({behavior:\'smooth\'})">Editar perfil</button></div>')+
+ (!own?'<div class="vh-profile-actions"><button id="profileFollowBtn" class="vh-profile-primary" type="button">'+(following?"A seguir":"Seguir")+'</button><button class="vh-profile-secondary" type="button" onclick="location.href=\'conversa.html?id='+encodeURIComponent(profile.id)+'\'">Mensagem</button></div>':'<div class="vh-profile-actions"><button class="vh-profile-secondary" type="button" onclick="document.getElementById(\'editProfilePanel\').scrollIntoView({behavior:\'smooth\'})">Editar perfil</button></div>')+
  '<div class="vh-profile-posts-head"><h2>Publicações</h2><span>'+stats.posts+'</span></div><div class="vh-profile-post-grid">'+postsHtml+'</div>';
  $("profileFollowBtn")?.addEventListener("click",toggleFollow);
 }
