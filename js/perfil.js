@@ -8,7 +8,8 @@ const avatarMarkup=p=>p?.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':e
 function postCard(post){
  const media=post.media_url?(post.media_type==="video"?'<video src="'+esc(post.media_url)+'" muted playsinline preload="metadata"></video>':'<img src="'+esc(post.media_url)+'" alt="">'):'<div class="vh-profile-text-post">'+esc(post.description||post.title||"Publicação")+'</div>';
  const title=post.media_url?(post.title||post.description||""):"";
- return '<a class="vh-profile-post-link" data-post-id="'+esc(post.id)+'" href="index.html?post='+encodeURIComponent(post.id)+'" aria-label="Abrir publicação"><article class="vh-profile-post">'+media+(title?'<span class="vh-profile-post-title">'+esc(title)+'</span>':'')+'</article></a>';
+ const menu=own?'<button class="vh-profile-post-dots" type="button" data-profile-menu="'+esc(post.id)+'" aria-label="Opções da publicação" aria-expanded="false">⋯</button><div class="vh-profile-post-menu" data-profile-menu-box="'+esc(post.id)+'" hidden><button type="button" data-profile-edit="'+esc(post.id)+'">Editar</button><button type="button" class="danger" data-profile-delete="'+esc(post.id)+'">Eliminar</button></div>':"";
+ return '<div class="vh-profile-post-item">'+menu+'<a class="vh-profile-post-link" data-post-id="'+esc(post.id)+'" href="index.html?post='+encodeURIComponent(post.id)+'" aria-label="Abrir publicação"><article class="vh-profile-post">'+media+(title?'<span class="vh-profile-post-title">'+esc(title)+'</span>':'')+'</article></a></div>';
 }
 async function load(){
  const container=$("profileContent");
@@ -65,13 +66,52 @@ async function toggleFollow(){
   button.textContent="Tentar novamente";console.warn("Seguir perfil:",error.message);
  }finally{button.disabled=false;}
 }
-document.addEventListener("click",event=>{
+document.addEventListener("click",async event=>{
+ const dots=event.target.closest("[data-profile-menu]");
+ if(dots){
+  event.preventDefault();event.stopPropagation();
+  const id=dots.dataset.profileMenu;
+  const box=Array.from(document.querySelectorAll(".vh-profile-post-menu")).find(item=>item.dataset.profileMenuBox===id);
+  const opening=box?.hidden;
+  document.querySelectorAll(".vh-profile-post-menu").forEach(menu=>menu.hidden=true);
+  document.querySelectorAll(".vh-profile-post-dots").forEach(button=>button.setAttribute("aria-expanded","false"));
+  if(box&&opening){box.hidden=false;dots.setAttribute("aria-expanded","true");}
+  return;
+ }
+ const edit=event.target.closest("[data-profile-edit]");
+ if(edit){
+  event.preventDefault();event.stopPropagation();
+  window.location.assign(new URL("index.html?post="+encodeURIComponent(edit.dataset.profileEdit),window.location.href).href);
+  return;
+ }
+ const remove=event.target.closest("[data-profile-delete]");
+ if(remove){
+  event.preventDefault();event.stopPropagation();
+  const id=remove.dataset.profileDelete;
+  const post=profilePosts.find(item=>String(item.id)===String(id));
+  if(!own||!post||!user||String(post.creator_id)!==String(user.id))return;
+  if(!window.confirm("Queres mesmo eliminar esta publicação? Esta ação não pode ser desfeita."))return;
+  remove.disabled=true;
+  try{
+   const {error}=await db.from("posts").delete().eq("id",id).eq("creator_id",user.id);
+   if(error)throw error;
+   profilePosts=profilePosts.filter(item=>String(item.id)!==String(id));
+   const grid=document.querySelector(".vh-profile-post-grid");
+   if(grid)grid.innerHTML=profilePosts.length?profilePosts.map(postCard).join(""):'<div class="vh-profile-empty vh-profile-no-posts">Ainda não existem publicações.</div>';
+   const count=document.querySelector(".vh-profile-posts-head span");
+   if(count)count.textContent=String(profilePosts.length);
+  }catch(error){window.alert(error.message||"Não foi possível eliminar a publicação.");remove.disabled=false;}
+  return;
+ }
+ if(!event.target.closest(".vh-profile-post-menu")){
+  document.querySelectorAll(".vh-profile-post-menu").forEach(menu=>menu.hidden=true);
+  document.querySelectorAll(".vh-profile-post-dots").forEach(button=>button.setAttribute("aria-expanded","false"));
+ }
  const link=event.target.closest(".vh-profile-post-link");
  if(!link)return;
  const postId=link.dataset.postId;
  if(!postId)return;
- event.preventDefault();
- event.stopPropagation();
+ event.preventDefault();event.stopPropagation();
  window.location.assign(new URL("index.html?post="+encodeURIComponent(postId),window.location.href).href);
 },true);
 load();
