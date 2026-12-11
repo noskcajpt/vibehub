@@ -475,3 +475,11 @@ body[data-page="home"] #feed .x-style-post .caption-more{
 }
 
 body[data-page="home"] #feed .x-style-post .caption-more[hidden]{display:none!important}
+
+
+/* Publicações apenas de texto: duas linhas de espaço após o cabeçalho do criador */
+body[data-page="home"] #feed .x-style-post.text-only-post .post-caption{
+  margin-top:48px!important;
+}
+body[data-page="home"] #feed .x-style-post .post-more{display:none!important}
+body[data-page="home"] .explore-post-card{cursor:default!important}
