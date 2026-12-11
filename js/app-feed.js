@@ -942,6 +942,7 @@ function openModal(type,data=null){
   else card.innerHTML=`<div class="modal-head"><h2>VibeHub</h2><button class="close" onclick="closeModal()">×</button></div>`;
 
   modal.classList.add("show");
+  if(type==="storyViewer") setupStoryViewerGestures(card);
   if(type==="login") mountAuthCaptcha("loginCaptcha");
   if(type==="signup") mountAuthCaptcha("signupCaptcha");
 }
@@ -1040,8 +1041,7 @@ async function getProfileStats(userId){
 
 async function openMyProfile(){
   if(!currentUser){openModal("login");return;}
-  if(currentProfile){ currentProfile._stats=await getProfileStats(currentUser.id); }
-  openModal("profile");
+  location.href="perfil.html";
 }
 
 function profileHTML(){
@@ -2228,20 +2228,6 @@ async function toggleFollowProfile(id){
       if(r.error)throw r.error;
     }
 
-    let profile=null;
-    if(currentModal?.type==="creator" && currentModal?.data &&
-       String(currentModal.data.id)===String(id)){
-      profile=currentModal.data;
-    }else{
-      profile=creators.find(x=>String(x.id)===String(id)) || null;
-    }
-
-    if(profile){
-      profile._isFollowing=!following;
-      profile._stats=await getProfileStats(id);
-      openModal("creator",profile);
-    }
-
     await Promise.all([carregarCriadores(),carregarPessoasOnline()]);
     showToast(following ? "Deixaste de seguir este utilizador." : "Agora segues este utilizador.");
   }catch(e){
@@ -2265,29 +2251,9 @@ async function startChatFromProfile(id){
 }
 
 async function openCreator(id){
-  if(!id){
-    showToast("Perfil não disponível.");
-    return;
-  }
-
-  let profile=creators.find(c=>String(c.id)===String(id));
-
-  if(!profile && supabaseClient){
-    try{
-      const {data}=await supabaseClient
-        .from("profiles")
-        .select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at")
-        .eq("id",id)
-        .maybeSingle();
-      profile=data;
-    }catch(e){}
-  }
-
-  if(profile){
-    profile._stats=await getProfileStats(profile.id);
-    profile._isFollowing=await getFollowState(profile.id);
-  }
-  openModal("creator",profile);
+  if(!id){showToast("Perfil não disponível.");return;}
+  if(currentUser && String(id)===String(currentUser.id)){location.href="perfil.html";return;}
+  location.href="perfil.html?id="+encodeURIComponent(id);
 }
 
 function showCreatorPosts(id){
@@ -2942,6 +2908,16 @@ function openStoryViewer(userId){
   openModal("storyViewer",{userId:String(userId),index:0});
 }
 
+function getStoryGroups(){
+  const groups=new Map();
+  stories.forEach(story=>{
+    const id=String(story.user_id);
+    if(!groups.has(id))groups.set(id,[]);
+    groups.get(id).push(story);
+  });
+  return [...groups.entries()].map(([id,items])=>({id,items:items.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))}));
+}
+
 function storyViewerHTML(data){
   const group=getStoryGroup(data?.userId);
   const index=Math.max(0,Math.min(Number(data?.index)||0,group.length-1));
@@ -2951,18 +2927,42 @@ function storyViewerHTML(data){
     ? '<img src="'+esc(story.avatar_url)+'" alt="">'
     : esc(initials(story.creatorName));
   const media=story.media_type==="video"
-    ? '<video src="'+esc(story.media_url)+'" autoplay controls playsinline></video>'
+    ? '<video src="'+esc(story.media_url)+'" autoplay muted playsinline></video>'
     : '<img src="'+esc(story.media_url)+'" alt="Story de '+esc(story.creatorName)+'">';
-  return '<div class="story-viewer">'+
-    '<div class="story-viewer-head"><span class="story-viewer-user"><span class="story-viewer-avatar">'+avatar+'</span><strong>'+esc(story.creatorName)+'</strong><small>'+formatDate(story.created_at)+'</small></span>'+
-    '<button class="close" type="button" onclick="closeModal()">×</button></div>'+
-    '<div class="story-viewer-media">'+media+'</div>'+
+  const progress=group.map((item,i)=>'<span class="story-progress-track"><i style="width:'+(i<index?'100%':'0%')+'"></i></span>').join('');
+  return '<div class="story-viewer" data-story-user="'+esc(story.user_id)+'">'+
+    '<div class="story-progress">'+progress+'</div>'+
+    '<div class="story-viewer-head"><a class="story-viewer-user" href="perfil.html?id='+encodeURIComponent(story.user_id)+'"><span class="story-viewer-avatar">'+avatar+'</span><span><strong>'+esc(story.creatorName)+'</strong><small>@'+esc(String(story.username||'').replace(/^@/,''))+'</small></span></a>'+
+    '<button class="close" type="button" onclick="closeModal()" aria-label="Fechar">×</button></div>'+
+    '<div class="story-viewer-media">'+media+
+      '<button class="story-tap-zone left" type="button" onclick="stepStory(-1)" aria-label="Story anterior"></button>'+
+      '<button class="story-tap-zone right" type="button" onclick="stepStory(1)" aria-label="Próximo Story"></button>'+
+    '</div>'+
     (story.caption?'<p class="story-viewer-caption">'+esc(story.caption)+'</p>':'')+
-    '<div class="story-viewer-controls">'+
-      '<button class="btn ghost" type="button" onclick="stepStory(-1)" '+(index===0?'disabled':'')+'>Anterior</button>'+
-      '<span>'+(index+1)+' / '+group.length+'</span>'+
-      '<button class="btn primary" type="button" onclick="stepStory(1)" '+(index>=group.length-1?'disabled':'')+'>Seguinte</button>'+
-    '</div></div>';
+    '<span class="story-viewer-count">'+(index+1)+' / '+group.length+'</span></div>';
+}
+
+function setupStoryViewerGestures(card){
+  const viewer=card?.querySelector('.story-viewer');
+  const media=viewer?.querySelector('.story-viewer-media');
+  if(!media)return;
+  let startX=0,startY=0,moved=false;
+  media.addEventListener('pointerdown',event=>{
+    if(event.target.closest('button'))return;
+    startX=event.clientX;startY=event.clientY;moved=false;
+  },{passive:true});
+  media.addEventListener('pointerup',event=>{
+    if(!startX || event.target.closest('button'))return;
+    const dx=event.clientX-startX,dy=event.clientY-startY;
+    if(Math.abs(dx)>55 && Math.abs(dx)>Math.abs(dy)*1.25){
+      moved=true;
+      stepStoryPerson(dx<0?1:-1);
+    }
+    startX=0;startY=0;
+  },{passive:true});
+  media.addEventListener('click',event=>{
+    if(moved){event.preventDefault();event.stopPropagation();moved=false;}
+  },true);
 }
 
 function stepStory(direction){
@@ -2970,8 +2970,19 @@ function stepStory(direction){
   const userId=currentModal.data?.userId;
   const group=getStoryGroup(userId);
   const next=Number(currentModal.data?.index||0)+direction;
-  if(next<0||next>=group.length){closeModal();return;}
+  if(next<0){closeModal();return;}
+  if(next>=group.length){stepStoryPerson(1);return;}
   openModal("storyViewer",{userId:String(userId),index:next});
+}
+
+function stepStoryPerson(direction){
+  if(currentModal.type!=="storyViewer")return;
+  const groups=getStoryGroups();
+  const currentId=String(currentModal.data?.userId||'');
+  const index=groups.findIndex(group=>group.id===currentId);
+  const next=groups[index+direction];
+  if(!next){closeModal();return;}
+  openModal("storyViewer",{userId:next.id,index:0});
 }
 
 /* Stories agrupadas e expiração personalizada + feed media cleanup 2026-12-11 */
