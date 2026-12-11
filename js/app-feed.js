@@ -588,9 +588,9 @@ function renderPost(post){
   return `
     <article id="post-${esc(post.id)}" class="post-card x-style-post ${access?"premium-post":""} ${mediaUrl ? "media-post" : ""} ${!mediaUrl && captionText ? "text-only-post" : ""}">
       <div class="post-card-head">${creatorHead}</div>
+      ${media}
       <div class="post-content">
         ${caption}
-        ${media}
         <div class="post-caption-footer">${price}${access && !mediaUrl ? `<button class="btn primary access-action" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')">Obter acesso</button>` : ""}</div>
         <div class="actions">
           <button onclick="event.stopPropagation();openComments('${esc(post.id)}')" aria-label="Comentários"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.6-.8L4 20l1.2-3.8A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/></svg><span>${Number(post.commentCount||0)}</span></button>
