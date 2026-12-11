@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-PT" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#0b0d10">
+<title>Conversa · VibeHub</title>
+<link rel="stylesheet" href="css/style.css?v=20261210-hiddenfix1">
+<link rel="stylesheet" href="css/app.css?v=20261210-responsive-nav2">
+<link rel="stylesheet" href="css/redesign.css?v=20261211-conversation-page1">
+</head>
+<body data-page="conversa">
+<div class="wrap"><main class="content">
+<div id="chatLayout" class="chat-layout">
+<section class="chat-list" hidden><div id="peopleList" class="people"></div></section>
+<section id="chatWindow" class="chat-window">
+<div id="chatHeader" class="chat-head">A abrir conversa…</div>
+<div id="chatMessages" class="chat-messages"><div class="chat-empty">A carregar mensagens…</div></div>
+<div id="selectedAttachment" class="selected-attachment" hidden></div>
+<form id="messageForm" class="chat-compose">
+<label id="attachButton" class="attach-button" for="attachmentInput" role="button" tabindex="-1" aria-label="Anexar foto ou vídeo" title="Anexar foto ou vídeo" aria-disabled="true">＋</label>
+<input id="attachmentInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm" hidden>
+<input id="messageInput" class="field" placeholder="Escreve uma mensagem…" maxlength="2000" autocomplete="off" disabled>
+<button id="sendButton" class="btn primary" disabled>Enviar</button>
+</form>
+</section>
+</div><p id="chatNotice" class="notice" hidden></p>
+</main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script><script src="js/navigation.js"></script>
+<script src="js/glass-nav.js?v=20261210-authstate1"></script>
+<script src="js/mensagens.js?v=20261211-conversation-page1"></script>
+</body></html>
