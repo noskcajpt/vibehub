@@ -737,8 +737,11 @@ body[data-page="admin"] .staff-actions select{min-height:36px!important;border-r
 
 /* Limites de rolagem: evitar o efeito elástico quando a página chega ao fim */
 html,body{
-  overscroll-behavior-y:none!important;
   overscroll-behavior-x:none!important;
+}
+html.vh-no-page-scroll,
+html.vh-no-page-scroll body{
+  overscroll-behavior-y:none!important;
 }
 body{
   min-height:100dvh!important;
