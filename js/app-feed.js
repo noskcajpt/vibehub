@@ -565,7 +565,8 @@ function renderPost(post){
   const createdAt=post.created_at ? new Date(post.created_at) : null;
   const age=createdAt && !Number.isNaN(createdAt.getTime()) ? Math.max(0,Date.now()-createdAt.getTime()) : 0;
   const timeLabel=!createdAt || Number.isNaN(createdAt.getTime()) ? "" : age<60000 ? "agora" : age<3600000 ? Math.floor(age/60000)+" min" : age<86400000 ? Math.floor(age/3600000)+" h" : Math.floor(age/86400000)+" d";
-  const creatorHead=`<div class="post-head creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')"><div class="avatar">${avatar}</div><div class="creator-meta"><div class="creator-name">${esc(post.creatorName||"Criador")}</div><div class="creator-handle">${esc(post.creatorUsername?"@"+post.creatorUsername.replace(/^@/,""):"")}${timeLabel ? " · "+timeLabel : ""}</div></div></div>`;
+  const isOwnPost=!!currentUser&&String(post.creator_id)===String(currentUser.id);
+  const creatorHead=`<div class="post-head creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')"><div class="avatar">${avatar}</div><div class="creator-meta"><div class="creator-name">${esc(post.creatorName||"Criador")}</div><div class="creator-handle">${esc(post.creatorUsername?"@"+post.creatorUsername.replace(/^@/,""):"")}${timeLabel ? " · "+timeLabel : ""}</div></div></div>${isOwnPost?'<button class="manage-dots post-owner-dots" type="button" onclick="event.stopPropagation();toggleManageMenu(this);return false;" aria-label="Opções da publicação" title="Opções">⋯</button><div class="manage-menu post-owner-menu"><button type="button" onclick="event.stopPropagation();editPost(\''+esc(post.id)+'\')">Editar</button><button type="button" class="danger" onclick="event.stopPropagation();deletePost(\''+esc(post.id)+'\')">Eliminar</button></div>':''}`;
   let media="";
   const titleOverlay = post.title ? `<div class="post-title-overlay">${linkifyPostText(post.title)}</div>` : "";
 
@@ -1685,7 +1686,7 @@ function renderManagePosts(){
 
 function toggleManageMenu(button){
   if(!button)return;
-  const card=button.closest(".manage-card");
+  const card=button.closest(".manage-card,.post-card-head");
   const target=card?.querySelector(".manage-menu");
   if(!target)return;
 
