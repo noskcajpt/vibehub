@@ -1973,3 +1973,34 @@ html body[data-page="home"] #feed.feed article.post-card.x-style-post > .post-co
   border-radius:0!important;
   box-sizing:border-box!important;
 }
+
+
+/* Publicação em imagem/vídeo: criador em cima e ações em baixo, sobre a mídia */
+#feed article.post-card.media-post{position:relative!important}
+#feed article.post-card.media-post > .post-card-head{
+ position:absolute!important;z-index:8!important;top:12px!important;left:14px!important;right:14px!important;
+ width:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important
+}
+#feed article.post-card.media-post > .post-card-head,
+#feed article.post-card.media-post > .post-card-head *{color:#fff!important;text-shadow:0 1px 5px rgba(0,0,0,.8)!important}
+#feed article.post-card.media-post > .vh-media-actions{
+ position:absolute!important;z-index:9!important;left:14px!important;right:auto!important;bottom:14px!important;
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+ gap:10px!important;width:auto!important;margin:0!important;padding:9px 11px!important;
+ border:1px solid rgba(255,255,255,.22)!important;border-radius:999px!important;background:rgba(12,12,16,.58)!important;
+ backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important
+}
+#feed article.post-card.media-post > .vh-media-actions button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;
+ min-width:30px!important;min-height:30px!important;padding:3px!important;color:#fff!important;
+ background:transparent!important;border:0!important;box-shadow:none!important
+}
+#feed article.post-card.media-post > .vh-media-actions svg{
+ width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important
+}
+#feed article.post-card.media-post > .vh-media-actions button.liked{color:#ff4d78!important}
+#feed article.post-card.media-post > .vh-media-actions .like-count{color:#fff!important;font-size:12px!important}
+@media(max-width:600px){
+ #feed article.post-card.media-post > .post-card-head{top:10px!important;left:12px!important;right:12px!important}
+ #feed article.post-card.media-post > .vh-media-actions{left:12px!important;bottom:12px!important;gap:7px!important;padding:7px 9px!important}
+}
