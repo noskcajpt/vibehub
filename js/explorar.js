@@ -1,43 +1,79 @@
-(()=>{
+(()=> {
+"use strict";
 const db=window.vibeSupabase;
-let user=null,profiles=[];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const name=p=>p.display_name||p.name||p.username||"Utilizador";
-const safeAvatar=value=>{
- try{
-  const url=new URL(String(value||""),location.origin);
-  if(url.protocol!=="https:"||url.hostname!=="nxurfosepxatjsbfqnks.supabase.co")return "";
-  if(!url.pathname.startsWith("/storage/v1/object/public/media/"))return "";
-  return url.href;
- }catch{return "";}
-};
-const avatar=p=>{
- const url=safeAvatar(p.avatar_url);
- return url?'<img src="'+esc(url)+'" alt="">':esc(name(p).trim().split(/\\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"V");
-};
-function render(){
- const q=$("searchInput").value.trim().toLowerCase();
- const results=$("exploreResults");
- if(!q){results.innerHTML="";return;}
- const people=profiles.filter(p=>(name(p)+" "+(p.username||"")).toLowerCase().includes(q));
- results.innerHTML=people.length
-  ? people.map(p=>'<a class="result-card person-result" href="perfil.html?id='+encodeURIComponent(p.id)+'" aria-label="Abrir perfil de '+esc(name(p))+'"><span class="avatar">'+avatar(p)+'</span><strong>'+esc(name(p))+'</strong></a>').join("")
-  : '<div class="empty">Não foram encontrados resultados.</div>';
+let channel=null, refreshTimer=null, loading=false;
+const SUPABASE_HOST="nxurfosepxatjsbfqnks.supabase.co";
+function mediaUrl(value){
+  try{
+    const u=new URL(String(value||""),location.origin);
+    if(u.protocol!=="https:"||u.hostname!==SUPABASE_HOST)return "";
+    if(!u.pathname.startsWith("/storage/v1/object/public/media/"))return "";
+    return u.href;
+  }catch{return "";}
 }
-async function init(){
- const results=$("exploreResults");
- results.innerHTML="";
- if(!db){$("exploreNotice").textContent="Não foi possível ligar à base de dados.";return;}
- const session=await window.vibeSession();
- user=session?.user||null;
- if(!user){$("exploreNotice").textContent="Inicia sessão na aplicação principal para pesquisar pessoas.";return;}
- const pr=await db.from("profiles").select("id,display_name,name,username,avatar_url").limit(500);
- if(pr.error){$("exploreNotice").textContent="Não foi possível carregar as pessoas. Verifica as permissões da tabela de perfis.";return;}
- profiles=pr.data||[];
- render();
+function initials(value){
+  return String(value||"VibeHub").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"V";
 }
-$("searchForm").addEventListener("submit",e=>{e.preventDefault();render();});
-$("searchInput").addEventListener("input",render);
-init().catch(e=>{$("exploreResults").innerHTML="";$("exploreNotice").textContent="Não foi possível carregar a pesquisa. Atualiza a página e tenta novamente.";console.error("VibeHub explorar:",e);});
+function profileName(p){return p.display_name||p.name||p.username||"Utilizador";}
+function render(profiles,posts,likes,follows){
+  const counts={};
+  (likes||[]).forEach(row=>{const id=String(row.post_id||"");if(id)counts[id]=(counts[id]||0)+1;});
+  const followerCounts={};
+  (follows||[]).forEach(row=>{const id=String(row.following_id||"");if(id)followerCounts[id]=(followerCounts[id]||0)+1;});
+  const byId=new Map((profiles||[]).map(p=>[String(p.id),p]));
+  const topProfiles=[...(profiles||[])].sort((a,b)=>(followerCounts[String(b.id)]||0)-(followerCounts[String(a.id)]||0)).slice(0,3);
+  const topPosts=[...(posts||[])].filter(p=>p.access_type!=="premium"&&p.access_type!=="exclusive")
+    .map(p=>({...p,_likes:counts[String(p.id)]||0,_profile:byId.get(String(p.creator_id))||{}}))
+    .sort((a,b)=>b._likes-a._likes||new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,5);
+  $("exploreProfiles").innerHTML=topProfiles.length?topProfiles.map(p=>{
+    const name=profileName(p),url=mediaUrl(p.avatar_url);
+    return '<a class="vh-explore-profile" href="perfil.html?id='+encodeURIComponent(p.id)+'" aria-label="Abrir perfil de '+esc(name)+'"><span class="vh-explore-profile-avatar">'+(url?'<img src="'+esc(url)+'" alt="">':esc(initials(name)))+'</span><span class="vh-explore-profile-name">'+esc(name)+'</span><span class="vh-explore-profile-count">'+(followerCounts[String(p.id)]||0).toLocaleString("pt-PT")+' seguidores</span></a>';
+  }).join(""):'<div class="vh-explore-empty">Ainda não existem perfis.</div>';
+  $("explorePosts").innerHTML=topPosts.length?topPosts.map((p,i)=>{
+    const url=p.access_type==="premium"||p.access_type==="exclusive"?"":mediaUrl(p.media_url);
+    const video=p.media_type==="video"||/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url);
+    const media=url?(video?'<video src="'+esc(url)+'" muted playsinline preload="metadata"></video>':'<img src="'+esc(url)+'" alt="" loading="lazy">'):'<span class="vh-explore-post-placeholder">'+esc((p.title||p.description||"VibeHub").slice(0,55))+'</span>';
+    const creator=profileName(p._profile);
+    return '<a class="vh-explore-post vh-explore-post-'+(i+1)+'" href="index.html?post='+encodeURIComponent(p.id)+'" aria-label="Ver publicação de '+esc(creator)+'">'+media+'<span class="vh-explore-post-shade"></span><span class="vh-explore-post-meta"><strong>'+esc(creator)+'</strong><span>♥ '+p._likes.toLocaleString("pt-PT")+'</span></span></a>';
+  }).join(""):'<div class="vh-explore-empty">Ainda não existem publicações populares.</div>';
+  $("exploreNotice").textContent="";
+}
+async function load(){
+  if(loading||!db)return;loading=true;
+  try{
+    const [session,postsRes,profilesRes,likesRes,followsRes]=await Promise.all([
+      window.vibeSession(),
+      db.from("posts").select("*").order("created_at",{ascending:false}).limit(1000),
+      db.from("profiles").select("id,display_name,name,username,avatar_url").limit(1000),
+      db.from("likes").select("post_id").limit(10000),
+      db.from("follows").select("following_id").limit(10000)
+    ]);
+    if(!session?.user){$("exploreNotice").textContent="Inicia sessão para ver o Explorar.";return;}
+    const failed=[postsRes,profilesRes,likesRes,followsRes].find(x=>x.error);
+    if(failed)throw failed.error;
+    render(profilesRes.data||[],postsRes.data||[],likesRes.data||[],followsRes.data||[]);
+  }catch(e){
+    console.error("VibeHub Explorar:",e);
+    $("exploreNotice").textContent="Não foi possível carregar os destaques. Verifica a ligação e as permissões da base de dados.";
+  }finally{loading=false;}
+}
+function scheduleRefresh(){
+  clearTimeout(refreshTimer);
+  refreshTimer=setTimeout(load,350);
+}
+function setupRealtime(){
+  if(!db||channel)return;
+  channel=db.channel("vh-explorar-ranking")
+    .on("postgres_changes",{event:"*",schema:"public",table:"posts"},scheduleRefresh)
+    .on("postgres_changes",{event:"*",schema:"public",table:"likes"},scheduleRefresh)
+    .on("postgres_changes",{event:"*",schema:"public",table:"follows"},scheduleRefresh)
+    .subscribe(status=>{
+      if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Atualização em tempo real do Explorar indisponível:",status);
+    });
+}
+if(!db){$("exploreNotice").textContent="Não foi possível ligar à base de dados.";}
+else{load().then(setupRealtime);}
+window.addEventListener("pagehide",()=>{if(channel)db.removeChannel(channel);});
 })();
