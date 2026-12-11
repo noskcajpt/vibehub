@@ -3017,7 +3017,7 @@ function stepStory(direction){
   const userId=currentModal.data?.userId;
   const group=getStoryGroup(userId);
   const next=Number(currentModal.data?.index||0)+direction;
-  if(next<0){closeModal();return;}
+  if(next<0){stepStoryPerson(-1);return;}
   if(next>=group.length){stepStoryPerson(1);return;}
   openModal("storyViewer",{userId:String(userId),index:next});
 }
