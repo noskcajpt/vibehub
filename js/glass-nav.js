@@ -1,5 +1,6 @@
 (async () => {
-  const page = document.body.dataset.page || (location.pathname.endsWith("/") || location.pathname.endsWith("index.html") ? "home" : "");
+  const requestedView = new URLSearchParams(location.search).get("view");
+  const page = requestedView === "criar" ? "criar" : (document.body.dataset.page || (location.pathname.endsWith("/") || location.pathname.endsWith("index.html") ? "home" : ""));
   const supported = ["home","explorar","criar","mensagens","notificacoes","curtidas","perfil","monetizacao","definicoes","admin","premium","privacidade","termos","redefinir"];
   const authClient = window.vibeSupabase;
   if (authClient?.auth?.onAuthStateChange) {
@@ -48,7 +49,7 @@
   const main = [
     ["home","index.html","home","Início"],
     ["explorar","explorar.html","search","Explorar"],
-    ["criar","criar.html","plus","Criar"],
+    ["criar","index.html?view=criar","plus","Criar"],
     ["mensagens","mensagens.html","chat","Mensagens"],
     ["notificacoes","notificacoes.html","bell","Notificações"],
     ["curtidas","curtidas.html","heart","Publicações curtidas"],
