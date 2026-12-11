@@ -7,7 +7,7 @@
 <title>VibeHub</title>
 
 <link rel="stylesheet" href="css/app.css?v=20261210-responsive-nav2">
-<link rel="stylesheet" href="css/redesign.css?v=20261211-media-ready2">
+<link rel="stylesheet" href="css/redesign.css?v=20261211-stories-tabs-swipe1">
 <style>html.vh-auth-pending #guestGate{display:none!important}</style>
 <script>document.documentElement.classList.add("vh-auth-pending");</script>
 </head>
@@ -144,6 +144,39 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script src="js/app-feed.js?v=20261211-hide-own-feed-posts"></script>
+<script>
+/* Navegação do feed por gesto horizontal, como no Instagram */
+(() => {
+  const initFeedSwipeTabs = () => {
+    const feed = document.getElementById('feed');
+    if (!feed || feed.dataset.swipeTabsReady) return;
+    feed.dataset.swipeTabsReady = '1';
+    let start = null;
+    feed.addEventListener('touchstart', event => {
+      if (event.touches.length !== 1) { start = null; return; }
+      const target = event.target;
+      if (target.closest('button,a,input,textarea,select,[contenteditable="true"],.post-owner-menu,.modal')) { start = null; return; }
+      const t = event.touches[0];
+      start = { x: t.clientX, y: t.clientY };
+    }, { passive: true });
+    feed.addEventListener('touchend', event => {
+      if (!start || !event.changedTouches.length) return;
+      const t = event.changedTouches[0];
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
+      start = null;
+      if (Math.abs(dx) < 58 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+      const tabs = ['all', 'following', 'popular'];
+      const active = tabs.indexOf(typeof current !== 'undefined' ? current : 'all');
+      const next = dx < 0 ? Math.min(tabs.length - 1, active + 1) : Math.max(0, active - 1);
+      if (next !== active && typeof setTab === 'function') setTab(tabs[next]);
+    }, { passive: true });
+    feed.addEventListener('touchcancel', () => { start = null; }, { passive: true });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initFeedSwipeTabs, { once: true });
+  else initFeedSwipeTabs();
+})();
+</script>
 <script src="js/glass-nav.js?v=20261211-liked-nav"></script>
 
 <script src="js/scroll-boundary.js?v=20261211-conditional-scroll"></script>
