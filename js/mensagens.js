@@ -61,8 +61,8 @@ function displayMessage(m){
 }
 async function loadChat(){
  if(!selected)return;
- $("chatHeader").innerHTML='<button type="button" class="chat-back" id="backToPeople" aria-label="Voltar à lista">← Voltar</button><span class="avatar">'+avatar(selected)+'</span><strong class="chat-person-name">'+esc(name(selected))+'</strong>';
- $("messageInput").disabled=false;$("sendButton").disabled=false;$("attachButton").setAttribute("aria-disabled","false");$("attachButton").setAttribute("tabindex","0");
+ $("chatHeader").innerHTML='<a class="chat-profile-link" href="perfil.html?id='+encodeURIComponent(selected.id)+'" aria-label="Abrir perfil de '+esc(name(selected))+'"><span class="avatar">'+avatar(selected)+'</span><span class="chat-profile-meta"><strong class="chat-person-name">'+esc(name(selected))+'</strong><small>Ver perfil</small></span></a>';
+ $("messageInput").disabled=false;$("sendButton").disabled=false;$("photoButton").disabled=false;$("videoButton").disabled=false;
  $("chatMessages").innerHTML='<div class="chat-empty">A carregar mensagens…</div>';
  const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:true}).limit(100);
  if(error){$("chatMessages").innerHTML='<div class="chat-empty">Não foi possível abrir esta conversa. '+esc(error.message)+'</div>';return;}
@@ -76,39 +76,21 @@ $("peopleList").addEventListener("click",e=>{
  if(!personId)return;
  window.location.href="conversa.html?id="+encodeURIComponent(personId);
 });
-$("chatHeader").addEventListener("click",e=>{
- const back=e.target.closest("#backToPeople");
- if(!back)return;
- if(new URLSearchParams(window.location.search).has("id")){
-  window.location.href="mensagens.html";
-  return;
- }
- selected=null;
- $("chatWindow").hidden=true;
- $("chatLayout").classList.remove("chat-open");
- $("messageInput").disabled=true;
- $("sendButton").disabled=true;
- $("attachButton").setAttribute("aria-disabled","true");
- $("attachButton").setAttribute("tabindex","-1");
- $("chatMessages").innerHTML='<div class="chat-empty">Seleciona uma pessoa para abrir a conversa.</div>';
- renderPeople();
-});
 let selectedFile=null;
 
-$("attachButton").addEventListener("keydown",event=>{
- if(event.key!=="Enter"&&event.key!==" ")return;
- if($("attachButton").getAttribute("aria-disabled")==="true")return;
- event.preventDefault();
- $("attachmentInput").click();
-});
-$("attachmentInput").addEventListener("change",()=>{
- selectedFile=$("attachmentInput").files?.[0]||null;
+function handleAttachmentChange(input){
+ selectedFile=input.files?.[0]||null;
  const label=$("selectedAttachment");
  if(!selectedFile){label.hidden=true;label.textContent="";return;}
- if(selectedFile.size>10*1024*1024){notice("O ficheiro ultrapassa o limite de 10 MB.",true);selectedFile=null;$("attachmentInput").value="";label.hidden=true;return;}
- label.textContent="Anexo: "+selectedFile.name+" (toca em Enviar para enviar)";
+ if(selectedFile.size>10*1024*1024){notice("O ficheiro ultrapassa o limite de 10 MB.",true);selectedFile=null;input.value="";label.hidden=true;return;}
+ label.textContent=(selectedFile.type.startsWith("video/")?"Vídeo: ":"Foto: ")+selectedFile.name+" · envia para anexar";
  label.hidden=false;
-});
+}
+$("photoButton").addEventListener("click",()=>$("attachmentInput").click());
+$("videoButton").addEventListener("click",()=>$("videoInput").click());
+$("attachmentInput").addEventListener("change",()=>handleAttachmentChange($("attachmentInput")));
+$("videoInput").addEventListener("change",()=>handleAttachmentChange($("videoInput")));
+
 $("messageForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const content=$("messageInput").value.trim();
@@ -117,8 +99,8 @@ $("messageForm").addEventListener("submit",async e=>{
  const receiver=selected;
  sending=true;
  $("sendButton").disabled=true;
- $("attachButton").setAttribute("aria-disabled","true");
- $("attachButton").setAttribute("tabindex","-1");
+ $("photoButton").disabled=true;$("videoButton").disabled=true;
+
  $("sendButton").textContent="A enviar…";
  let uploadedPath=null;
  try{
@@ -140,6 +122,7 @@ $("messageForm").addEventListener("submit",async e=>{
   if(result.error)throw result.error;
   $("messageInput").value="";
   $("attachmentInput").value="";
+  $("videoInput").value="";
   selectedFile=null;
   $("selectedAttachment").hidden=true;
   $("selectedAttachment").textContent="";
@@ -154,8 +137,8 @@ $("messageForm").addEventListener("submit",async e=>{
  }finally{
   sending=false;
   $("sendButton").disabled=!selected;
-  $("attachButton").setAttribute("aria-disabled",selected?"false":"true");
-  $("attachButton").setAttribute("tabindex",selected?"0":"-1");
+  $("photoButton").disabled=!selected;
+  $("videoButton").disabled=!selected;
   $("sendButton").textContent="Enviar";
  }
 });
@@ -188,7 +171,7 @@ async function init(){
    $("peopleList").innerHTML="";
    $("chatWindow").hidden=false;
    $("chatMessages").innerHTML='<div class="chat-empty">Não foi possível encontrar esta pessoa.</div>';
-   $("chatHeader").innerHTML='<button type="button" class="chat-back" id="backToPeople">← Voltar</button>';
+ $("chatHeader").innerHTML='<a class="chat-profile-link" href="perfil.html?id='+encodeURIComponent(selected.id)+'" aria-label="Abrir perfil de '+esc(name(selected))+'"><span class="avatar">'+avatar(selected)+'</span><span class="chat-profile-meta"><strong class="chat-person-name">'+esc(name(selected))+'</strong><small>Ver perfil</small></span></a>';
   }else{
    selected=profile.data;
    $("chatWindow").hidden=false;
