@@ -1685,3 +1685,42 @@ html body[data-page="home"] #feed.feed>.post-card:hover{
     width:100%!important;padding:14px 12px!important;border-radius:17px!important;
   }
 }
+
+
+/* MÍDIA DO FEED — imagens e vídeos em largura total, com cantos arredondados */
+html body[data-page="home"] #feed.feed>.post-card .post-media{
+  position:relative!important;
+  width:calc(100% + 28px)!important;
+  max-width:none!important;
+  margin:12px -14px 0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:18px!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  background:#08090d!important;
+}
+html body[data-page="home"] #feed.feed>.post-card .post-media img,
+html body[data-page="home"] #feed.feed>.post-card .post-media video{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  height:auto!important;
+  max-height: min(78vh, 780px)!important;
+  min-height:0!important;
+  object-fit:cover!important;
+  border:0!important;
+  border-radius:18px!important;
+}
+@media(max-width:760px){
+  html body[data-page="home"] #feed.feed>.post-card .post-media{
+    width:calc(100% + 24px)!important;
+    margin:11px -12px 0!important;
+    border-radius:17px!important;
+  }
+  html body[data-page="home"] #feed.feed>.post-card .post-media img,
+  html body[data-page="home"] #feed.feed>.post-card .post-media video{
+    border-radius:17px!important;
+    max-height:78vh!important;
+  }
+}
