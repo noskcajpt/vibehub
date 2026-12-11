@@ -254,7 +254,7 @@ const VH_VIEWED_POSTS_KEY=()=> "vh-viewed-posts:"+String(currentUser?.id||"guest
 const VH_VIEWED_STORIES_KEY=()=> "vh-viewed-stories:"+String(currentUser?.id||"guest");
 function readVhSet(key){try{const v=JSON.parse(localStorage.getItem(key)||"[]");return new Set(Array.isArray(v)?v.map(String):[]);}catch(_){return new Set();}}
 function markVhSeen(key,id){if(!id)return;const set=readVhSet(key);set.add(String(id));try{localStorage.setItem(key,JSON.stringify([...set]));}catch(_){}}
-function setupPostViewTracking(){const feed=document.getElementById("feed");if(!feed||!currentUser)return;if(window.vhPostViewObserver)window.vhPostViewObserver.disconnect();const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting&&entry.intersectionRatio>=0.6){const id=entry.target.id.replace(/^post-/,"");if(id)markVhSeen(VH_VIEWED_POSTS_KEY(),id);observer.unobserve(entry.target);}});},{threshold:[0.6]});window.vhPostViewObserver=observer;feed.querySelectorAll(".post-card[id^=post-]").forEach(card=>observer.observe(card));}
+function setupPostViewTracking(){const feed=document.getElementById("feed");if(!feed||!currentUser)return;if(window.vhPostViewObserver)window.vhPostViewObserver.disconnect();const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting&&entry.intersectionRatio>=0.25){const id=entry.target.id.replace(/^post-/,"");if(id)markVhSeen(VH_VIEWED_POSTS_KEY(),id);observer.unobserve(entry.target);}});},{threshold:[0.25]});window.vhPostViewObserver=observer;feed.querySelectorAll('.post-card[id^="post-"]').forEach(card=>observer.observe(card));}
 
 let feedVideoObserver=null;
 let feedVideoVisibility=new Map();
