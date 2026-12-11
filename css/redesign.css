@@ -1406,3 +1406,28 @@ html body[data-page="mensagens"] #chatLayout > .chat-window[hidden]{
   min-height:70px!important;margin:0!important;box-sizing:border-box!important;
  }
 }
+
+
+/* MENSAGENS — cartão de publicação partilhada com imagem/vídeo visível. */
+.shared-post-card{
+ display:flex;flex-direction:column;gap:8px;min-width:0;width:min(100%,360px);
+ padding:10px;border:1px solid rgba(185,170,255,.2);border-radius:14px;
+ background:rgba(12,11,20,.62);color:var(--text);text-align:left;
+}
+.shared-post-label{font-size:9px;font-weight:850;letter-spacing:1.2px;color:#c4b5fd}
+.shared-post-author{font-size:12px;font-weight:750;color:#e9e4ff}
+.shared-post-author span{font-weight:500;color:var(--muted);margin-left:4px}
+.shared-post-title{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.shared-post-description{font-size:12px;line-height:1.45;color:#d0ccdd;white-space:pre-wrap;overflow-wrap:anywhere}
+.shared-post-media{width:100%;overflow:hidden;border-radius:10px;background:#08080d}
+.shared-post-media img,.shared-post-media video{display:block;width:100%;height:auto;max-height:360px;object-fit:contain}
+.shared-post-premium{padding:24px 12px;text-align:center;border-radius:10px;background:#211a32;color:#d8c8ff;font-weight:750}
+.shared-post-premium-note,.shared-post-unavailable{font-size:11px;color:var(--muted)}
+@media(max-width:760px){
+ html body[data-page="mensagens"] #chatLayout,
+ html body[data-page="mensagens"] #chatLayout.chat-open{
+  top:84px!important;right:9px!important;bottom:72px!important;left:9px!important;
+ }
+ .shared-post-card{width:min(100%,300px);padding:8px}
+ .shared-post-media img,.shared-post-media video{max-height:300px}
+}
