@@ -100,7 +100,7 @@ async function init(){
   const assurance=await db.auth.mfa.getAuthenticatorAssuranceLevel();
   if(assurance.error){status.textContent="Não foi possível confirmar a autenticação de dois fatores. Atualiza a página e tenta novamente.";return;}
   if(assurance.data?.currentLevel!=="aal2"){status.textContent="A área de moderação exige autenticação de dois fatores. Ativa a 2FA em Definições e volta a entrar para confirmar o código.";return;}
-  status.textContent=role==="admin"?"Sessão de administrador verificada com 2FA. Podes moderar conteúdos e gerir papéis.":"Sessão de moderador verificada com 2FA. Podes moderar conteúdos.";
+  status.textContent=role==="admin"?"Acesso autorizado · Administrador":"Acesso autorizado · Moderador";
   document.querySelectorAll("main.wrap > section.panel").forEach(section=>{if(section.id!=="rolePanel")section.hidden=false;});
   await loadPostsAndComments();
   if(role==="admin"){$("rolePanel").hidden=false;await loadUsers();}

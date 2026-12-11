@@ -695,3 +695,41 @@ body[data-page="editar-definicoes"] .settings-back a{display:inline-grid;place-i
 body[data-page="editar-definicoes"] .panel{margin:0 0 12px!important;padding:16px!important}
 body[data-page="editar-definicoes"] .panel h2{font-size:15px!important;margin:0 0 12px!important}
 @media(max-width:600px){body[data-page="definicoes"] .wrap{padding-left:10px!important;padding-right:10px!important}body[data-page="editar-definicoes"] .panel{padding:13px!important}}
+
+
+/* Área de moderação: visual limpo, sem barra superior nem textos redundantes */
+body[data-page="admin"] .top,
+body[data-page="admin"] .footer{display:none!important}
+body[data-page="admin"] main.wrap{display:block!important;width:100%!important;max-width:920px!important;margin:0 auto!important;padding:calc(12px + env(safe-area-inset-top)) 14px 30px!important}
+body[data-page="admin"] .admin-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:0 0 16px!important}
+body[data-page="admin"] .admin-heading .title{margin:0!important;font-size:21px!important;letter-spacing:-.4px!important}
+body[data-page="admin"] .admin-heading .sub{margin:0!important;padding:7px 10px!important;border:1px solid rgba(167,139,250,.16)!important;border-radius:999px!important;background:rgba(124,92,255,.09)!important;color:#c8b7ff!important;font-size:11px!important;line-height:1.3!important}
+body[data-page="admin"] .panel{margin:0 0 12px!important;padding:16px!important;border:1px solid rgba(255,255,255,.075)!important;border-radius:17px!important;background:linear-gradient(145deg,rgba(26,24,36,.96),rgba(17,17,25,.96))!important;box-shadow:0 10px 28px rgba(0,0,0,.12)!important}
+body[data-page="admin"] .panel h2{margin:0 0 12px!important;font-size:14px!important;font-weight:750!important;letter-spacing:.1px!important}
+body[data-page="admin"] .panel>.notice{display:none!important}
+body[data-page="admin"] .staff-search-grid{gap:10px!important}
+body[data-page="admin"] .staff-search-box input{min-height:46px!important;padding:0 14px!important;border-radius:13px!important;background:rgba(8,9,14,.62)!important;border-color:rgba(196,181,253,.14)!important;font-size:13px!important}
+body[data-page="admin"] .staff-search-section{padding-top:10px!important}
+body[data-page="admin"] .staff-search-section h3{margin:8px 0!important;font-size:12px!important;color:#c4b5fd!important}
+body[data-page="admin"] .staff-row{padding:12px 0!important;border-color:rgba(255,255,255,.07)!important}
+body[data-page="admin"] .staff-meta strong{font-size:13px!important}
+body[data-page="admin"] .staff-meta small{font-size:11px!important}
+body[data-page="admin"] .staff-actions{gap:7px!important}
+body[data-page="admin"] .staff-actions .btn,
+body[data-page="admin"] .staff-row>.btn,
+body[data-page="admin"] .staff-comment>.btn{min-height:34px!important;padding:0 11px!important;border-radius:10px!important;font-size:11px!important}
+body[data-page="admin"] .staff-comments{margin:10px 0 0 8px!important;padding-left:12px!important;gap:8px!important}
+body[data-page="admin"] .staff-comment{padding:8px 0!important;border-bottom:1px solid rgba(255,255,255,.055)!important}
+body[data-page="admin"] .staff-comment:last-child{border:0!important}
+body[data-page="admin"] .staff-empty{font-size:12px!important}
+body[data-page="admin"] .staff-profile{gap:9px!important}
+body[data-page="admin"] .staff-avatar{width:38px!important;height:38px!important;flex:0 0 38px!important;border:1px solid rgba(196,181,253,.2)!important}
+body[data-page="admin"] .staff-actions select{min-height:36px!important;border-radius:10px!important;font-size:12px!important}
+@media(max-width:600px){
+ body[data-page="admin"] main.wrap{padding:calc(7px + env(safe-area-inset-top)) 9px 22px!important}
+ body[data-page="admin"] .admin-heading{align-items:flex-start!important;flex-direction:column!important;gap:7px!important;margin-bottom:12px!important}
+ body[data-page="admin"] .panel{padding:13px!important;border-radius:14px!important}
+ body[data-page="admin"] .staff-row{align-items:flex-start!important;flex-direction:column!important}
+ body[data-page="admin"] .staff-post-head{flex-direction:column!important;gap:8px!important}
+ body[data-page="admin"] .staff-comment{align-items:flex-start!important}
+}
