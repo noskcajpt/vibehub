@@ -18,15 +18,14 @@ async function init(){
    staffLink.style.display=canAccess?"inline-flex":"none";
   }
  }
- $("logoutBtn").hidden=!user;$("logoutAllBtn").hidden=!user;$("logoutBtn").disabled=!user;$("logoutAllBtn").disabled=!user;
- $("logoutBtn").style.setProperty("display",user?"inline-flex":"none","important");$("logoutAllBtn").style.setProperty("display",user?"inline-flex":"none","important");
+ const logoutBtn=$("logoutBtn"),logoutAllBtn=$("logoutAllBtn");if(logoutBtn){logoutBtn.hidden=!user;logoutBtn.disabled=!user;logoutBtn.style.setProperty("display",user?"inline-flex":"none","important");}if(logoutAllBtn){logoutAllBtn.hidden=!user;logoutAllBtn.disabled=!user;logoutAllBtn.style.setProperty("display",user?"inline-flex":"none","important");}
  ["emailForm","passwordForm","deleteAccountForm"].forEach(id=>{$(id).hidden=!user;$(id).style.setProperty("display",user?"grid":"none","important");});
  $("mfaEnableBtn").hidden=!user;$("mfaEnableBtn").style.setProperty("display",user?"inline-flex":"none","important");
- if(s){const expiry=s.expires_at?new Date(s.expires_at*1000).toLocaleString("pt-PT"):"não disponível";msg("sessionInfo","Sessão atual ativa · expira: "+expiry);}
- await loadMfa();await loadEvents();
+ if(s&&$("sessionInfo")){const expiry=s.expires_at?new Date(s.expires_at*1000).toLocaleString("pt-PT"):"não disponível";msg("sessionInfo","Sessão atual ativa · expira: "+expiry);}
+ await loadMfa();if($("securityEvents"))await loadEvents();
 }
-$("logoutBtn").addEventListener("click",async()=>{if(!user)return;await logEvent("logout");const r=await db.auth.signOut({scope:"local"});if(r.error){msg("settingsMessage","Não foi possível terminar sessão.");return;}location.href="index.html";});
-$("logoutAllBtn").addEventListener("click",async()=>{if(!user)return;if(!confirm("Queres terminar todas as sessões desta conta em todos os dispositivos?"))return;const r=await db.auth.signOut({scope:"global"});if(r.error){msg("settingsMessage","Não foi possível terminar todas as sessões.");return;}location.href="index.html";});
+if($("logoutBtn"))$("logoutBtn").addEventListener("click",async()=>{if(!user)return;await logEvent("logout");const r=await db.auth.signOut({scope:"local"});if(r.error){msg("settingsMessage","Não foi possível terminar sessão.");return;}location.href="index.html";});
+if($("logoutAllBtn"))$("logoutAllBtn").addEventListener("click",async()=>{if(!user)return;if(!confirm("Queres terminar todas as sessões desta conta em todos os dispositivos?"))return;const r=await db.auth.signOut({scope:"global"});if(r.error){msg("settingsMessage","Não foi possível terminar todas as sessões.");return;}location.href="index.html";});
 $("passwordForm").addEventListener("submit",async e=>{
  e.preventDefault();const p=$("newPassword").value,c=$("confirmPassword").value;
  if(p.length<8||!/[A-Za-z]/.test(p)||!/[0-9]/.test(p)){msg("settingsMessage","Usa pelo menos 8 caracteres, incluindo letras e números.");return;}
