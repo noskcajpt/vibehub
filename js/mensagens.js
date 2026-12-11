@@ -171,7 +171,7 @@ async function init(){
    $("peopleList").innerHTML="";
    $("chatWindow").hidden=false;
    $("chatMessages").innerHTML='<div class="chat-empty">Não foi possível encontrar esta pessoa.</div>';
- $("chatHeader").innerHTML='<a class="chat-back-arrow" href="mensagens.html" aria-label="Voltar às mensagens">‹</a><span class="chat-profile-unavailable">Conversa</span>';
+     $("chatHeader").innerHTML='<a class="chat-back-arrow" href="mensagens.html" aria-label="Voltar às mensagens">‹</a>';
   }else{
    selected=profile.data;
    $("chatWindow").hidden=false;
