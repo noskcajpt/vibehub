@@ -535,7 +535,7 @@ function renderPost(post){
   const captionText=String(post.description || (!post.media_url ? post.title : "") || "");
   const caption=captionText ? `<div class="post-caption is-clamped" id="caption-${esc(post.id)}"><span class="caption-text">${esc(captionText)}</span><button class="caption-more" type="button" aria-expanded="false" hidden onclick="togglePostText('${esc(post.id)}',this)">Ver mais</button></div>` : "";
   return `
-    <article id="post-${esc(post.id)}" class="post-card x-style-post ${access?"premium-post":""} ${!mediaUrl && captionText ? "text-only-post" : ""}">
+    <article id="post-${esc(post.id)}" class="post-card x-style-post ${access?"premium-post":""} ${mediaUrl ? "media-post" : ""} ${!mediaUrl && captionText ? "text-only-post" : ""}">
       <div class="post-card-head">${creatorHead}</div>
       <div class="post-content">
         ${caption}
@@ -2771,7 +2771,7 @@ async function requireMfaForSession(session){
 
 
 /* ============================================================
-   STORIES — publicação de fotos/vídeos com validade de 24 horas
+   STORIES — expiração de 24 horas por padrão; 30 horas nas tuas Stories
    ============================================================ */
 async function carregarStories(){
   const bar=document.getElementById("storiesBar");
@@ -2911,11 +2911,14 @@ async function createStory(event){
     if(uploadError)throw uploadError;
     const {data:publicData}=supabaseClient.storage.from("media").getPublicUrl(path);
     if(!publicData?.publicUrl)throw new Error("Não foi possível obter o endereço da mídia.");
+    const storyLifetimeMs=30*60*60*1000;
+    const expiresAt=new Date(Date.now()+storyLifetimeMs).toISOString();
     const {error:insertError}=await supabaseClient.from("stories").insert({
       user_id:currentUser.id,
       media_url:publicData.publicUrl,
       media_type:file.type.startsWith("video/")?"video":"image",
-      caption
+      caption,
+      expires_at:expiresAt
     });
     if(insertError)throw insertError;
     closeModal();
@@ -2929,15 +2932,22 @@ async function createStory(event){
   }
 }
 
+function getStoryGroup(userId){
+  return stories
+    .filter(story=>String(story.user_id)===String(userId))
+    .sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+}
+
 function openStoryViewer(userId){
-  const index=stories.findIndex(story=>String(story.user_id)===String(userId));
-  if(index<0)return;
-  openModal("storyViewer",{index});
+  const group=getStoryGroup(userId);
+  if(!group.length)return;
+  openModal("storyViewer",{userId:String(userId),index:0});
 }
 
 function storyViewerHTML(data){
-  const index=Math.max(0,Math.min(Number(data?.index)||0,stories.length-1));
-  const story=stories[index];
+  const group=getStoryGroup(data?.userId);
+  const index=Math.max(0,Math.min(Number(data?.index)||0,group.length-1));
+  const story=group[index];
   if(!story)return '<div class="empty">Este Story já não está disponível.</div>';
   const avatar=story.avatar_url
     ? '<img src="'+esc(story.avatar_url)+'" alt="">'
@@ -2952,16 +2962,18 @@ function storyViewerHTML(data){
     (story.caption?'<p class="story-viewer-caption">'+esc(story.caption)+'</p>':'')+
     '<div class="story-viewer-controls">'+
       '<button class="btn ghost" type="button" onclick="stepStory(-1)" '+(index===0?'disabled':'')+'>Anterior</button>'+
-      '<span>'+(index+1)+' / '+stories.length+'</span>'+
-      '<button class="btn primary" type="button" onclick="stepStory(1)" '+(index>=stories.length-1?'disabled':'')+'>Seguinte</button>'+
+      '<span>'+(index+1)+' / '+group.length+'</span>'+
+      '<button class="btn primary" type="button" onclick="stepStory(1)" '+(index>=group.length-1?'disabled':'')+'>Seguinte</button>'+
     '</div></div>';
 }
 
 function stepStory(direction){
   if(currentModal.type!=="storyViewer")return;
+  const userId=currentModal.data?.userId;
+  const group=getStoryGroup(userId);
   const next=Number(currentModal.data?.index||0)+direction;
-  if(next<0||next>=stories.length){closeModal();return;}
-  openModal("storyViewer",{index:next});
+  if(next<0||next>=group.length){closeModal();return;}
+  openModal("storyViewer",{userId:String(userId),index:next});
 }
 
-/* VibeHub X-style feed deployment refresh 2026-12-10 */
+/* Stories agrupadas e expiração personalizada + feed media cleanup 2026-12-11 */

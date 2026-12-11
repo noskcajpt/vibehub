@@ -483,3 +483,19 @@ body[data-page="home"] #feed .x-style-post.text-only-post .post-caption{
 }
 body[data-page="home"] #feed .x-style-post .post-more{display:none!important}
 body[data-page="home"] .explore-post-card{cursor:default!important}
+
+
+/* Publicações com imagem/vídeo: remover o cartão/retângulo cinzento sem alterar posts de texto */
+body[data-page="home"] #feed .x-style-post.media-post,
+body[data-page="home"] #feed .x-style-post.media-post .post-content,
+body[data-page="home"] #feed .x-style-post.media-post .post-media{
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+body[data-page="home"] #feed .x-style-post.media-post .post-media{
+  border:0!important;
+  border-radius:0!important;
+  overflow:hidden!important;
+}
