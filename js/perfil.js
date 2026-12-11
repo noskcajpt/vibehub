@@ -8,7 +8,7 @@ const avatarMarkup=p=>p?.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':e
 function postCard(post){
  const media=post.media_url?(post.media_type==="video"?'<video src="'+esc(post.media_url)+'" muted playsinline preload="metadata"></video>':'<img src="'+esc(post.media_url)+'" alt="">'):'<div class="vh-profile-text-post">'+esc(post.description||post.title||"Publicação")+'</div>';
  const title=post.media_url?(post.title||post.description||""):"";
- return '<a class="vh-profile-post-link" href="index.html?view=post&amp;post='+encodeURIComponent(post.id)+'" aria-label="Abrir publicação"><article class="vh-profile-post">'+media+(title?'<span class="vh-profile-post-title">'+esc(title)+'</span>':'')+'</article></a>';
+ return '<a class="vh-profile-post-link" data-post-id="'+esc(post.id)+'" href="index.html?post='+encodeURIComponent(post.id)+'" aria-label="Abrir publicação"><article class="vh-profile-post">'+media+(title?'<span class="vh-profile-post-title">'+esc(title)+'</span>':'')+'</article></a>';
 }
 async function load(){
  const container=$("profileContent");
@@ -65,5 +65,14 @@ async function toggleFollow(){
   button.textContent="Tentar novamente";console.warn("Seguir perfil:",error.message);
  }finally{button.disabled=false;}
 }
+document.addEventListener("click",event=>{
+ const link=event.target.closest(".vh-profile-post-link");
+ if(!link)return;
+ const postId=link.dataset.postId;
+ if(!postId)return;
+ event.preventDefault();
+ event.stopPropagation();
+ window.location.assign(new URL("index.html?post="+encodeURIComponent(postId),window.location.href).href);
+},true);
 load();
 })();
