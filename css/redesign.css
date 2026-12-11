@@ -1523,3 +1523,10 @@ body[data-page="home"] #feed .post-owner-menu{top:calc(50% + 20px)!important;rig
 .vh-profile-post-menu button{display:block;width:100%;padding:10px 12px;border:0;border-radius:8px;background:transparent;color:var(--text);text-align:left;font-size:13px;font-weight:650}
 .vh-profile-post-menu button:hover{background:#ffffff0d}
 .vh-profile-post-menu button.danger{color:#fb7185}
+
+/* Stories vistos: anel neutro, sem gradiente roxo. */
+.story-ring.story-seen{background:#55545f!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:none!important}
+.story-ring.story-seen::before,.story-ring.story-seen::after{display:none!important}
+.story-ring.story-seen .story-avatar{border-color:var(--card)!important}
+@keyframes vhStoryFill{from{width:0%}to{width:100%}}
+.story-progress-track i.story-progress-current{width:0%;animation-name:vhStoryFill;animation-timing-function:linear;animation-fill-mode:forwards}
