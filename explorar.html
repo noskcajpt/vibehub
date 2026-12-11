@@ -1,34 +1,64 @@
 <!DOCTYPE html>
-<html lang="pt-PT" translate="no"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no"><meta name="google" content="notranslate"><meta name="theme-color" content="#0b0d10"><title>Explorar · VibeHub</title><link rel="stylesheet" href="css/style.css?v=20261210-hiddenfix1">
-<link rel="stylesheet" href="css/app.css?v=20261210-responsive-nav2"><style>
+<html lang="pt-PT" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#0b0d10">
+<title>Explorar · VibeHub</title>
+<link rel="stylesheet" href="css/style.css?v=20261210-hiddenfix1">
+<link rel="stylesheet" href="css/app.css?v=20261211-responsive-nav2">
+<link rel="stylesheet" href="css/redesign.css?v=20261211-explore-ranking2">
+<style>
+body[data-page="explorar"]{overflow-x:hidden}
 body[data-page="explorar"] .top,body[data-page="explorar"] .footer{display:none!important}
-body[data-page="explorar"] .wrap{width:100%;max-width:760px;margin:0 auto!important;padding:0 16px 40px!important}
-body[data-page="explorar"] .content{padding-top:calc(12px + env(safe-area-inset-top))!important}
-body[data-page="explorar"] .eyebrow,body[data-page="explorar"] .content>.title,body[data-page="explorar"] .content>.sub,body[data-page="explorar"] .panel h2{display:none!important}
-body[data-page="explorar"] .panel{padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
-body[data-page="explorar"] .searchbar{display:flex;gap:0;align-items:center;position:relative;width:100%}
-body[data-page="explorar"] .searchbar .field{width:100%;height:48px;padding:0 52px 0 18px!important;border-radius:999px!important;background:var(--card)!important;border:1px solid var(--border)!important;font-size:15px!important}
-body[data-page="explorar"] .searchbar .btn{position:absolute;right:5px;top:5px;width:38px;height:38px;padding:0!important;border-radius:50%!important;font-size:0!important;display:grid;place-items:center!important;min-width:38px}
-body[data-page="explorar"] .searchbar .btn:before{content:"";width:14px;height:14px;border:2px solid currentColor;border-radius:50%;display:block;transform:translate(-1px,-1px)}
-body[data-page="explorar"] .searchbar .btn:after{content:"";position:absolute;width:7px;height:2px;background:currentColor;transform:translate(7px,7px) rotate(45deg);border-radius:2px}
-body[data-page="explorar"] .results{margin-top:16px;grid-template-columns:1fr;gap:8px}
-body[data-page="explorar"] .person-result{background:transparent!important;border:0!important;border-bottom:1px solid var(--border)!important;border-radius:0!important;padding:10px 4px!important;min-height:64px}
-.searchbar{display:flex;gap:10px}.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:13px;margin-top:18px}.result-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:17px;min-width:0}.person{display:flex;align-items:center;gap:11px;min-width:0}.avatar{width:43px;height:43px;border-radius:50%;background:#29223f;display:grid;place-items:center;overflow:hidden;font-weight:800;flex-shrink:0}.avatar img{width:100%;height:100%;object-fit:cover}.person strong{display:block;overflow:hidden;text-overflow:ellipsis}.handle,.small{color:var(--muted);font-size:13px}.section-title{grid-column:1/-1;margin:13px 0 0;font-size:17px}.post-title{margin:12px 0 6px;font-weight:750}.post-desc{color:var(--muted);font-size:14px;line-height:1.5;overflow-wrap:anywhere}.action{margin-top:13px;width:100%}.empty{grid-column:1/-1;background:var(--card);border:1px dashed var(--border);border-radius:15px;padding:25px;text-align:center;color:var(--muted)}
-@media(max-width:520px){.searchbar{flex-direction:column}}
-
-.person-result{display:flex;align-items:center;gap:12px;text-decoration:none!important;color:var(--text)!important;min-height:68px;transition:border-color .15s ease,background .15s ease}
-.person-result:hover{border-color:#a78bfa!important;background:#ffffff08!important}
-.person-result .avatar{width:44px;height:44px;min-width:44px;border-radius:50%;background:#29223f;display:grid;place-items:center;overflow:hidden;font-weight:800}
-.person-result .avatar img{width:100%;height:100%;object-fit:cover}
-.person-result strong{font-size:15px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-</style><link rel="stylesheet" href="css/redesign.css?v=20261211-smooth-motion">
+body[data-page="explorar"] main,body[data-page="explorar"] .wrap{width:100%;max-width:760px;margin:0 auto!important;padding:0 14px calc(88px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
+body[data-page="explorar"] .content{padding-top:calc(14px + env(safe-area-inset-top))!important}
+body[data-page="explorar"] .vh-explore-heading{display:flex!important}
+body[data-page="explorar"] .vh-explore-ranking{display:flex;flex-direction:column;gap:15px}
+body[data-page="explorar"] .vh-explore-profile-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body[data-page="explorar"] .vh-explore-profile{display:flex;min-width:0;align-items:center;flex-direction:column;gap:5px;padding:8px 4px;border:1px solid var(--border);border-radius:13px;background:var(--card);color:var(--text);text-decoration:none}
+body[data-page="explorar"] .vh-explore-profile-avatar{display:grid;place-items:center;width:42px;height:42px;overflow:hidden;border-radius:50%;background:var(--card2);font-size:13px;font-weight:800}
+body[data-page="explorar"] .vh-explore-profile-avatar img{width:100%;height:100%;object-fit:cover}
+body[data-page="explorar"] .vh-explore-profile-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:800}
+body[data-page="explorar"] .vh-explore-profile-count{font-size:9px;color:var(--muted)}
+body[data-page="explorar"] .vh-explore-mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:clamp(84px,22vw,126px);gap:5px}
+body[data-page="explorar"] .vh-explore-post{position:relative;display:block;min-width:0;min-height:0;padding:0;overflow:hidden;border:0;border-radius:9px;background:var(--card2);color:#fff;text-decoration:none}
+body[data-page="explorar"] .vh-explore-post img,body[data-page="explorar"] .vh-explore-post video{display:block;width:100%;height:100%;object-fit:cover}
+body[data-page="explorar"] .vh-explore-post-1{grid-column:span 2;grid-row:span 1}
+body[data-page="explorar"] .vh-explore-post-2{grid-column:span 1;grid-row:span 2}
+body[data-page="explorar"] .vh-explore-post-3,body[data-page="explorar"] .vh-explore-post-4{grid-column:span 1;grid-row:span 1}
+body[data-page="explorar"] .vh-explore-post-5{grid-column:span 2;grid-row:span 1}
+body[data-page="explorar"] .vh-explore-post-shade{position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+body[data-page="explorar"] .vh-explore-post-meta{position:absolute;right:7px;bottom:6px;left:7px;display:flex;align-items:end;justify-content:space-between;gap:5px;font-size:9px;text-shadow:0 1px 5px #000}
+body[data-page="explorar"] .vh-explore-post-meta strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-page="explorar"] .vh-explore-post-meta span{flex:0 0 auto;font-weight:800}
+body[data-page="explorar"] .vh-explore-post-placeholder{display:grid;width:100%;height:100%;place-items:center;padding:10px;box-sizing:border-box;color:var(--text);font-size:11px;font-weight:750;text-align:center;background:linear-gradient(145deg,#27213b,#141720)}
+body[data-page="explorar"] .vh-explore-empty{grid-column:1/-1;padding:13px;border:1px dashed var(--border);border-radius:11px;color:var(--muted);font-size:11px;text-align:center}
+body[data-page="explorar"] #exploreNotice{margin:8px 2px;color:var(--muted);font-size:12px}
+@media(min-width:600px){body[data-page="explorar"] .vh-explore-mosaic{grid-auto-rows:135px;gap:8px}body[data-page="explorar"] .vh-explore-profile{padding:11px}}
+@media(max-width:380px){body[data-page="explorar"] .vh-explore-profile-row{gap:5px}body[data-page="explorar"] .vh-explore-profile{padding:7px 3px}body[data-page="explorar"] .vh-explore-profile-avatar{width:37px;height:37px}body[data-page="explorar"] .vh-explore-mosaic{grid-auto-rows:clamp(72px,21vw,94px);gap:4px}}
+</style>
 </head>
 <body data-page="explorar">
-<div class="wrap">
 <main class="content">
-<div class="panel"><form id="searchForm" class="searchbar"><input id="searchInput" class="field" placeholder="Pesquisar…" aria-label="Pesquisar pessoas" autocomplete="off"><button class="btn primary" type="submit" aria-label="Pesquisar"></button></form></div>
-<div id="exploreResults" class="results" aria-live="polite"></div><p id="exploreNotice" class="notice"></p></main></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase.js"></script><script src="js/navigation.js"></script>
-<script src="js/glass-nav.js?v=20261211-liked-nav"></script><script src="js/explorar.js?v=20261211-explore-top-search1"></script>
+  <div class="vh-explore-ranking">
+    <section class="vh-explore-section">
+      <div class="vh-explore-heading"><h2>Perfis mais seguidos</h2><span>Top 3</span></div>
+      <div id="exploreProfiles" class="vh-explore-profile-row"></div>
+    </section>
+    <section class="vh-explore-section">
+      <div class="vh-explore-heading"><h2>Publicações populares</h2><span>Top 5 · Mais gostos</span></div>
+      <div id="explorePosts" class="vh-explore-mosaic"></div>
+    </section>
+  </div>
+  <p id="exploreNotice" role="status"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<script src="js/navigation.js"></script>
+<script src="js/glass-nav.js?v=20261211-liked-nav"></script>
+<script src="js/explorar.js?v=20261211-ranking-live3"></script>
 <script src="js/scroll-boundary.js?v=20261211-conditional-scroll"></script>
-</body></html>
+</body>
+</html>
