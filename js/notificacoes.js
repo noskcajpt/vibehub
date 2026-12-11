@@ -3,11 +3,17 @@ const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,ite
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notificationKind(text){
  const value=String(text||"").toLowerCase();
- if(value.includes("coment"))return {icon:"▤",kind:"comment"};
- if(value.includes("mensag"))return {icon:"✉",kind:"message"};
- if(value.includes("segui")||value.includes("follow"))return {icon:"＋",kind:"follow"};
- if(value.includes("gosto")||value.includes("like")||value.includes("curti"))return {icon:"♥",kind:"like"};
- return {icon:"✦",kind:"general"};
+ const icons={
+  comment:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg>',
+  message:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H9l-5 3v-14Z"/><path d="M8 10h8M8 13h5"/></svg>',
+  follow:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.5-3.1 2.4-4.8 5.5-4.8 2.2 0 3.8.9 4.7 2.6M18 8v7M14.5 11.5h7"/></svg>',
+  general:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.3 5.7L20 11l-5.7 2.3L12 19l-2.3-5.7L4 11l5.7-2.3L12 3Z"/></svg>'
+ };
+ if(value.includes("coment"))return {icon:icons.comment,kind:"comment"};
+ if(value.includes("mensag"))return {icon:icons.message,kind:"message"};
+ if(value.includes("segui")||value.includes("follow"))return {icon:icons.follow,kind:"follow"};
+ if(value.includes("gosto")||value.includes("like")||value.includes("curti"))return {icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 8.8c0 5-8.5 10-8.5 10s-8.5-5-8.5-10A4.5 4.5 0 0 1 12 6.5a4.5 4.5 0 0 1 8.5 2.3Z"/></svg>',kind:"like"};
+ return {icon:icons.general,kind:"general"};
 }
 function notificationDate(value){
  if(!value)return "";
