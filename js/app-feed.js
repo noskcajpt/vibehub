@@ -517,7 +517,7 @@ function renderPost(post){
   const createdAt=post.created_at ? new Date(post.created_at) : null;
   const age=createdAt && !Number.isNaN(createdAt.getTime()) ? Math.max(0,Date.now()-createdAt.getTime()) : 0;
   const timeLabel=!createdAt || Number.isNaN(createdAt.getTime()) ? "" : age<60000 ? "agora" : age<3600000 ? Math.floor(age/60000)+" min" : age<86400000 ? Math.floor(age/3600000)+" h" : Math.floor(age/86400000)+" d";
-  const creatorHead=`<div class="post-head creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')"><div class="avatar">${avatar}</div><div class="creator-meta"><div class="creator-name">${esc(post.creatorName||"Criador")}</div><div class="creator-handle">${esc(post.creatorUsername?"@"+post.creatorUsername.replace(/^@/,""):"")}${timeLabel ? " · "+timeLabel : ""}</div></div><button class="post-more" type="button" aria-label="Mais opções" onclick="event.stopPropagation();openPost('${esc(post.id)}')">···</button></div>`;
+  const creatorHead=`<div class="post-head creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')"><div class="avatar">${avatar}</div><div class="creator-meta"><div class="creator-name">${esc(post.creatorName||"Criador")}</div><div class="creator-handle">${esc(post.creatorUsername?"@"+post.creatorUsername.replace(/^@/,""):"")}${timeLabel ? " · "+timeLabel : ""}</div></div></div>`;
   let media="";
   const titleOverlay = post.title ? `<div class="post-title-overlay">${esc(post.title)}</div>` : "";
 
@@ -535,7 +535,7 @@ function renderPost(post){
   const captionText=String(post.description || (!post.media_url ? post.title : "") || "");
   const caption=captionText ? `<div class="post-caption is-clamped" id="caption-${esc(post.id)}"><span class="caption-text">${esc(captionText)}</span><button class="caption-more" type="button" aria-expanded="false" hidden onclick="togglePostText('${esc(post.id)}',this)">Ver mais</button></div>` : "";
   return `
-    <article id="post-${esc(post.id)}" class="post-card x-style-post ${access?"premium-post":""}">
+    <article id="post-${esc(post.id)}" class="post-card x-style-post ${access?"premium-post":""} ${!mediaUrl && captionText ? "text-only-post" : ""}">
       <div class="post-card-head">${creatorHead}</div>
       <div class="post-content">
         ${caption}
@@ -551,19 +551,8 @@ function renderPost(post){
   `;
 }
 function openPost(postId){
-  const post=posts.find(p=>String(p.id)===String(postId));
-  if(!post)return;
-  const access=post.access_type==="premium" || post.access_type==="exclusive";
-  if(access){
-    if(post.displayMediaUrl){
-      openModal("media",{...post,media_url:post.displayMediaUrl});
-    }else{
-      postAction("premium",post.id);
-    }
-    return;
-  }
-  if(post.media_url)openModal("media",post);
-  else openModal("post",post);
+  // As publicações são apresentadas apenas no feed; não abrem uma página/modal individual.
+  return false;
 }
 
 function goToOriginalPost(postId){
@@ -902,7 +891,7 @@ function renderExplore(){
         ? `<img src="${esc(p.avatar_url)}" alt="">`
         : initials(p.creatorName || "V");
       return `
-        <div class="explore-post-card" onclick="openPost('${esc(p.id)}')">
+        <div class="explore-post-card">
           <div class="creator-card-top">
             <div class="avatar">${avatar}</div>
             <div>
