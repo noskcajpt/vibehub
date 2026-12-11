@@ -34,23 +34,22 @@
 .staff-flash{border-radius:10px;animation:staffPurpleBlink .5s ease-in-out 6}
 @media(max-width:600px){.staff-row{align-items:flex-start;flex-direction:column}.staff-post-head{flex-direction:column}}
 </style>
-<link rel="stylesheet" href="css/redesign.css?v=20261210-app-redesign1">
+<link rel="stylesheet" href="css/redesign.css?v=20261211-admin-clean1">
 </head>
 <body data-page="admin">
-<header class="top"><a class="logo" href="index.html">Vibe<span>Hub</span></a><a class="btn" href="definicoes.html">Definições</a></header>
 <main class="wrap" style="display:block;max-width:900px">
-<div class="eyebrow">Área restrita</div><h1 class="title">Moderação</h1><p class="sub" id="staffStatus">A validar permissões…</p>
+<div class="admin-heading"><h1 class="title">Moderação</h1><p class="sub" id="staffStatus">A validar permissões…</p></div>
 <section class="panel" hidden>
-<h2>Pesquisar perfis e publicações</h2>
-<div class="staff-search-grid"><div class="staff-search-box"><input id="staffSearch" type="search" placeholder="Pesquisar por nome, @username ou publicação…" aria-label="Pesquisar perfis e publicações"><div id="searchResults" class="staff-list"><p class="staff-empty">Escreve pelo menos 2 caracteres para pesquisar.</p></div></div></div>
+<h2>Pesquisar</h2>
+<div class="staff-search-grid"><div class="staff-search-box"><input id="staffSearch" type="search" placeholder="Pesquisar perfis, publicações ou comentários…" aria-label="Pesquisar perfis e publicações"><div id="searchResults" class="staff-list"><p class="staff-empty">Escreve pelo menos 2 caracteres para pesquisar.</p></div></div></div>
 </section>
-<section class="panel" hidden><h2>Publicações e comentários</h2><p class="notice">Os comentários aparecem agrupados por baixo da respetiva publicação.</p><div id="staffPosts" class="staff-list">A carregar…</div></section>
-<section class="panel" id="rolePanel" hidden><h2>Gestão de papéis</h2><p class="notice">Só administradores podem atribuir papéis.</p><div id="staffUsers" class="staff-list">A carregar…</div></section>
+<section class="panel" hidden><h2>Publicações</h2><div id="staffPosts" class="staff-list">A carregar…</div></section>
+<section class="panel" id="rolePanel" hidden><h2>Gestão de acessos</h2><div id="staffUsers" class="staff-list">A carregar…</div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase.js"></script>
 <script src="js/navigation.js"></script>
 <script src="js/glass-nav.js?v=20261210-authstate1"></script>
-<script src="js/admin.js?v=20261210-authguard1"></script>
+<script src="js/admin.js?v=20261211-admin-clean1"></script>
 </body>
 </html>
