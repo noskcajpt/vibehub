@@ -49,7 +49,8 @@
     ["explorar","explorar.html","search","Explorar"],
     ["criar","criar.html","plus","Criar"],
     ["mensagens","mensagens.html","chat","Mensagens"],
-    ["notificacoes","notificacoes.html","bell","Notificações"]
+    ["notificacoes","notificacoes.html","bell","Notificações"],
+    ["perfil","perfil.html","user","Perfil"]
   ];
   const shortcuts = [
     ["monetizacao","monetizacao.html","crown","Monetização"],
@@ -237,8 +238,7 @@
   account.addEventListener("click",()=>{
     // Fecha a navegação antes de abrir o perfil/modal, sem interferir na ação.
     closeHomeNav();
-    if(typeof window.openMyProfile==="function") window.openMyProfile();
-    else location.href="perfil.html";
+    location.href="perfil.html";
   });
 
   // Qualquer destino escolhido na navegação fecha primeiro o menu da página inicial.
