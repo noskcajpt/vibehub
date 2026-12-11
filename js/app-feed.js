@@ -97,10 +97,27 @@ window.addEventListener("DOMContentLoaded", async ()=>{
 function abrirVistaPedida(){
   const params=new URLSearchParams(window.location.search);
   const view=params.get("view");
+  const postId=params.get("post");
   const query=params.get("q");
   if(query){
     const search=document.getElementById("search");
     if(search){search.value=query;render();}
+  }
+  if(postId){
+    current="all";
+    showHome(false);
+    render();
+    requestAnimationFrame(()=>{
+      const card=document.getElementById("post-"+CSS.escape(postId));
+      if(card){
+        card.classList.add("original-highlight");
+        card.scrollIntoView({behavior:"smooth",block:"start"});
+        setTimeout(()=>card.classList.remove("original-highlight"),2200);
+      }else{
+        showToast("Esta publicação não está disponível no feed.");
+      }
+    });
+    return;
   }
   if(!view)return;
   const actions={
