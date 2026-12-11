@@ -301,9 +301,13 @@ function render(){
   liberarAcesso();
 
   let list=[...posts];
+  const selectedPostId=new URLSearchParams(window.location.search).get("post");
+  if(selectedPostId){
+    list=list.filter(p=>String(p.id)===String(selectedPostId));
+  }
 
-  // O separador "Para ti" mostra apenas publicações de outras pessoas.
-  if(current==="all" && currentUser?.id){
+  // O separador "Para ti" mostra apenas publicações de outras pessoas, exceto ao abrir uma publicação específica.
+  if(!selectedPostId && current==="all" && currentUser?.id){
     list=list.filter(p=>String(p.creator_id)!==String(currentUser.id));
   }
 
@@ -567,8 +571,13 @@ function renderPost(post){
   `;
 }
 function openPost(postId){
-  // As publicações são apresentadas apenas no feed; não abrem uma página/modal individual.
-  return false;
+  const url=new URL(window.location.href);
+  url.searchParams.set("post",String(postId));
+  window.history.pushState({postId:String(postId)},"",url);
+  current="all";
+  showHome(false);
+  render();
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function goToOriginalPost(postId){
