@@ -523,7 +523,7 @@ function renderPost(post){
 
   if(access && !mediaUrl){
     media=previewUrl
-      ? `<div class="post-media premium-preview" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')"><img src="${esc(previewUrl)}" alt="Pré-visualização desfocada de conteúdo Premium"><div class="premium-preview-overlay"><div class="premium-preview-lock">🔒</div><strong>Conteúdo Premium</strong><span>Desbloqueia para ver esta publicação</span></div>${titleOverlay}</div>`
+      ? `<div class="post-media premium-preview"><img src="${esc(previewUrl)}" alt="Pré-visualização desfocada de conteúdo Premium"><div class="premium-preview-overlay"><div class="premium-preview-lock">🔒</div><strong>Conteúdo Premium</strong><span>Desbloqueia para ver esta publicação</span></div>${titleOverlay}</div>`
       : `<div class="post-media premium-media" style="display:grid;place-items:center;min-height:180px;background:#171321;color:#d9c8ff"><div style="text-align:center;padding:24px"><div style="font-size:30px">🔒</div><strong>Conteúdo Premium</strong><div style="font-size:13px;margin-top:6px;color:#b9abc9">Desbloqueia para ver esta publicação</div></div>${titleOverlay}</div>`;
   }else if(mediaUrl){
     media=isVideo
@@ -540,7 +540,7 @@ function renderPost(post){
       <div class="post-content">
         ${caption}
         ${media}
-        <div class="post-caption-footer">${price}${access ? `<button class="btn primary access-action" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')">${mediaUrl?"Ver conteúdo":"Obter acesso"}</button>` : ""}</div>
+        <div class="post-caption-footer">${price}${access && !mediaUrl ? `<button class="btn primary access-action" onclick="event.stopPropagation();postAction('premium','${esc(post.id)}')">Obter acesso</button>` : ""}</div>
         <div class="actions">
           <button onclick="event.stopPropagation();openComments('${esc(post.id)}')" aria-label="Comentários"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.6-.8L4 20l1.2-3.8A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/></svg><span>${Number(post.commentCount||0)}</span></button>
           <button onclick="event.stopPropagation();sharePost('${esc(post.id)}')" aria-label="Partilhar" title="Partilhar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.2"></circle><circle cx="6" cy="12" r="2.2"></circle><circle cx="18" cy="19" r="2.2"></circle><path d="M8 11l7.8-4.2M8 13l7.8 4.2"></path></svg></button>
@@ -2027,7 +2027,7 @@ async function addComment(event,postId){
   }
 }
 
-async function postAction(type,postId){
+async async function postAction(type,postId){
   if(!currentUser){openModal("login");return;}
   if(type!=="premium")return;
   const post=posts.find(p=>String(p.id)===String(postId));
