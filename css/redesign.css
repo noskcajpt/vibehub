@@ -2104,3 +2104,8 @@ html body[data-page="home"] #feed.feed article.post-card.x-style-post > .post-co
  #feed article.post-card.media-post>.post-media>.vh-media-actions button{gap:3px!important;padding:5px 6px!important;font-size:10px!important}
  #feed article.post-card.media-post>.post-media>.vh-media-actions svg{width:15px!important;height:15px!important;flex-basis:15px!important}
 }
+
+
+/* Contorno roxo discreto nas publicações */
+#feed article.post-card.x-style-post{border:1px solid rgba(160,125,235,.10)!important;box-shadow:0 5px 20px rgba(0,0,0,.16)!important}
+#feed article.post-card.media-post>.post-media{border:1px solid rgba(160,125,235,.09)!important;box-shadow:none!important;border-radius:18px!important}
