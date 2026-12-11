@@ -3006,10 +3006,12 @@ function storyViewerHTML(data){
     : '<img src="'+esc(story.media_url)+'" alt="Story de '+esc(story.creatorName)+'">';
   const progress=group.map((item,i)=>'<span class="story-progress-track"><i style="width:'+(i<index?'100%':'0%')+'"></i></span>').join('');
   const heart=story.likedByMe?'♥':'♡';
+  const isOwnStory=!!currentUser&&String(story.user_id)===String(currentUser.id);
   return '<div class="story-viewer" data-story-user="'+esc(story.user_id)+'">'+
     '<div class="story-progress">'+progress+'</div>'+
     '<div class="story-viewer-head"><a class="story-viewer-user" href="perfil.html?id='+encodeURIComponent(story.user_id)+'"><span class="story-viewer-avatar">'+avatar+'</span><span><strong>'+esc(story.creatorName)+'</strong><small>@'+esc(String(story.username||'').replace(/^@/,''))+'</small></span></a>'+
-    '<button class="close" type="button" onclick="closeModal()" aria-label="Fechar">×</button></div>'+
+    '<span style="display:flex;align-items:center;gap:8px">'+(isOwnStory?'<button class="story-delete-button" type="button" onclick="deleteOwnStory(\''+esc(story.id)+'\')" style="border:1px solid rgba(255,255,255,.35);border-radius:18px;padding:7px 11px;background:rgba(190,35,65,.82);color:#fff;font-size:12px;font-weight:700">Apagar</button>':'')+
+    '<button class="close" type="button" onclick="closeModal()" aria-label="Fechar">×</button></span></div>'+
     '<div class="story-viewer-media">'+media+'</div>'+
     '<button class="story-like-button'+(story.likedByMe?' is-liked':'')+'" type="button" onclick="toggleStoryLike(\''+esc(story.id)+'\',this)" aria-pressed="'+String(!!story.likedByMe)+'" aria-label="'+(story.likedByMe?'Retirar gosto':'Gostar do Story')+'"><span class="story-like-heart">'+heart+'</span><span class="story-like-count">'+Number(story.likeCount||0)+'</span></button>'+
     (story.caption?'<p class="story-viewer-caption">'+esc(story.caption)+'</p>':'')+
@@ -3066,6 +3068,43 @@ async function toggleStoryLike(storyId,button){
     console.error("Story like:",error);
     showToast("Não foi possível gostar deste Story.");
     if(button)button.disabled=false;
+  }
+}
+
+async function deleteOwnStory(storyId){
+  if(!currentUser||!supabaseClient)return;
+  const story=stories.find(item=>String(item.id)===String(storyId));
+  if(!story||String(story.user_id)!==String(currentUser.id))return;
+  if(!window.confirm("Queres mesmo apagar este Story? Esta ação não pode ser desfeita."))return;
+  try{
+    const {error}=await supabaseClient.from("stories").delete()
+      .eq("id",storyId).eq("user_id",currentUser.id);
+    if(error)throw error;
+    stories=stories.filter(item=>String(item.id)!==String(storyId));
+    const mediaUrl=String(story.media_url||"");
+    try{
+      const parsed=new URL(mediaUrl);
+      const marker="/object/public/media/";
+      const position=parsed.pathname.indexOf(marker);
+      if(position>=0){
+        const storagePath=decodeURIComponent(parsed.pathname.slice(position+marker.length));
+        if(storagePath)await supabaseClient.storage.from("media").remove([storagePath]);
+      }
+    }catch(storageError){
+      console.warn("Não foi possível remover o ficheiro do Story:",storageError);
+    }
+    const group=getStoryGroup(story.user_id);
+    if(!group.length){
+      closeModal();
+    }else{
+      const previousIndex=Number(currentModal.data?.index)||0;
+      openModal("storyViewer",{userId:String(currentUser.id),index:Math.min(previousIndex,group.length-1)});
+    }
+    renderStories();
+    showToast("Story apagado.");
+  }catch(error){
+    console.error("Apagar Story:",error);
+    showToast("Não foi possível apagar o Story. Verifica a ligação e tenta novamente.");
   }
 }
 
