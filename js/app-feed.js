@@ -1152,7 +1152,7 @@ function createPostHTML(mode=null){
           <input id="postMediaFile" type="file" accept="image/*,video/*" hidden onchange="showSelectedMedia(this)">
           <button class="btn primary create-submit" type="submit">Post</button>
         </div>
-        <div id="postMediaName" class="create-file-name" aria-live="polite"></div>
+        <div id="postMediaPreview" class="vh-media-ready" hidden></div><div id="postMediaName" class="create-file-name" aria-live="polite"></div>
         <div id="postMsg" class="msg" role="status"></div>
       </form>
     </div>`;
@@ -1615,7 +1615,7 @@ function previewProfileAvatar(input){
   const name=document.getElementById("editAvatarName");
   if(!file)return;
   if(!file.type.startsWith("image/")){showToast("Escolhe uma imagem.");return;}
-  if(name)name.textContent=file.name;
+  if(name)name.textContent=mediaSelectionLabel(file);
   if(preview){
     const url=URL.createObjectURL(file);
     preview.innerHTML=`<img src="${url}" alt="Pré-visualização">`;
@@ -1718,7 +1718,7 @@ function editPostHTML(post){
   <form onsubmit="savePostEdit(event,'${esc(post.id)}')">
     <div class="form-group"><label>Título</label><input id="editPostTitle" maxlength="150" required value="${esc(post.title||"")}"></div>
     <div class="form-group"><label>Mídia atual</label><div class="media-name">${post.media_url?"A publicação já tem uma foto/vídeo. Podes manter ou trocar.":"Sem mídia"}</div></div>
-    <div class="form-group"><label>Trocar foto ou vídeo</label><label class="media-picker" for="editPostMediaFile">Adicionar foto ou vídeo</label><input id="editPostMediaFile" type="file" accept="image/*,video/*" hidden onchange="showEditMedia(this)"><div id="editPostMediaName" class="media-name">Manter mídia atual</div></div>
+    <div class="form-group"><label>Trocar foto ou vídeo</label><label class="media-picker" for="editPostMediaFile">Adicionar foto ou vídeo</label><input id="editPostMediaFile" type="file" accept="image/*,video/*" hidden onchange="showEditMedia(this)"><div id="editPostMediaName" class="media-name">Manter mídia atual</div><div id="editPostMediaPreview" class="vh-media-ready" hidden></div></div>
     <div class="form-group"><label>Tipo</label><select id="editPostAccess" onchange="toggleEditPostPrice()"><option value="free" ${access==="free"?"selected":""}>Público</option><option value="premium" ${access==="premium"?"selected":""}>Exclusivo</option></select></div>
     <div id="editPostPriceGroup" class="form-group" style="display:${access==="premium"?"block":"none"}"><label>Preço</label><input id="editPostPrice" type="number" min="0.50" max="500" step="0.01" value="${esc(post.price||"")}" placeholder="4,99"></div>
     <div id="editPostMsg" class="msg"></div>
@@ -1726,7 +1726,7 @@ function editPostHTML(post){
   </form>`;
 }
 
-function showEditMedia(input){const f=input?.files?.[0];const n=document.getElementById("editPostMediaName");if(n)n.textContent=f?f.name:"Manter mídia atual";}
+function showEditMedia(input){const f=input?.files?.[0];const n=document.getElementById("editPostMediaName");if(n)n.textContent=f?mediaSelectionLabel(f):"Manter mídia atual";renderMediaReady(f,"editPostMediaPreview");}
 function toggleEditPostPrice(){const t=document.getElementById("editPostAccess"),g=document.getElementById("editPostPriceGroup");if(t&&g)g.style.display=t.value==="premium"?"block":"none";}
 
 async function savePostEdit(event,postId){
@@ -1813,11 +1813,34 @@ function openCreatePost(mode=null){
    PUBLICAÇÕES
 ========================= */
 
+
+function mediaSelectionLabel(file){
+ if(!file)return "Nenhum ficheiro selecionado";
+ const kind=file.type.startsWith("video/")?"Vídeo":"Imagem";
+ const size=file.size>=1024*1024?(file.size/1024/1024).toFixed(1)+" MB":Math.max(1,Math.round(file.size/1024))+" KB";
+ return kind+" pronta · "+size;
+}
+function renderMediaReady(file,targetId){
+ const target=document.getElementById(targetId);if(!target)return;
+ target.replaceChildren();
+ if(!file){target.hidden=true;return;}
+ const url=URL.createObjectURL(file);
+ const media=file.type.startsWith("video/")?document.createElement("video"):document.createElement("img");
+ media.src=url;media.className="vh-media-ready-thumb";
+ if(media.tagName==="VIDEO"){media.muted=true;media.playsInline=true;media.controls=true;}
+ media.alt="Pré-visualização da mídia";
+ const details=document.createElement("div");details.className="vh-media-ready-details";
+ const title=document.createElement("strong");title.textContent=file.type.startsWith("video/")?"Vídeo pronto":"Imagem pronta";
+ const meta=document.createElement("span");meta.textContent=mediaSelectionLabel(file).split(" · ")[1]+" · "+(file.name.split(".").pop()||"ficheiro").toUpperCase();
+ details.append(title,meta);target.append(media,details);target.hidden=false;
+}
+
 function showSelectedMedia(input){
   const name=document.getElementById("postMediaName");
   const file=input?.files?.[0];
   if(!name)return;
-  name.textContent=file ? file.name : "Nenhum ficheiro selecionado";
+  name.textContent=file ? mediaSelectionLabel(file) : "Nenhum ficheiro selecionado";
+  renderMediaReady(file,"postMediaPreview");
 }
 
 function togglePostPrice(){
