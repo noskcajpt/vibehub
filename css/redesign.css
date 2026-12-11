@@ -1831,3 +1831,72 @@ html body[data-page="home"] #feed.feed > article.post-card > .post-content{
   padding:12px 14px 8px!important;
   margin:0!important;
 }
+
+
+/* PUBLICAÇÃO — remover bloco cinzento; contorno roxo acompanha apenas a mídia */
+html body[data-page="home"] #feed.feed > .post-card{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  padding:0!important;
+  overflow:visible!important;
+}
+html body[data-page="home"] #feed.feed > .post-card > .post-card-head{
+  background:transparent!important;
+  border:0!important;
+}
+html body[data-page="home"] #feed.feed > .post-card > .post-media{
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:2px solid #8b5cf6!important;
+  border-radius:18px!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  background:transparent!important;
+}
+html body[data-page="home"] #feed.feed > .post-card > .post-media > img,
+html body[data-page="home"] #feed.feed > .post-card > .post-media > video{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:78vh!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:16px!important;
+  object-fit:contain!important;
+  box-sizing:border-box!important;
+}
+html body[data-page="home"] #feed.feed > .post-card > .post-content{
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:8px 14px 12px!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  box-sizing:border-box!important;
+}
+html body[data-page="home"] #feed.feed > .post-card > .post-content > .post-caption{
+  background:transparent!important;
+}
+@media(max-width:760px){
+  html body[data-page="home"] #feed.feed > .post-card > .post-media{
+    border-radius:16px!important;
+  }
+  html body[data-page="home"] #feed.feed > .post-card > .post-media > img,
+  html body[data-page="home"] #feed.feed > .post-card > .post-media > video{
+    border-radius:14px!important;
+  }
+}
