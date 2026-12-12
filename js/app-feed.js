@@ -1218,7 +1218,6 @@ function commentsHTML(postId){
         <div><span class="comments-kicker">CONVERSA DA COMUNIDADE</span><h2>Comentários</h2><p>Partilha a tua opinião sobre esta publicação.</p></div>
         <button class="close" onclick="closeModal()" aria-label="Fechar">×</button>
       </div>
-      <div class="comments-post-context"><span class="comments-context-icon">✦</span><div><strong>${esc(post?.creatorName||"Publicação")}</strong><small>Comentários desta publicação</small></div></div>
       <div id="commentsList" class="comments-list">
         <div class="comments-loading"><span class="comments-loader"></span>A carregar comentários...</div>
       </div>
