@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 const db=window.vibeSupabase;
-let user=null,selected=null,people=[],sending=false;
+let user=null,selected=null,people=[],sending=false,lastMessageAt=new Map();
 let realtimeChannel=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -34,9 +34,16 @@ async function loadPeople(){
  const [outgoing,incoming,chats]=await Promise.all([
   db.from("follows").select("following_id").eq("follower_id",user.id),
   db.from("follows").select("follower_id").eq("following_id",user.id),
-  db.from("messages").select("sender_id,receiver_id").or("sender_id.eq."+user.id+",receiver_id.eq."+user.id).order("created_at",{ascending:false}).limit(200)
+  db.from("messages").select("sender_id,receiver_id,created_at").or("sender_id.eq."+user.id+",receiver_id.eq."+user.id).order("created_at",{ascending:false}).limit(200)
  ]);
  const errors=[outgoing.error,incoming.error,chats.error].filter(Boolean);
+ lastMessageAt=new Map();
+ (chats.data||[]).forEach(message=>{
+  const otherId=String(message.sender_id)===String(user.id)?message.receiver_id:message.sender_id;
+  if(!otherId||String(otherId)===String(user.id))return;
+  const key=String(otherId),time=new Date(message.created_at||0).getTime()||0;
+  if(time>(lastMessageAt.get(key)||0))lastMessageAt.set(key,time);
+ });
  const ids=new Set([
   ...(outgoing.data||[]).map(x=>x.following_id),
   ...(incoming.data||[]).map(x=>x.follower_id),
@@ -47,7 +54,12 @@ async function loadPeople(){
   if(r.error){notice("Não foi possível carregar os perfis: "+r.error.message,true);people=[];}
   else people=r.data||[];
  }else people=[];
- people.sort((a,b)=>name(a).localeCompare(name(b),"pt"));
+ people.sort((a,b)=>{
+  const recentA=lastMessageAt.get(String(a.id))||0;
+  const recentB=lastMessageAt.get(String(b.id))||0;
+  if(recentA!==recentB)return recentB-recentA;
+  return name(a).localeCompare(name(b),"pt");
+ });
  renderPeople();
  if(errors.length)notice("Algumas conversas ou pessoas não puderam ser carregadas. Verifica as permissões das tabelas follows e messages.",true);
 }
