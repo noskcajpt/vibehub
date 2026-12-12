@@ -23,7 +23,7 @@ async function initMonetization(){
       document.querySelectorAll(".money-grid").forEach(x=>x.style.display="none");
       return;
     }
-    await Promise.all([loadPlan(),loadPremiumPostPrices(),loadPurchases(),loadSubscriptions(),loadSales(),loadCreatorSubscriptions()]);
+    await Promise.all([loadPlan(),loadPremiumPostPrices(),loadPurchases(),loadSubscriptions(),loadSales(),loadCreatorSubscriptions(),loadPaymentAccount()]);
     status.textContent="Sessão ativa. O painel está em modo de preparação: ainda não são aceites nem cobrados pagamentos.";
   }catch(error){
     status.textContent="Não foi possível carregar o painel. Atualiza a página e tenta novamente.";
@@ -145,4 +145,45 @@ async function saveIndividualPostPrice(event){
   const small=form.querySelector("small");
   if(small)small.textContent="Preço atual: "+moneyAmount(data.price);
   status.textContent="Preço individual guardado como rascunho. Não foi efetuada qualquer cobrança.";
+}
+
+async function loadPaymentAccount(){
+  const status=document.getElementById("paymentAccountStatus");
+  const button=document.getElementById("connectStripeButton");
+  if(!status||!button)return;
+  if(!button.dataset.bound){
+    button.addEventListener("click",startStripeOnboarding);
+    button.dataset.bound="1";
+  }
+  const {data,error}=await moneyDB().from("creator_payment_accounts")
+    .select("stripe_account_id,onboarding_status")
+    .eq("creator_id",moneyUser.id).maybeSingle();
+  if(error){
+    status.textContent="Não foi possível consultar a ligação Stripe.";
+    return;
+  }
+  if(data?.stripe_account_id){
+    status.textContent="Conta Stripe criada. Estado da verificação: "+(data.onboarding_status||"pendente")+".";
+    button.textContent="Continuar verificação Stripe";
+  }else{
+    status.textContent="Ainda não tens uma conta Stripe ligada.";
+    button.textContent="Ligar conta Stripe (teste)";
+  }
+}
+
+async function startStripeOnboarding(){
+  const button=document.getElementById("connectStripeButton");
+  const status=document.getElementById("paymentAccountStatus");
+  button.disabled=true;
+  button.textContent="A preparar ligação…";
+  status.textContent="A pedir à Stripe um link seguro de verificação…";
+  try{
+    const {data,error}=await moneyDB().functions.invoke("create-connect-onboarding",{body:{}});
+    if(error||!data?.onboarding_url)throw new Error(data?.error||error?.message||"Não foi possível iniciar a verificação.");
+    window.location.assign(data.onboarding_url);
+  }catch(error){
+    status.textContent=error.message||"Não foi possível ligar à Stripe.";
+    button.disabled=false;
+    button.textContent="Tentar novamente";
+  }
 }
