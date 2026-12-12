@@ -2306,3 +2306,12 @@ body[data-page="perfil"] .vh-profile-empty{min-height:150px!important;justify-co
 .share-section-title{margin-top:17px!important}
 .share-no-results{padding:24px 12px!important;border:1px dashed rgba(167,139,250,.2)!important;border-radius:13px!important;background:rgba(167,139,250,.035)!important;color:#b8afc8!important;text-align:center!important;font-size:12px!important}
 @media(max-width:600px){.share-search-wrap{height:48px!important;border-radius:14px!important}.share-search-wrap input{font-size:12px!important}}
+
+/* Identificação do autor em cada comentário */
+.comment-author-avatar{overflow:hidden!important;cursor:pointer!important;background:linear-gradient(145deg,#7650c9,#29203e)!important;color:#fff!important;font-weight:800!important}
+.comment-author-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.comment-author-line{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-bottom:4px;cursor:pointer}
+.comment-author-line strong{font-size:12px!important;font-weight:800!important;color:#f5f0ff!important}
+.comment-author-line span{font-size:10px!important;color:#b9a7df!important;font-weight:550!important}
+.comment-author-line:hover strong{text-decoration:underline;text-decoration-color:#a78bfa;text-underline-offset:3px}
+.comment-bubble>p{margin-top:0!important}
