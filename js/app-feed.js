@@ -2104,7 +2104,7 @@ async function openComments(postId){
         : initials(name);
       const authorId=c.user_id||"";
       const authorAction=authorId
-        ? `onclick="openCreator('${esc(authorId)}')" role="button" tabindex="0" aria-label="Ver perfil de ${esc(name)}"`
+        ? `onclick="location.href='perfil.html?id='+encodeURIComponent(authorId)+'&source=comment'" role="button" tabindex="0" aria-label="Ver perfil de ${esc(name)}"`
         : "";
       return `
         <article class="comment-item">
