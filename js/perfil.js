@@ -83,7 +83,7 @@ document.addEventListener("click",async event=>{
  const edit=event.target.closest("[data-profile-edit]");
  if(edit){
   event.preventDefault();event.stopPropagation();
-  window.location.assign(new URL("index.html?post="+encodeURIComponent(edit.dataset.profileEdit),window.location.href).href);
+  window.location.assign(new URL("publicacao.html?id="+encodeURIComponent(edit.dataset.profileEdit),window.location.href).href);
   return;
  }
  const remove=event.target.closest("[data-profile-delete]");
@@ -114,7 +114,7 @@ document.addEventListener("click",async event=>{
  const postId=link.dataset.postId;
  if(!postId)return;
  event.preventDefault();event.stopPropagation();
- window.location.assign(new URL("index.html?post="+encodeURIComponent(postId),window.location.href).href);
+ window.location.assign(new URL("publicacao.html?id="+encodeURIComponent(postId),window.location.href).href);
 },true);
 load();
 })();
