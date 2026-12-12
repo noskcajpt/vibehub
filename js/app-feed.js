@@ -2542,7 +2542,6 @@ async function carregarChat(){
       const rawContent=String(m.content||"");
       /* Se já existe media_url, nunca mostramos URLs como texto. */
       let text=rawContent
-        .replace(/https?:\/\/\S+/gi, "")
         .replace(/^\s*📎\s*$/,"" )
         .trim();
 
@@ -2553,7 +2552,7 @@ async function carregarChat(){
             : `<img src="${esc(m.media_url)}" alt="Foto" style="max-width:220px;border-radius:10px;display:block">`}
         </div>` : "";
 
-      return `<div class="message ${String(m.sender_id)===String(currentUser.id)?"me":""}">${esc(text)}${media}</div>`;
+      return `<div class="message ${String(m.sender_id)===String(currentUser.id)?"me":""} chat-rich-message">${linkifyPostText(text)}${media}</div>`;
     }).join("");
     box.scrollTop=box.scrollHeight;
   }catch(error){
