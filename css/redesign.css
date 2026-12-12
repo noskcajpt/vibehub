@@ -2244,3 +2244,17 @@ html body[data-page="home"] #feed.feed article.post-card.x-style-post > .post-co
   .comments-dialog{padding:19px 16px max(16px,env(safe-area-inset-bottom))}
   .comments-list{max-height:42dvh}
 }
+
+/* Melhor apresentação de fotos, vídeos, links e publicações partilhadas no chat */
+.chat-rich-message{max-width:min(84%,420px)!important;overflow:hidden!important;padding:10px 12px!important;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.chat-rich-message .vh-text-link{color:#d0bfff!important;font-weight:700;text-decoration:underline!important;text-underline-offset:3px;overflow-wrap:anywhere;word-break:break-word}
+.chat-rich-message>div[style*='margin-top']{width:min(100%,340px);overflow:hidden;border-radius:14px;background:#08090d;border:1px solid rgba(255,255,255,.08)}
+.chat-rich-message img,.chat-rich-message video{display:block;width:100%;height:auto;max-width:100%!important;max-height:360px;object-fit:contain;background:#08090d;border-radius:12px}
+.chat-rich-message img{cursor:zoom-in}
+.shared-post-message{max-width:min(90%,420px)!important;padding:7px!important;background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer!important}
+.shared-post-message>.post-card{width:100%!important;max-width:100%!important;margin:0!important;border:1px solid rgba(167,139,250,.22)!important;border-radius:17px!important;overflow:hidden!important;background:linear-gradient(145deg,#191724,#11131a)!important;box-shadow:0 8px 26px rgba(0,0,0,.2)!important}
+.shared-post-message .post-head{padding:10px 12px!important}
+.shared-post-message .post-media{width:100%!important;max-height:300px!important;overflow:hidden!important;border-radius:0!important}
+.shared-post-message .post-media img,.shared-post-message .post-media video{width:100%!important;max-height:300px!important;object-fit:contain!important}
+.shared-post-message .post-caption{padding:8px 12px!important}
+@media(max-width:600px){.chat-rich-message{max-width:89%!important}.chat-rich-message>div[style*='margin-top']{width:min(100%,280px)}.chat-rich-message img,.chat-rich-message video{max-height:280px}.shared-post-message{max-width:95%!important}.shared-post-message .post-media,.shared-post-message .post-media img,.shared-post-message .post-media video{max-height:250px!important}}
