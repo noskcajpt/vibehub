@@ -185,7 +185,17 @@ async function startStripeOnboarding(){
   status.textContent="A pedir à Stripe um link seguro de verificação…";
   try{
     const {data,error}=await moneyDB().functions.invoke("create-connect-onboarding",{body:{}});
-    if(error||!data?.onboarding_url)throw new Error(data?.error||error?.message||"Não foi possível iniciar a verificação.");
+    if(error){
+      let detail=data;
+      try{
+        if(error.context&&typeof error.context.json==="function") detail=await error.context.json();
+      }catch(_){}
+      if(Array.isArray(detail?.missing)&&detail.missing.length){
+        throw new Error("Falta configurar no Supabase: "+detail.missing.join(", ")+".");
+      }
+      throw new Error(detail?.error||error.message||"Não foi possível iniciar a verificação.");
+    }
+    if(!data?.onboarding_url)throw new Error(data?.error||"Não foi possível iniciar a verificação.");
     window.location.assign(data.onboarding_url);
   }catch(error){
     status.textContent=error.message||"Não foi possível ligar à Stripe.";
