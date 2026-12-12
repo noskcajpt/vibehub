@@ -2182,6 +2182,23 @@ async function postAction(type,postId){
   openModal("premium",{post,plan});
 }
 
+async function comprarPublicacaoPremium(postId,button){
+  if(!currentUser||!supabaseClient){openModal("login");return;}
+  const post=posts.find(p=>String(p.id)===String(postId));
+  if(!post){showToast("Publicação não encontrada.");return;}
+  if(button)button.disabled=true;
+  try{
+    const {data,error}=await supabaseClient.functions.invoke("create-premium-checkout",{body:{post_id:post.id}});
+    if(error)throw error;
+    if(!data?.checkout_url)throw new Error(data?.error||"Não foi possível iniciar o pagamento.");
+    window.location.assign(data.checkout_url);
+  }catch(error){
+    console.error("Checkout Premium:",error);
+    showToast(error?.context?.error||error?.message||"Checkout ainda não está configurado.");
+    if(button)button.disabled=false;
+  }
+}
+
 function premiumPurchaseHTML(data){
   const post=data?.post||{};
   const plan=data?.plan;
@@ -2190,14 +2207,16 @@ function premiumPurchaseHTML(data){
   const name=post.creatorName||"Criador";
   const username=post.creatorUsername?"@"+String(post.creatorUsername).replace(/^@/,""):"Criador Premium";
   const avatar=post.avatar_url?'<img src="'+esc(post.avatar_url)+'" alt="">':initials(name);
+  const own=String(post.creator_id)===String(currentUser?.id);
+  const buyButton=own?'<button class="btn primary" disabled>A tua publicação</button>':'<button class="btn primary" onclick="comprarPublicacaoPremium(\''+esc(post.id)+'\',this)">Comprar</button>';
   return '<div class="premium-access">'+
     '<div class="premium-access-top"><div><span class="premium-access-label">VIBEHUB · PREMIUM</span><h2>Aceder ao conteúdo</h2></div><button class="close" onclick="closeModal()" aria-label="Fechar">×</button></div>'+
     '<div class="premium-access-post"><span class="premium-access-lock">✦</span><div class="premium-access-post-info"><span>PUBLICAÇÃO PREMIUM</span><strong>'+esc(post.title||"Conteúdo exclusivo")+'</strong></div></div>'+
     '<div class="premium-access-creator"><div class="premium-access-avatar">'+avatar+'</div><div class="premium-access-creator-info"><strong>'+esc(name)+'</strong><span>'+esc(username)+'</span></div><span class="premium-access-creator-tag">CRIADOR</span></div>'+
     '<div class="premium-access-options">'+
-      '<div class="premium-access-option"><div class="premium-access-option-info"><span>COMPRA ÚNICA</span><strong>'+amount+'</strong></div><button class="btn primary" disabled>Comprar</button></div>'+
-      '<div class="premium-access-option"><div class="premium-access-option-info"><span>ASSINATURA MENSAL</span><strong>'+monthly+'</strong></div><button class="btn" disabled>Assinar</button></div>'+
-    '</div><div class="premium-access-note">Pagamentos brevemente disponíveis</div></div>';
+      '<div class="premium-access-option"><div class="premium-access-option-info"><span>COMPRA ÚNICA</span><strong>'+amount+'</strong></div>'+buyButton+'</div>'+
+      '<div class="premium-access-option"><div class="premium-access-option-info"><span>ASSINATURA MENSAL</span><strong>'+monthly+'</strong></div><button class="btn" disabled>Em preparação</button></div>'+
+    '</div><div class="premium-access-note">A compra só fica disponível quando a conta de pagamentos do criador estiver validada.</div></div>';
 }
 /* =========================
    NOTIFICAÇÕES
