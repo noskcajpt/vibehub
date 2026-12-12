@@ -2084,18 +2084,44 @@ async function openComments(postId){
       return;
     }
 
-    list.innerHTML=data.map(c=>`
-      <article class="comment-item">
-        <div class="comment-avatar">${initials(c.user_name||c.username||"Utilizador")}</div>
-        <div class="comment-body">
-          <div class="comment-bubble">
-            <strong>${esc(c.user_name||c.username||"Utilizador")}</strong>
-            <p>${esc(c.content||c.text||"")}</p>
+    const userIds=[...new Set(data.map(c=>c.user_id).filter(Boolean))];
+    let profilesById={};
+    if(userIds.length){
+      const profileResult=await supabaseClient.from("profiles")
+        .select("id,display_name,name,username,avatar_url")
+        .in("id",userIds);
+      if(!profileResult.error){
+        profilesById=Object.fromEntries((profileResult.data||[]).map(p=>[String(p.id),p]));
+      }
+    }
+
+    list.innerHTML=data.map(c=>{
+      const author=profilesById[String(c.user_id)]||{};
+      const name=author.display_name||author.name||c.user_name||c.username||"Utilizador";
+      const username=author.username?"@"+String(author.username).replace(/^@/,""):"";
+      const avatar=author.avatar_url
+        ? `<img src="${esc(author.avatar_url)}" alt="">`
+        : initials(name);
+      const authorId=c.user_id||"";
+      const authorAction=authorId
+        ? `onclick="openCreator('${esc(authorId)}')" role="button" tabindex="0" aria-label="Ver perfil de ${esc(name)}"`
+        : "";
+      return `
+        <article class="comment-item">
+          <div class="comment-avatar comment-author-avatar" ${authorAction}>${avatar}</div>
+          <div class="comment-body">
+            <div class="comment-bubble">
+              <div class="comment-author-line" ${authorAction}>
+                <strong>${esc(name)}</strong>
+                ${username? `<span>${esc(username)}</span>`:""}
+              </div>
+              <p>${esc(c.content||c.text||"")}</p>
+            </div>
+            <div class="comment-meta">${c.created_at ? new Date(c.created_at).toLocaleString("pt-PT",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : ""}</div>
           </div>
-          <div class="comment-meta">${c.created_at ? new Date(c.created_at).toLocaleString("pt-PT",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : ""}</div>
-        </div>
-      </article>
-    `).join("");
+        </article>
+      `;
+    }).join("");
   }catch(error){
     list.innerHTML=`<div class="comments-empty"><strong>Não foi possível carregar os comentários.</strong><small>Tenta novamente dentro de momentos.</small></div>`;
   }
