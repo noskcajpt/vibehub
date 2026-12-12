@@ -30,7 +30,8 @@ body[data-page="publicacao"]{background:radial-gradient(ellipse at 50% -10%,rgba
 .vh-single-action span{font-size:17px;color:#b9a2ff}
 .vh-single-action strong{font-size:12px}
 .vh-single-action small{font-size:10px;color:#9694a2}
-.vh-single-action.is-liked span{color:#ff6b9b}
+.vh-single-action.is-liked span{color:#a78bfa!important;text-shadow:0 0 12px rgba(167,139,250,.35)}
+.vh-single-action.is-liked{border-color:rgba(167,139,250,.32);background:rgba(139,92,246,.13)}
 .vh-single-comments{margin-top:16px;padding:17px}
 .vh-single-comments-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
 .vh-single-comments-head h2{margin:0;font-size:16px}
