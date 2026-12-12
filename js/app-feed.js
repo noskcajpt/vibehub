@@ -445,7 +445,7 @@ async function shareHTML(post){
   return `
     <div class="share-dialog">
       <div class="modal-head share-heading"><div><span class="share-kicker">VIBEHUB</span><h2>Partilhar publicação</h2><p>Envia esta publicação diretamente para alguém.</p></div><button class="close" onclick="closeModal()" aria-label="Fechar">×</button></div>
-      <label class="share-search-wrap"><span aria-hidden="true">⌕</span><input type="search" placeholder="Pesquisar pessoas..." oninput="filterSharePeople(this.value)" autocomplete="off"></label>
+      <label class="share-search-wrap"><span class="share-search-icon" aria-hidden="true">⌕</span><input id="sharePeopleSearch" type="search" placeholder="Pesquisar por nome ou @utilizador" aria-label="Pesquisar pessoas" oninput="filterSharePeople(this.value)" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="share-search-clear" type="button" onclick="clearShareSearch()" aria-label="Limpar pesquisa" hidden>×</button></label>
       <div class="share-section-title"><span>Pessoas</span><small>${people.length} contactos</small></div>
       <div class="share-users">${list}<div class="share-no-results" hidden>Não encontrámos ninguém com esse nome.</div></div>
       <div class="share-divider"><span>OU PARTILHA FORA DO VIBEHUB</span></div>
@@ -456,19 +456,35 @@ async function shareHTML(post){
     </div>`;
 }
 
+function normalizeShareSearch(value){
+  return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/^@/,"").trim();
+}
+
 function filterSharePeople(query){
   const box=document.querySelector(".share-dialog .share-users");
   if(!box)return;
-  const q=String(query||"").trim().toLowerCase();
+  const q=normalizeShareSearch(query);
   const rows=[...box.querySelectorAll(".share-user")];
   let shown=0;
   rows.forEach(row=>{
-    const match=(row.dataset.shareSearch||"").includes(q);
+    const match=normalizeShareSearch(row.dataset.shareSearch||"").includes(q);
     row.hidden=!match;
     if(match)shown++;
   });
   const empty=box.querySelector(".share-no-results");
   if(empty)empty.hidden=shown!==0;
+  const clear=document.querySelector(".share-search-clear");
+  if(clear)clear.hidden=!String(query||"").length;
+  const count=document.querySelector(".share-section-title small");
+  if(count)count.textContent=q?shown+" resultados":rows.length+" contactos";
+}
+
+function clearShareSearch(){
+  const input=document.getElementById("sharePeopleSearch");
+  if(!input)return;
+  input.value="";
+  filterSharePeople("");
+  input.focus();
 }
 
 async function sendPostToUser(postId,userId,button){
