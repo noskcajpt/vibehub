@@ -2315,3 +2315,28 @@ body[data-page="perfil"] .vh-profile-empty{min-height:150px!important;justify-co
 .comment-author-line span{font-size:10px!important;color:#b9a7df!important;font-weight:550!important}
 .comment-author-line:hover strong{text-decoration:underline;text-decoration-color:#a78bfa;text-underline-offset:3px}
 .comment-bubble>p{margin-top:0!important}
+
+
+/* Conversas: anexos, vídeos, links e publicações partilhadas */
+body[data-page="conversa"] .bubble{width:fit-content!important;max-width:min(82%,560px)!important;padding:12px 14px!important;border:1px solid rgba(255,255,255,.075)!important;border-radius:18px!important;background:linear-gradient(145deg,#1b1b28,#151520)!important;box-shadow:0 7px 22px rgba(0,0,0,.16)!important}
+body[data-page="conversa"] .bubble.me{background:linear-gradient(145deg,#6547b4,#493181)!important;border-color:rgba(196,181,253,.18)!important}
+body[data-page="conversa"] .message-text{font-size:13px!important;line-height:1.55!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+body[data-page="conversa"] .bubble time{display:block!important;margin-top:8px!important;color:rgba(255,255,255,.48)!important;font-size:10px!important;text-align:right!important}
+body[data-page="conversa"] .vh-text-link{display:inline!important;color:#d9c8ff!important;font-weight:700!important;text-decoration:underline!important;text-decoration-color:rgba(217,200,255,.55)!important;text-underline-offset:3px!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+body[data-page="conversa"] .bubble.me .vh-text-link{color:#fff!important;text-decoration-color:rgba(255,255,255,.65)!important}
+body[data-page="conversa"] .message-attachment{display:block!important;width:min(100%,390px)!important;max-width:min(390px,72vw)!important;margin-top:10px!important;overflow:hidden!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:15px!important;background:#090910!important;box-shadow:0 8px 22px rgba(0,0,0,.2)!important}
+body[data-page="conversa"] .message-attachment a{display:block!important;line-height:0!important}
+body[data-page="conversa"] .message-attachment img{display:block!important;width:100%!important;height:auto!important;max-width:100%!important;max-height:420px!important;object-fit:contain!important;border-radius:0!important;cursor:zoom-in!important}
+body[data-page="conversa"] .message-attachment video{display:block!important;width:100%!important;height:auto!important;max-width:100%!important;max-height:420px!important;object-fit:contain!important;background:#050508!important;border-radius:0!important}
+body[data-page="conversa"] .shared-post-card{display:flex!important;flex-direction:column!important;gap:10px!important;width:min(100%,430px)!important;max-width:100%!important;padding:12px!important;border:1px solid rgba(167,139,250,.25)!important;border-radius:18px!important;background:linear-gradient(150deg,#211b30,#12131c 72%)!important;box-shadow:0 10px 28px rgba(0,0,0,.24)!important;cursor:pointer!important;transition:transform .18s,border-color .18s,box-shadow .18s!important}
+body[data-page="conversa"] .shared-post-card:hover{transform:translateY(-1px);border-color:rgba(167,139,250,.52)!important;box-shadow:0 13px 32px rgba(0,0,0,.3)!important}
+body[data-page="conversa"] .shared-post-label{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;color:#b9a5e9!important;font-size:9px!important;font-weight:850!important;letter-spacing:.8px!important}
+body[data-page="conversa"] .shared-post-author{color:#f5f0ff!important;font-size:12px!important;font-weight:750!important}
+body[data-page="conversa"] .shared-post-title{color:#fff!important;font-size:14px!important;line-height:1.35!important}
+body[data-page="conversa"] .shared-post-description{color:#d2ccdf!important;font-size:12px!important;line-height:1.5!important;overflow-wrap:anywhere!important}
+body[data-page="conversa"] .shared-post-media{width:100%!important;max-height:340px!important;overflow:hidden!important;border-radius:13px!important;background:#08080d!important}
+body[data-page="conversa"] .shared-post-media img,body[data-page="conversa"] .shared-post-media video{display:block!important;width:100%!important;height:auto!important;max-height:340px!important;object-fit:contain!important;background:#08080d!important}
+body[data-page="conversa"] .shared-post-premium{padding:28px 12px!important;border:1px solid rgba(167,139,250,.18)!important;border-radius:12px!important;background:rgba(167,139,250,.07)!important;color:#e3d6ff!important;text-align:center!important}
+body[data-page="conversa"] .shared-post-premium-note{color:#b9a5e9!important;font-size:10px!important}
+body[data-page="conversa"] .shared-post-unavailable{padding:18px!important;border:1px dashed rgba(255,255,255,.14)!important;border-radius:12px!important;color:#aaa2b7!important;font-size:12px!important;text-align:center!important}
+@media(max-width:600px){body[data-page="conversa"] .bubble{max-width:88%!important;padding:10px 11px!important}body[data-page="conversa"] .message-attachment{width:min(100%,320px)!important;max-width:min(320px,78vw)!important}body[data-page="conversa"] .message-attachment img,body[data-page="conversa"] .message-attachment video{max-height:340px!important}body[data-page="conversa"] .shared-post-card{padding:10px!important;gap:8px!important}body[data-page="conversa"] .shared-post-media,body[data-page="conversa"] .shared-post-media img,body[data-page="conversa"] .shared-post-media video{max-height:280px!important}}
