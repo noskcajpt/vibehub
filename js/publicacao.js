@@ -52,7 +52,7 @@ async function loadComments(){
  const ids=[...new Set(rows.map(c=>c.user_id).filter(Boolean))];
  let byId={};
  if(ids.length){const r=await db.from("profiles").select("id,display_name,name,username,avatar_url").in("id",ids);if(!r.error)byId=Object.fromEntries((r.data||[]).map(x=>[String(x.id),x]));}
- comments=rows.map(c=>({...c,author:byId[String(c.user_id)]||null,authorName:nameOf(byId[String(c.user_id)])||c.user_name||"Utilizador"}));
+ comments=rows.map(c=>({...c,author:byId[String(c.user_id)]||null,authorName:byId[String(c.user_id)]?nameOf(byId[String(c.user_id)]):(c.user_name||c.username||"Utilizador")}));
 }
 async function refreshLikes(){
  const r=await db.from("likes").select("user_id").eq("post_id",postId);
