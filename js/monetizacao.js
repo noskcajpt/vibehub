@@ -9,6 +9,11 @@ const moneyAmount=(value,currency="EUR")=>new Intl.NumberFormat("pt-PT",{style:"
 async function initMonetization(){
   const status=document.getElementById("monetizationStatus");
   const planForm=document.getElementById("planForm");
+  const connectButton=document.getElementById("connectStripeButton");
+  if(connectButton&&!connectButton.dataset.bound){
+    connectButton.addEventListener("click",startStripeOnboarding);
+    connectButton.dataset.bound="1";
+  }
   // Liga o botão antes de consultar a tabela: um erro de leitura não pode
   // deixar o formulário sem ação.
   if(planForm&&!planForm.dataset.submitBound){
@@ -151,10 +156,6 @@ async function loadPaymentAccount(){
   const status=document.getElementById("paymentAccountStatus");
   const button=document.getElementById("connectStripeButton");
   if(!status||!button)return;
-  if(!button.dataset.bound){
-    button.addEventListener("click",startStripeOnboarding);
-    button.dataset.bound="1";
-  }
   const {data,error}=await moneyDB().from("creator_payment_accounts")
     .select("stripe_account_id,onboarding_status")
     .eq("creator_id",moneyUser.id).maybeSingle();
@@ -174,6 +175,11 @@ async function loadPaymentAccount(){
 async function startStripeOnboarding(){
   const button=document.getElementById("connectStripeButton");
   const status=document.getElementById("paymentAccountStatus");
+  if(!button||!status)return;
+  if(!moneyUser){
+    status.textContent="Inicia sessão no VibeHub antes de ligares a tua conta Stripe.";
+    return;
+  }
   button.disabled=true;
   button.textContent="A preparar ligação…";
   status.textContent="A pedir à Stripe um link seguro de verificação…";
