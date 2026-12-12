@@ -1,0 +1,7 @@
+[build]
+  # VibeHub é um site estático HTML/CSS/JS, sem etapa de compilação.
+  publish = "."
+
+[build.environment]
+  # Evita que o Netlify tente detetar ou executar uma ferramenta de build.
+  NODE_VERSION = "22"
