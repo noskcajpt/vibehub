@@ -109,6 +109,14 @@ function abrirVistaPedida(){
     current="all";
     showHome(false);
     render();
+    if(params.get("edit")==="1"){
+      requestAnimationFrame(()=>{
+        const post=posts.find(item=>String(item.id)===String(postId));
+        if(post&&String(post.creator_id)===String(currentUser?.id))editPost(postId);
+        else showToast("Não foi possível abrir a edição desta publicação.");
+      });
+      return;
+    }
     requestAnimationFrame(()=>{
       const card=document.getElementById("post-"+CSS.escape(postId));
       if(card){
@@ -1053,7 +1061,7 @@ function loginHTML(){
         <div class="vh-login-security"><label>Verificação de segurança</label><div id="loginCaptcha"></div></div>
         <button type="submit" class="btn primary vh-login-submit">Entrar</button>
         <div class="vh-login-divider"><span>ou</span></div>
-        <button type="button" class="btn vh-login-google" onclick="loginWithGoogle"><span aria-hidden="true">G</span> Continuar com Google</button>
+        <button type="button" class="btn vh-login-google" onclick="loginWithGoogle()"><span aria-hidden="true">G</span> Continuar com Google</button>
         <div id="loginMsg" class="msg"></div>
         <div class="vh-login-signup">Ainda não tens conta? <button type="button" onclick="openModal('signup')">Criar conta</button></div>
       </form>
