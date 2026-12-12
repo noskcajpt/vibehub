@@ -9,7 +9,7 @@ function postCard(post){
  const media=post.media_url?(post.media_type==="video"?'<video src="'+esc(post.media_url)+'" muted playsinline preload="metadata"></video>':'<img src="'+esc(post.media_url)+'" alt="">'):'<div class="vh-profile-text-post">'+esc(post.description||post.title||"Publicação")+'</div>';
  const title=post.media_url?(post.title||post.description||""):"";
  const menu=own?'<button class="vh-profile-post-dots" type="button" data-profile-menu="'+esc(post.id)+'" aria-label="Opções da publicação" aria-expanded="false">⋯</button><div class="vh-profile-post-menu" data-profile-menu-box="'+esc(post.id)+'" hidden><button type="button" data-profile-edit="'+esc(post.id)+'">Editar</button><button type="button" class="danger" data-profile-delete="'+esc(post.id)+'">Eliminar</button></div>':"";
- return '<div class="vh-profile-post-item">'+menu+'<a class="vh-profile-post-link" data-post-id="'+esc(post.id)+'" href="index.html?post='+encodeURIComponent(post.id)+'" aria-label="Abrir publicação"><article class="vh-profile-post">'+media+(title?'<span class="vh-profile-post-title">'+esc(title)+'</span>':'')+'</article></a></div>';
+ return '<div class="vh-profile-post-item">'+menu+'<a class="vh-profile-post-link" data-post-id="'+esc(post.id)+'" href="publicacao.html?id='+encodeURIComponent(post.id)+'" aria-label="Abrir publicação"><article class="vh-profile-post">'+media+(title?'<span class="vh-profile-post-title">'+esc(title)+'</span>':'')+'</article></a></div>';
 }
 async function load(){
  const container=$("profileContent");
