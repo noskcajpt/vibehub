@@ -440,17 +440,35 @@ async function shareHTML(post){
     const name=p.display_name||p.name||p.username||"Utilizador";
     const avatar=p.avatar_url?`<img src="${esc(p.avatar_url)}" alt="">`:initials(name);
     const username=p.username?"@"+p.username.replace(/^@/,""):"";
-    return `<div class="share-user"><div class="avatar">${avatar}</div><div class="share-user-meta"><div class="share-user-name">${esc(name)}</div><div class="share-user-handle">${esc(username)}</div></div><button class="btn primary share-send" onclick="sendPostToUser('${esc(post.id)}','${esc(p.id)}',this)">Enviar</button></div>`;
+    return `<div class="share-user" data-share-search="${esc((name+" "+username).toLowerCase())}"><div class="avatar">${avatar}</div><div class="share-user-meta"><div class="share-user-name">${esc(name)}</div><div class="share-user-handle">${esc(username)}</div></div><button class="btn primary share-send" onclick="sendPostToUser('${esc(post.id)}','${esc(p.id)}',this)">Enviar</button></div>`;
   }).join("") : `<div class="empty">Ainda não tens pessoas seguidas ou seguidores para enviar.</div>`;
   return `
-    <div class="modal-head"><h2>Partilhar publicação</h2><button class="close" onclick="closeModal()">×</button></div>
-    <p style="color:var(--muted);margin:0">Envia esta publicação para quem te segue ou para quem tu segues.</p>
-    <div class="share-users">${list}</div>
-    <div class="msg" style="margin-top:13px">Também podes partilhar fora do VibeHub:</div>
-    <div class="form-actions" style="margin-top:8px">
-      <button class="btn" onclick="copyPostLink('${esc(post.id)}')">Copiar link</button>
-      <button class="btn primary" onclick="nativeSharePost('${esc(post.id)}')">Partilhar pelo dispositivo</button>
+    <div class="share-dialog">
+      <div class="modal-head share-heading"><div><span class="share-kicker">VIBEHUB</span><h2>Partilhar publicação</h2><p>Envia esta publicação diretamente para alguém.</p></div><button class="close" onclick="closeModal()" aria-label="Fechar">×</button></div>
+      <label class="share-search-wrap"><span aria-hidden="true">⌕</span><input type="search" placeholder="Pesquisar pessoas..." oninput="filterSharePeople(this.value)" autocomplete="off"></label>
+      <div class="share-section-title"><span>Pessoas</span><small>${people.length} contactos</small></div>
+      <div class="share-users">${list}<div class="share-no-results" hidden>Não encontrámos ninguém com esse nome.</div></div>
+      <div class="share-divider"><span>OU PARTILHA FORA DO VIBEHUB</span></div>
+      <div class="share-external-actions">
+        <button class="btn share-copy" onclick="copyPostLink('${esc(post.id)}')"><span>↗</span> Copiar link</button>
+        <button class="btn primary share-native" onclick="nativeSharePost('${esc(post.id)}')"><span>➤</span> Partilhar pelo dispositivo</button>
+      </div>
     </div>`;
+}
+
+function filterSharePeople(query){
+  const box=document.querySelector(".share-dialog .share-users");
+  if(!box)return;
+  const q=String(query||"").trim().toLowerCase();
+  const rows=[...box.querySelectorAll(".share-user")];
+  let shown=0;
+  rows.forEach(row=>{
+    const match=(row.dataset.shareSearch||"").includes(q);
+    row.hidden=!match;
+    if(match)shown++;
+  });
+  const empty=box.querySelector(".share-no-results");
+  if(empty)empty.hidden=shown!==0;
 }
 
 async function sendPostToUser(postId,userId,button){
