@@ -1197,19 +1197,23 @@ function postHTML(post){
 function commentsHTML(postId){
   const post=posts.find(x=>String(x.id)===String(postId));
   return `
-    <div class="modal-head">
-      <h2>Comentários</h2>
-      <button class="close" onclick="closeModal()">×</button>
+    <div class="comments-dialog">
+      <div class="modal-head comments-heading">
+        <div><span class="comments-kicker">CONVERSA DA COMUNIDADE</span><h2>Comentários</h2><p>Partilha a tua opinião sobre esta publicação.</p></div>
+        <button class="close" onclick="closeModal()" aria-label="Fechar">×</button>
+      </div>
+      <div class="comments-post-context"><span class="comments-context-icon">✦</span><div><strong>${esc(post?.creatorName||"Publicação")}</strong><small>Comentários desta publicação</small></div></div>
+      <div id="commentsList" class="comments-list">
+        <div class="comments-loading"><span class="comments-loader"></span>A carregar comentários...</div>
+      </div>
+      ${currentUser ? `
+        <form class="comments-form" onsubmit="addComment(event,'${esc(postId)}')">
+          <input id="commentInput" placeholder="Escreve um comentário..." maxlength="1000" required autocomplete="off">
+          <button class="comments-send" aria-label="Enviar comentário" title="Enviar">➤</button>
+        </form>
+        <div class="comments-hint">Sê respeitoso e mantém a conversa positiva.</div>
+      ` : `<div class="comments-login-note">Inicia sessão para participar na conversa.</div>`}
     </div>
-    <div id="commentsList" class="chat-messages" style="height:250px;padding:0">
-      <div class="empty">A carregar...</div>
-    </div>
-    ${currentUser ? `
-      <form class="chat-form" style="padding:12px 0 0;border:0" onsubmit="addComment(event,'${esc(postId)}')">
-        <input id="commentInput" placeholder="Escreve um comentário..." maxlength="1000" required>
-        <button class="btn primary">Enviar</button>
-      </form>
-    ` : `<div class="msg">Entra na tua conta para comentar.</div>`}
   `;
 }
 
@@ -2060,18 +2064,24 @@ async function openComments(postId){
     }
 
     if(!data?.length){
-      list.innerHTML=`<div class="empty">Ainda não existem comentários.</div>`;
+      list.innerHTML=`<div class="comments-empty"><span>✦</span><strong>Ainda não há comentários</strong><small>Sê o primeiro a iniciar a conversa.</small></div>`;
       return;
     }
 
     list.innerHTML=data.map(c=>`
-      <div class="message">
-        <strong>${esc(c.user_name||c.username||"Utilizador")}</strong><br>
-        ${esc(c.content||c.text||"")}
-      </div>
+      <article class="comment-item">
+        <div class="comment-avatar">${initials(c.user_name||c.username||"Utilizador")}</div>
+        <div class="comment-body">
+          <div class="comment-bubble">
+            <strong>${esc(c.user_name||c.username||"Utilizador")}</strong>
+            <p>${esc(c.content||c.text||"")}</p>
+          </div>
+          <div class="comment-meta">${c.created_at ? new Date(c.created_at).toLocaleString("pt-PT",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : ""}</div>
+        </div>
+      </article>
     `).join("");
   }catch(error){
-    list.innerHTML=`<div class="empty">Não foi possível carregar os comentários.</div>`;
+    list.innerHTML=`<div class="comments-empty"><strong>Não foi possível carregar os comentários.</strong><small>Tenta novamente dentro de momentos.</small></div>`;
   }
 }
 
