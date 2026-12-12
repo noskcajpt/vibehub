@@ -34,7 +34,7 @@ async function loadPeople(){
  const [outgoing,incoming,chats]=await Promise.all([
   db.from("follows").select("following_id").eq("follower_id",user.id),
   db.from("follows").select("follower_id").eq("following_id",user.id),
-  db.from("messages").select("sender_id,receiver_id,created_at").or("sender_id.eq."+user.id+",receiver_id.eq."+user.id).order("created_at",{ascending:false}).limit(200)
+  db.from("messages").select("sender_id,receiver_id,created_at").or("sender_id.eq."+user.id+",receiver_id.eq."+user.id).order("created_at",{ascending:false}).limit(1000)
  ]);
  const errors=[outgoing.error,incoming.error,chats.error].filter(Boolean);
  lastMessageAt=new Map();
@@ -119,11 +119,12 @@ function displayMessage(m,sharedPosts,sharedCreators){
 async function loadChat(){
  if(!selected)return;
  $("chatHeader").innerHTML='<a class="chat-back-arrow" href="mensagens.html" aria-label="Voltar às mensagens">‹</a><a class="chat-profile-link" href="perfil.html?id='+encodeURIComponent(selected.id)+'" aria-label="Abrir perfil de '+esc(name(selected))+'"><span class="avatar">'+avatar(selected)+'</span><span class="chat-profile-meta"><strong class="chat-person-name">'+esc(name(selected))+'</strong><small>Ver perfil</small></span></a>';
- $("messageInput").disabled=false;$("sendButton").disabled=false;$("attachButton").setAttribute("aria-disabled","false");$("attachButton").removeAttribute("tabindex");
+ $("messageInput").disabled=false;$("sendButton").disabled=false;setAttachmentControlsDisabled(false);
  $("chatMessages").innerHTML='<div class="chat-empty">A carregar mensagens…</div>';
- const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:true}).limit(100);
+ const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:false}).limit(100);
  if(error){$("chatMessages").innerHTML='<div class="chat-empty">Não foi possível abrir esta conversa. '+esc(error.message)+'</div>';return;}
- const sharedIds=[...new Set((data||[]).map(message=>{
+ const orderedData=(data||[]).slice().reverse();
+ const sharedIds=[...new Set(orderedData.map(message=>{
   const match=String(message.content||"").match(/^__VIBEHUB_POST__(.+)$/);
   return match?String(match[1]):null;
  }).filter(Boolean))];
@@ -139,8 +140,8 @@ async function loadChat(){
    }
   }else console.warn("Não foi possível carregar as publicações partilhadas:",sharedResult.error.message);
  }
- for(const message of (data||[])){if(String(message.media_url||"").startsWith("private:")){const path=message.media_url.slice(8);const signed=await db.storage.from("private-messages").createSignedUrl(path,3600);message.media_url=signed.data?.signedUrl||null;}}
- $("chatMessages").innerHTML=data?.length?data.map(message=>displayMessage(message,sharedPosts,sharedCreators)).join(""):'<div class="chat-empty">Ainda não há mensagens. Envia a primeira!</div>';
+ for(const message of orderedData){if(String(message.media_url||"").startsWith("private:")){const path=message.media_url.slice(8);const signed=await db.storage.from("private-messages").createSignedUrl(path,3600);message.media_url=signed.data?.signedUrl||null;}}
+ $("chatMessages").innerHTML=orderedData.length?orderedData.map(message=>displayMessage(message,sharedPosts,sharedCreators)).join(""):'<div class="chat-empty">Ainda não há mensagens. Envia a primeira!</div>';
  $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
 }
 $("chatMessages").addEventListener("click",e=>{
@@ -167,15 +168,34 @@ $("peopleList").addEventListener("click",e=>{
 });
 let selectedFile=null;
 
-function handleAttachmentChange(input){
- selectedFile=input.files?.[0]||null;
- const label=$("selectedAttachment");
- if(!selectedFile){label.hidden=true;label.textContent="";return;}
- if(selectedFile.size>500*1024*1024){notice("O ficheiro ultrapassa o limite de 500 MB.",true);selectedFile=null;input.value="";label.hidden=true;return;}
- label.textContent=(selectedFile.type.startsWith("video/")?"Vídeo: ":"Foto: ")+selectedFile.name+" · envia para anexar";
- label.hidden=false;
+function setAttachmentControlsDisabled(disabled){
+ const legacy=$("attachButton");
+ if(legacy){
+  legacy.setAttribute("aria-disabled",String(disabled));
+  if(disabled)legacy.setAttribute("tabindex","-1");else legacy.removeAttribute("tabindex");
+ }
+ ["photoButton","videoButton"].forEach(id=>{const button=$(id);if(button)button.disabled=disabled;});
 }
-$("attachmentInput").addEventListener("change",()=>handleAttachmentChange($("attachmentInput")));
+function handleAttachmentChange(input){
+ const file=input?.files?.[0]||null;
+ const label=$("selectedAttachment");
+ if(!file){selectedFile=null;if(label){label.hidden=true;label.textContent="";}return;}
+ if(!file.type.startsWith("image/")&&!file.type.startsWith("video/")){
+  notice("Escolhe uma imagem ou vídeo válido.",true);input.value="";return;
+ }
+ if(file.size>500*1024*1024){
+  notice("O ficheiro ultrapassa o limite de 500 MB.",true);input.value="";return;
+ }
+ selectedFile=file;
+ const otherId=input.id==="videoInput"?"attachmentInput":"videoInput";
+ if($(otherId))$(otherId).value="";
+ if(label){label.textContent=(file.type.startsWith("video/")?"Vídeo: ":"Foto: ")+file.name+" · pronto a enviar";label.hidden=false;}
+ notice("");
+}
+$("attachmentInput")?.addEventListener("change",()=>handleAttachmentChange($("attachmentInput")));
+$("videoInput")?.addEventListener("change",()=>handleAttachmentChange($("videoInput")));
+$("photoButton")?.addEventListener("click",()=>{if(!$("photoButton").disabled)$("attachmentInput")?.click();});
+$("videoButton")?.addEventListener("click",()=>{if(!$("videoButton").disabled)$("videoInput")?.click();});
 
 $("messageForm").addEventListener("submit",async e=>{
  e.preventDefault();
@@ -185,7 +205,7 @@ $("messageForm").addEventListener("submit",async e=>{
  const receiver=selected;
  sending=true;
  $("sendButton").disabled=true;
- $("attachButton").setAttribute("aria-disabled","true");$("attachButton").setAttribute("tabindex","-1");
+ setAttachmentControlsDisabled(true);
 
  $("sendButton").textContent="A enviar…";
  let uploadedPath=null;
@@ -207,7 +227,7 @@ $("messageForm").addEventListener("submit",async e=>{
   const result=await db.from("messages").insert(payload);
   if(result.error)throw result.error;
   $("messageInput").value="";
-  $("attachmentInput").value="";
+  $("attachmentInput").value="";if($("videoInput"))$("videoInput").value="";
   selectedFile=null;
   $("selectedAttachment").hidden=true;
   $("selectedAttachment").textContent="";
@@ -222,8 +242,7 @@ $("messageForm").addEventListener("submit",async e=>{
  }finally{
   sending=false;
   $("sendButton").disabled=!selected;
-  $("attachButton").setAttribute("aria-disabled",String(!selected));
-  if(selected)$("attachButton").removeAttribute("tabindex");else $("attachButton").setAttribute("tabindex","-1");
+  setAttachmentControlsDisabled(!selected);
   $("sendButton").textContent="Enviar";
  }
 });
@@ -250,6 +269,7 @@ async function init(){
  const session=await window.vibeSession();user=session?.user||null;
  if(!user){$("peopleList").innerHTML='<div class="chat-empty">Inicia sessão para consultar as tuas mensagens.<br><br><a class="btn primary" href="index.html">Abrir VibeHub</a></div>';return;}
  const conversationId=new URLSearchParams(window.location.search).get("id");
+ if(!conversationId&&document.body.dataset.page==="conversa"){location.replace("mensagens.html");return;}
  if(conversationId){
   const profile=await db.from("profiles").select("id,display_name,name,username,avatar_url").eq("id",conversationId).maybeSingle();
   if(profile.error||!profile.data){
