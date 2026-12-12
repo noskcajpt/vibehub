@@ -1,6 +1,6 @@
 (()=>{
 const db=window.vibeSupabase,$=id=>document.getElementById(id);
-let user=null,profile=null,own=false,following=false,profilePosts=[];
+let user=null,profile=null,own=false,following=false,profilePosts=[],profileOnly=false;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const initials=name=>String(name||"V").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"V";
 const displayName=p=>p?.display_name||p?.name||p?.username||"Utilizador";
@@ -17,7 +17,7 @@ async function load(){
  try{
   const session=await window.vibeSession?.();user=session?.user||null;
   if(!user){container.innerHTML='<div class="vh-profile-empty">Inicia sessão para consultar perfis.<a href="index.html">Entrar</a></div>';return;}
-  const targetId=new URLSearchParams(location.search).get("id")||user.id;
+  const params=new URLSearchParams(location.search);\n  const targetId=params.get("id")||user.id;\n  profileOnly=params.get("source")==="comment";
   own=String(targetId)===String(user.id);
   const result=await db.from("profiles").select("id,display_name,name,username,bio,avatar_url,created_at").eq("id",targetId).maybeSingle();
   if(result.error||!result.data){container.innerHTML='<div class="vh-profile-empty">Este perfil não está disponível.</div>';return;}
@@ -25,7 +25,7 @@ async function load(){
   const [followersRes,followingRes,postsRes,followState]=await Promise.all([
    db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",targetId),
    db.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",targetId),
-   db.from("posts").select("*").eq("creator_id",targetId).order("created_at",{ascending:false}),
+   profileOnly?Promise.resolve({data:[]}):db.from("posts").select("*").eq("creator_id",targetId).order("created_at",{ascending:false}),
    own?Promise.resolve({data:null}):db.from("follows").select("id").eq("follower_id",user.id).eq("following_id",targetId).maybeSingle()
   ]);
   profilePosts=postsRes.data||[];
@@ -44,9 +44,9 @@ function render(stats){
  $("profileContent").innerHTML=
   '<div class="vh-profile-hero"><div class="vh-profile-avatar">'+avatarMarkup(profile)+'</div><div class="vh-profile-identity"><h1>'+esc(name)+'</h1><p>'+esc(username)+'</p></div></div>'+
   (profile.bio?'<p class="vh-profile-bio">'+esc(profile.bio)+'</p>':'')+
-  '<div class="vh-profile-stats"><div><strong>'+stats.followers+'</strong><span>Seguidores</span></div><div><strong>'+stats.following+'</strong><span>A seguir</span></div><div><strong>'+stats.likes+'</strong><span>Curtidas</span></div></div>'+
+  '<div class="vh-profile-stats"><div><strong>'+stats.followers+'</strong><span>Seguidores</span></div><div><strong>'+stats.following+'</strong><span>A seguir</span></div>'+(profileOnly?'':'<div><strong>'+stats.likes+'</strong><span>Curtidas</span></div>')+'</div>'+
   (!own?'<div class="vh-profile-actions"><button id="profileFollowBtn" class="vh-profile-primary" type="button">'+(following?"A seguir":"Seguir")+'</button><button class="vh-profile-secondary" type="button" onclick="location.href=\'conversa.html?id='+encodeURIComponent(profile.id)+'\'">Mensagem</button></div>':'<div class="vh-profile-actions"><button class="vh-profile-secondary" type="button" onclick="location.href=\'editar-perfil.html\'">Editar perfil</button></div>')+
-  '<div class="vh-profile-posts-head"><h2>Publicações</h2><span>'+stats.posts+'</span></div><div class="vh-profile-post-grid">'+postsHtml+'</div>';
+  (profileOnly?'':'<div class="vh-profile-posts-head"><h2>Publicações</h2><span>'+stats.posts+'</span></div><div class="vh-profile-post-grid">'+postsHtml+'</div>');
  $("profileFollowBtn")?.addEventListener("click",toggleFollow);
 }
 async function toggleFollow(){
