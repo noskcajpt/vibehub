@@ -12,7 +12,9 @@ function safeLinkText(value){return esc(value).replace(/(https?:\/\/[^\s<]+)/g,'
 function mediaMarkup(){
  const premium=post.access_type==="premium"||post.access_type==="exclusive";
  if(premium){
-  return post.preview_url?'<div class="vh-single-media premium"><img src="'+esc(post.preview_url)+'" alt="Pré-visualização de conteúdo Premium"><div class="vh-single-lock">🔒 Conteúdo Premium</div></div>':'<div class="vh-single-premium-note">🔒 Esta publicação tem conteúdo Premium.</div>';
+  const preview=post.preview_url?'<div class="vh-single-media premium"><img src="'+esc(post.preview_url)+'" alt="Pré-visualização de conteúdo Premium"><div class="vh-single-lock">🔒 Conteúdo Premium</div></div>':'<div class="vh-single-premium-note">🔒 Esta publicação tem conteúdo Premium.</div>';
+  const buy=user&&String(post.creator_id)!==String(user.id)?'<button type="button" class="btn primary" id="singlePremiumBuy">Comprar acesso · '+Number(post.price||0).toFixed(2).replace(".",",")+' €</button>':'';
+  return preview+buy;
  }
  if(!post.media_url)return "";
  const video=post.media_type==="video"||/\.(mp4|webm|mov|m4v)(\?|$)/i.test(post.media_url);
@@ -36,6 +38,15 @@ function render(){
    (user?'<form id="singleCommentForm" class="vh-single-comment-form"><input id="singleCommentInput" maxlength="1000" placeholder="Escreve um comentário..." required><button type="submit" aria-label="Enviar comentário">➤</button></form>':'<p class="vh-single-login-note">Inicia sessão para comentar.</p>')+
   '</section>';
  $("creatorLink").addEventListener("click",()=>{if(post.creator_id)location.href="perfil.html?id="+encodeURIComponent(post.creator_id);});
+ $("singlePremiumBuy")?.addEventListener("click",async(event)=>{
+  const button=event.currentTarget;if(!user){location.href="index.html?view=login";return;}button.disabled=true;
+  try{
+   const {data,error}=await db.functions.invoke("create-premium-checkout",{body:{post_id:post.id}});
+   if(error)throw error;
+   if(!data?.checkout_url)throw new Error(data?.error||"Checkout não disponível.");
+   location.assign(data.checkout_url);
+  }catch(e){console.error("Checkout Premium:",e);alert(e?.context?.error||e?.message||"Não foi possível iniciar a compra.");button.disabled=false;}
+ });
  $("likeButton").addEventListener("click",toggleLike);
  $("commentJump").addEventListener("click",()=>$("singleCommentInput")?.focus());
  $("shareButton").addEventListener("click",sharePost);
