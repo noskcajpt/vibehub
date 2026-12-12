@@ -17,7 +17,9 @@ async function load(){
  try{
   const session=await window.vibeSession?.();user=session?.user||null;
   if(!user){container.innerHTML='<div class="vh-profile-empty">Inicia sessão para consultar perfis.<a href="index.html">Entrar</a></div>';return;}
-  const params=new URLSearchParams(location.search);\n  const targetId=params.get("id")||user.id;\n  profileOnly=params.get("source")==="comment";
+  const params=new URLSearchParams(location.search);
+  const targetId=params.get("id")||user.id;
+  profileOnly=params.get("source")==="comment";
   own=String(targetId)===String(user.id);
   const result=await db.from("profiles").select("id,display_name,name,username,bio,avatar_url,created_at").eq("id",targetId).maybeSingle();
   if(result.error||!result.data){container.innerHTML='<div class="vh-profile-empty">Este perfil não está disponível.</div>';return;}
