@@ -32,12 +32,12 @@ function render(profiles,posts,likes,follows){
     .sort((a,b)=>b._likes-a._likes||new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,query?30:5);
   $("exploreProfiles").innerHTML=topProfiles.length?topProfiles.map(p=>{
     const name=profileName(p),url=mediaUrl(p.avatar_url);
-    return '<a class="vh-explore-profile" href="perfil.html?id='+encodeURIComponent(p.id)+'" aria-label="Abrir perfil de '+esc(name)+'"><span class="vh-explore-profile-avatar">'+(url?'<img src="'+esc(url)+'" alt="">':esc(initials(name)))+'</span><span class="vh-explore-profile-name">'+esc(name)+'</span><span class="vh-explore-profile-count">'+(followerCounts[String(p.id)]||0).toLocaleString("pt-PT")+' seguidores</span></a>';
+    return '<a class="vh-explore-profile" href="perfil.html?id='+encodeURIComponent(p.id)+'" aria-label="Abrir perfil de '+esc(name)+'"><span class="vh-explore-profile-avatar">'+(url?'<img src="'+esc(url)+'" alt="" loading="lazy" decoding="async">':esc(initials(name)))+'</span><span class="vh-explore-profile-name">'+esc(name)+'</span><span class="vh-explore-profile-count">'+(followerCounts[String(p.id)]||0).toLocaleString("pt-PT")+' seguidores</span></a>';
   }).join(""):'<div class="vh-explore-empty">Ainda não existem perfis.</div>';
   $("explorePosts").innerHTML=topPosts.length?topPosts.map((p,i)=>{
     const url=p.access_type==="premium"||p.access_type==="exclusive"?"":mediaUrl(p.media_url);
     const video=p.media_type==="video"||/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url);
-    const media=url?(video?'<video src="'+esc(url)+'" muted playsinline preload="metadata"></video>':'<img src="'+esc(url)+'" alt="" loading="lazy">'):'<span class="vh-explore-post-placeholder">'+esc((p.title||p.description||"VibeHub").slice(0,55))+'</span>';
+    const media=url?(video?'<video src="'+esc(url)+'" muted playsinline preload="none"></video>':'<img src="'+esc(url)+'" alt="" loading="lazy" decoding="async">'):'<span class="vh-explore-post-placeholder">'+esc((p.title||p.description||"VibeHub").slice(0,55))+'</span>';
     const creator=profileName(p._profile);
     return '<a class="vh-explore-post vh-explore-post-'+(i+1)+'" href="index.html?post='+encodeURIComponent(p.id)+'" aria-label="Ver publicação de '+esc(creator)+'">'+media+'<span class="vh-explore-post-shade"></span><span class="vh-explore-post-meta"><strong>'+esc(creator)+'</strong><span>♥ '+p._likes.toLocaleString("pt-PT")+'</span></span></a>';
   }).join(""):'<div class="vh-explore-empty">Ainda não existem publicações populares.</div>';
@@ -47,16 +47,26 @@ window.vhFilterExplore=function(){if(latestData.profiles.length||latestData.post
 async function load(){
   if(loading||!db)return;loading=true;
   try{
-    const [session,postsRes,profilesRes,likesRes,followsRes]=await Promise.all([
+    const [session,postsRes,profilesRes]=await Promise.all([
       window.vibeSession(),
-      db.from("posts").select("*").order("created_at",{ascending:false}).limit(1000),
-      db.from("profiles").select("id,display_name,name,username,avatar_url").limit(1000),
-      db.from("likes").select("post_id").limit(10000),
-      db.from("follows").select("following_id").limit(10000)
+      db.from("posts")
+        .select("id,creator_id,title,description,media_url,media_type,access_type,created_at")
+        .order("created_at",{ascending:false}).limit(150),
+      db.from("profiles")
+        .select("id,display_name,name,username,avatar_url,created_at")
+        .order("created_at",{ascending:false}).limit(150)
     ]);
     if(!session?.user){$("exploreNotice").textContent="Inicia sessão para ver o Explorar.";return;}
-    const failed=[postsRes,profilesRes,likesRes,followsRes].find(x=>x.error);
+    const failed=[postsRes,profilesRes].find(x=>x.error);
     if(failed)throw failed.error;
+    const postIds=(postsRes.data||[]).map(p=>p.id);
+    const profileIds=(profilesRes.data||[]).map(p=>p.id);
+    const [likesRes,followsRes]=await Promise.all([
+      postIds.length?db.from("likes").select("post_id").in("post_id",postIds):Promise.resolve({data:[],error:null}),
+      profileIds.length?db.from("follows").select("following_id").in("following_id",profileIds):Promise.resolve({data:[],error:null})
+    ]);
+    const countError=[likesRes,followsRes].find(x=>x.error);
+    if(countError)throw countError.error;
     render(profilesRes.data||[],postsRes.data||[],likesRes.data||[],followsRes.data||[]);
   }catch(e){
     console.error("VibeHub Explorar:",e);
