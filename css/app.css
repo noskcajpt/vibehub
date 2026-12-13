@@ -2850,11 +2850,11 @@ body[data-page="home"] #feed .post-card-head .creator-handle{font-size:12px!impo
 
 /* Selos de verificação — acompanham a tipografia de cada nome */
 .vh-verification-badge{
-  display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 1em;
-  box-sizing:border-box;width:1em!important;min-width:1em!important;max-width:1em!important;
-  height:1em!important;min-height:1em!important;max-height:1em!important;
+  display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 1.4em;
+  box-sizing:border-box;width:1.4em!important;min-width:1.4em!important;max-width:1.4em!important;
+  height:1.4em!important;min-height:1.4em!important;max-height:1.4em!important;
   padding:0!important;margin-left:.22em;position:relative;
-  font-family:inherit!important;font-size:.78em!important;
+  font-family:inherit!important;font-size:.55em!important;
   font-weight:800!important;line-height:1!important;vertical-align:baseline;
   clip-path:polygon(50% 0%,61% 8%,75% 4%,82% 17%,96% 25%,92% 39%,100% 50%,92% 61%,96% 75%,82% 82%,75% 96%,61% 92%,50% 100%,39% 92%,25% 96%,18% 82%,4% 75%,8% 61%,0% 50%,8% 39%,4% 25%,18% 18%,25% 4%,39% 8%);
 }
