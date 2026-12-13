@@ -6,8 +6,9 @@
 <link rel="stylesheet" href="css/app.css?v=20261213-account-switch">
 <link rel="stylesheet" href="css/redesign.css?v=20261213-account-switch">
 <style>
-body{min-height:100vh;background:#0b0d10;color:#f5f4f7;display:grid;place-items:center;padding:24px}
-.vh-switch{width:min(100%,460px);background:#15181d;border:1px solid #ffffff16;border-radius:22px;padding:26px;box-shadow:0 20px 70px #0008}
+html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden}
+body{background:#0b0d10;color:#f5f4f7;display:grid;place-items:center;padding:16px;box-sizing:border-box}
+.vh-switch{width:min(100%,460px);max-height:calc(100dvh - 32px);overflow:hidden;box-sizing:border-box;background:#15181d;border:1px solid #ffffff16;border-radius:22px;padding:22px;box-shadow:0 20px 70px #0008}
 .vh-switch h1{font-size:25px;margin:0 0 20px;font-weight:750;letter-spacing:-.4px}
 .vh-account-list{display:grid;gap:10px}
 .vh-account-row{display:flex;align-items:center;gap:12px;width:100%;padding:13px;border:1px solid #ffffff18;border-radius:14px;background:#1c2027;color:#fff;text-align:left;cursor:pointer;transition:border-color .18s,background .18s}
@@ -23,7 +24,7 @@ body{min-height:100vh;background:#0b0d10;color:#f5f4f7;display:grid;place-items:
 .vh-switch-actions button:disabled{opacity:.6;cursor:wait}
 .vh-switch-back{color:#b6b0c2;text-decoration:none;font-size:14px}
 .vh-switch-empty{padding:18px;border:1px dashed #ffffff30;border-radius:14px;color:#b6b0c2;text-align:center;font-size:14px}
-@media(max-width:520px){body{padding:18px}.vh-switch{padding:22px;border-radius:18px}}
+@media(max-width:520px){body{padding:12px}.vh-switch{max-height:calc(100dvh - 24px);padding:18px;border-radius:18px}.vh-account-row{padding:10px}.vh-account-avatar{width:36px;height:36px}}
 </style></head>
 <body data-page="contas">
 <main class="vh-switch">
@@ -35,18 +36,21 @@ body{min-height:100vh;background:#0b0d10;color:#f5f4f7;display:grid;place-items:
 (function(){
  const key="vh_recent_accounts";
  const list=document.getElementById("vhAccountList");
- function read(){try{const v=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(v)?v.filter(x=>typeof x==="string"&&x.includes("@")).slice(0,5):[]}catch(_){return[]}}
+ function read(){try{const v=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(v)?v.filter(x=>typeof x==="string"?x.includes("@"):x&&typeof x.email==="string"&&x.email.includes("@")).slice(0,5):[]}catch(_){return[]}}
  function render(){
   const accounts=read();list.replaceChildren();
   if(!accounts.length){const empty=document.createElement("div");empty.className="vh-switch-empty";empty.textContent="Nenhuma conta guardada.";list.appendChild(empty);return}
-  accounts.forEach(email=>{
+  accounts.forEach(account=>{
+   const email=typeof account==="string"?account:account.email;
+   const name=typeof account==="string"?(email.split("@")[0].replace(/[._-]+/g," ").replace(/\b\w/g,c=>c.toUpperCase())||"Utilizador"):(account.name||"Utilizador");
    const row=document.createElement("div");row.className="vh-account-row";
    const choose=document.createElement("button");choose.type="button";choose.className="vh-account-row";choose.style.cssText="border:0;padding:0;background:transparent;flex:1;min-width:0";
-   const avatar=document.createElement("span");avatar.className="vh-account-avatar";avatar.textContent=email.trim().charAt(0).toUpperCase();
-   const label=document.createElement("span");label.className="vh-account-email";label.textContent=email;
+   const avatar=document.createElement("span");avatar.className="vh-account-avatar";avatar.textContent=name.trim().charAt(0).toUpperCase();
+   if(typeof account==="object"&&account.avatar_url){const img=document.createElement("img");img.src=account.avatar_url;img.alt="";img.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:50%";avatar.textContent="";avatar.appendChild(img);}
+   const label=document.createElement("span");label.className="vh-account-email";label.textContent=name;
    choose.append(avatar,label);choose.addEventListener("click",()=>{location.href="index.html?view=login&email="+encodeURIComponent(email)});
    const remove=document.createElement("button");remove.type="button";remove.className="vh-account-remove";remove.textContent="×";remove.setAttribute("aria-label","Remover "+email);
-   remove.addEventListener("click",()=>{try{localStorage.setItem(key,JSON.stringify(read().filter(x=>x!==email)))}catch(_){}render()});
+   remove.addEventListener("click",()=>{try{localStorage.setItem(key,JSON.stringify(read().filter(x=>(typeof x==="string"?x:x.email)!==email)))}catch(_){}render()});
    row.append(choose,remove);list.appendChild(row);
   });
  }
