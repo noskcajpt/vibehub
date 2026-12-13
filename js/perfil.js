@@ -38,7 +38,7 @@ async function load(){
   }
   if(!result.data){container.innerHTML='<div class="vh-profile-empty">Este perfil não está disponível.</div>';return;}
   profile=result.data;
-  own=String(profile.id)===String(user.id);
+  own=!!user&&String(profile.id)===String(user.id);
   const [followersRes,followingRes,postsRes,followState]=await Promise.all([
    db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",targetId),
    db.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",targetId),
