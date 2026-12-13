@@ -3042,6 +3042,7 @@ async function carregarStories(){
         username:profile.username||"",
         avatar_url:profile.avatar_url||"",
         verification_badge:profile.verification_badge||"none",
+        verification_badge:profile.verification_badge||"none",
         likeCount:stats.count,
         likedByMe:stats.likedByMe
       };
