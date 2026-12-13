@@ -1100,7 +1100,7 @@ function loginHTML(){
   const remembered=getRememberedAccounts();
   const accountsHTML=remembered.length?`
     <div class="vh-login-accounts">
-      <p style="margin:0 0 8px;color:#a9a2b5;font-size:12px">Contas usadas neste dispositivo</p>
+      
       ${remembered.map(email=>`<button type="button" class="btn" style="width:100%;margin:4px 0;text-align:left" data-email="${esc(email)}" onclick="selectRememberedAccount(this)">${esc(email)}</button>`).join("")}
     </div>`:"";
   return `
@@ -1108,7 +1108,7 @@ function loginHTML(){
       <div class="vh-login-brand"><span class="vh-login-mark">✦</span><span>VibeHub</span></div>
       <div class="vh-login-intro">
         <h2>Bem-vindo de volta</h2>
-        <p>Entra na tua conta para continuares a acompanhar a comunidade.</p>
+        
       </div>
       ${accountsHTML}
       <form class="vh-login-form" onsubmit="login(event)">
