@@ -770,7 +770,14 @@ async function carregarPosts(){
       return;
     }
 
-    const postRows=data||[];
+    let postRows=data||[];
+    if(currentUser){
+      const muted=await supabaseClient.from("user_mutes").select("muted_id").eq("muter_id",currentUser.id);
+      if(!muted.error){
+        const mutedIds=new Set((muted.data||[]).map(x=>String(x.muted_id)));
+        postRows=postRows.filter(row=>!mutedIds.has(String(row.creator_id)));
+      }
+    }
     let followingIds=new Set();
     if(currentUser){
       const followResult=await supabaseClient.from("follows")
@@ -2402,18 +2409,18 @@ function creatorHTML(profile){
 }
 
 async function getFollowState(id){
-  if(!currentUser || !supabaseClient || !id || String(id)===String(currentUser.id)) return false;
+  if(!currentUser || !supabaseClient || !id || String(id)===String(currentUser.id)) return null;
   try{
     const {data,error}=await supabaseClient.from("follows")
-      .select("id")
+      .select("id,status")
       .eq("follower_id",currentUser.id)
       .eq("following_id",id)
       .maybeSingle();
     if(error) throw error;
-    return !!data;
+    return data?.status||null;
   }catch(e){
     console.warn("Estado de seguimento:",e.message||e);
-    return false;
+    return null;
   }
 }
 
@@ -2425,22 +2432,23 @@ async function toggleFollowProfile(id){
   if(btn)btn.disabled=true;
 
   try{
-    const following=await getFollowState(id);
-
-    if(following){
-      const r=await supabaseClient.from("follows")
-        .delete()
-        .eq("follower_id",currentUser.id)
-        .eq("following_id",id);
+    const status=await getFollowState(id);
+    if(status){
+      const r=await supabaseClient.from("follows").delete()
+        .eq("follower_id",currentUser.id).eq("following_id",id);
       if(r.error)throw r.error;
+      if(btn)btn.textContent="Seguir";
+      showToast("Deixaste de seguir este utilizador.");
     }else{
-      const r=await supabaseClient.from("follows")
-        .insert({follower_id:currentUser.id,following_id:id});
+      const r=await supabaseClient.from("follows").insert({follower_id:currentUser.id,following_id:id});
       if(r.error)throw r.error;
+      const check=await supabaseClient.from("follows").select("status")
+        .eq("follower_id",currentUser.id).eq("following_id",id).maybeSingle();
+      if(check.error)throw check.error;
+      if(btn)btn.textContent=check.data?.status==="pending"?"Pedido enviado":"A seguir";
+      showToast(check.data?.status==="pending"?"Pedido enviado.":"Agora segues este utilizador.");
     }
-
     await Promise.all([carregarCriadores(),carregarPessoasOnline()]);
-    showToast(following ? "Deixaste de seguir este utilizador." : "Agora segues este utilizador.");
   }catch(e){
     console.error("Follow:",e);
     showToast(e.message||"Não foi possível atualizar o seguimento.");
