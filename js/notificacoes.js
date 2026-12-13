@@ -35,10 +35,11 @@ function render(){
   const message=n.message||n.content||n.title||"Nova atividade";
   const type=notificationKind(message),isUnread=!n.is_read;
   const isFollowRequest=n.type==="follow"&&String(message).toLowerCase().includes("pedido para seguir");
-  return '<article class="notification-card '+(isUnread?"is-unread":"")+(isFollowRequest?" is-actionable":"")+'" '+(isFollowRequest?'data-follow-request="true"':'')+' role="'+(isFollowRequest?'button':'article')+'" '+(isFollowRequest?'tabindex="0"':'')+' data-notification-id="'+esc(n.id)+'">'+
+  return '<article class="notification-card '+(isUnread?"is-unread":"")+(isFollowRequest?" is-actionable":"")+'" data-notification-id="'+esc(n.id)+'">'+
    '<span class="notification-card-icon '+type.kind+'">'+type.icon+'</span>'+
-   '<div class="notification-card-body"><div class="notification-card-text">'+esc(message)+'</div><time>'+esc(notificationDate(n.created_at))+'</time></div>'+
-   (isUnread?'<span class="notification-unread-dot" aria-label="Não lida"></span>':'')+
+   '<div class="notification-card-body"><div class="notification-card-text">'+esc(message)+'</div><time>'+esc(notificationDate(n.created_at))+'</time>'+
+   (isFollowRequest?'<div class="vh-follow-notification-actions"><button type="button" data-follow-accept="'+esc(n.actor_id)+'" data-notification="'+esc(n.id)+'">Aceitar</button><button type="button" data-follow-reject="'+esc(n.actor_id)+'" data-notification="'+esc(n.id)+'">Recusar</button></div>':'')+
+   '</div>'+(isUnread?'<span class="notification-unread-dot" aria-label="Não lida"></span>':'')+
   '</article>';
  }).join("");
 }
@@ -64,11 +65,29 @@ $("markAllRead").addEventListener("click",async()=>{
  }
 });
 $("notificationsList").addEventListener("click",async event=>{
- const card=event.target.closest('[data-follow-request="true"]');
- if(!card)return;
- const item=items.find(n=>n.id===card.dataset.notificationId)||items.find(n=>n.type==="follow"&&String(n.message||n.content||n.title||"").toLowerCase().includes("pedido para seguir"));
- if(item&&!item.is_read){const result=await db.from("notifications").update({is_read:true}).eq("id",item.id).eq("user_id",user.id);if(!result.error){item.is_read=true;render();}}
- window.location.href="perfil.html";
+ const accept=event.target.closest("[data-follow-accept]");
+ const reject=event.target.closest("[data-follow-reject]");
+ if(!accept&&!reject)return;
+ event.preventDefault();event.stopPropagation();
+ const button=accept||reject;
+ const actorId=button.dataset.followAccept||button.dataset.followReject;
+ const notificationId=button.dataset.notification;
+ if(!user||!actorId)return;
+ button.disabled=true;
+ try{
+  const result=accept
+   ?await db.from("follows").update({status:"accepted"}).eq("follower_id",actorId).eq("following_id",user.id).eq("status","pending")
+   :await db.from("follows").delete().eq("follower_id",actorId).eq("following_id",user.id).eq("status","pending");
+  if(result.error)throw result.error;
+  const notice=await db.from("notifications").update({is_read:true}).eq("id",notificationId).eq("user_id",user.id);
+  if(notice.error)throw notice.error;
+  items=items.filter(n=>n.id!==notificationId);
+  render();
+  $("notificationsMessage").textContent=accept?"Pedido aceite. Agora essa conta pode ver as tuas publicações.":"Pedido recusado.";
+ }catch(error){
+  button.disabled=false;
+  $("notificationsMessage").textContent="Não foi possível atualizar o pedido: "+(error.message||"erro desconhecido");
+ }
 });
 init();
 })();
