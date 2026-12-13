@@ -106,7 +106,14 @@ async function load(){
   const r=await db.from("posts").select("*").eq("id",postId).maybeSingle();
   if(r.error||!r.data){$("singlePost").innerHTML='<div class="vh-single-error">Esta publicação não está disponível.</div>';return;}
   post=r.data;
-  if(post.creator_id){const pr=await db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").eq("id",post.creator_id).maybeSingle();creator=pr.data||{};}
+  if(post.creator_id){
+   let pr=await db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").eq("id",post.creator_id).maybeSingle();
+   if(pr.error||!pr.data){
+    console.warn("Dados públicos do criador, tentativa alternativa:",pr.error?.message||"perfil não encontrado");
+    pr=await db.from("profiles").select("id,display_name,name,username,avatar_url").eq("id",post.creator_id).maybeSingle();
+   }
+   creator=pr.data||{id:post.creator_id,display_name:"Criador"};
+  }
   await Promise.all([loadComments(),refreshLikes()]);
   render();
  }catch(e){console.error("Publicação:",e);$("singlePost").innerHTML='<div class="vh-single-error">Não foi possível carregar esta publicação. Tenta novamente.</div>';}
