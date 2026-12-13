@@ -59,7 +59,7 @@ function render(stats){
  const name=displayName(profile),username=profile.username?"@"+String(profile.username).replace(/^@/,""):"";
  const postsHtml=profilePosts.length?profilePosts.map(postCard).join(""):'<div class="vh-profile-empty vh-profile-no-posts">Ainda não existem publicações.</div>';
  $("profileContent").innerHTML=
-  '<div class="vh-profile-hero"><div class="vh-profile-avatar">'+avatarMarkup(profile)+vhBadgeMarkup(profile.verification_badge,true)+'</div><div class="vh-profile-identity"><h1>'+esc(name)+vhBadgeMarkup(profile.verification_badge)+'</h1><p>'+esc(username)+vhBadgeMarkup(profile.verification_badge)+'</p></div></div>'+
+  '<div class="vh-profile-hero"><div class="vh-profile-avatar">'+avatarMarkup(profile)+vhBadgeMarkup(profile.verification_badge,true)+'</div><div class="vh-profile-identity"><h1>'+esc(name)+vhBadgeMarkup(profile.verification_badge)+'</h1><p>'+esc(username)+'</p></div></div>'+
   (profile.bio?'<p class="vh-profile-bio">'+esc(profile.bio)+'</p>':'')+
   '<div class="vh-profile-stats"><div><strong>'+stats.followers+'</strong><span>Seguidores</span></div><div><strong>'+stats.following+'</strong><span>A seguir</span></div>'+(profileOnly?'':'<div><strong>'+stats.likes+'</strong><span>Curtidas</span></div>')+'</div>'+
   (!own?'<div class="vh-profile-actions"><button id="profileFollowBtn" class="vh-profile-primary" type="button">'+(following?"A seguir":"Seguir")+'</button><button class="vh-profile-secondary" type="button" onclick="location.href=\'conversa.html?id='+encodeURIComponent(profile.id)+'\'">Mensagem</button></div>':'<div class="vh-profile-actions"><button class="vh-profile-secondary" type="button" onclick="location.href=\'editar-perfil.html\'">Editar perfil</button></div>')+
