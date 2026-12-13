@@ -2848,20 +2848,20 @@ body[data-page="home"] #feed .post-card-head .creator-handle{font-size:12px!impo
   body[data-page]:not([data-page="home"]) .footer{padding-bottom:100px!important}
 }
 
-/* Selos de verificação — proporcionais ao tamanho do nome */
+/* Selos de verificação — acompanham a tipografia de cada nome */
 .vh-verification-badge{
-  display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 .88em;
-  width:.88em!important;min-width:.88em!important;max-width:.88em!important;
-  height:.88em!important;min-height:.88em!important;max-height:.88em!important;
-  padding:0!important;margin-left:.28em;position:relative;
-  font-family:system-ui,sans-serif!important;font-size:.58em!important;
-  font-weight:800!important;line-height:1!important;vertical-align:middle;
+  display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 1em;
+  box-sizing:border-box;width:1em!important;min-width:1em!important;max-width:1em!important;
+  height:1em!important;min-height:1em!important;max-height:1em!important;
+  padding:0!important;margin-left:.22em;position:relative;
+  font-family:inherit!important;font-size:.78em!important;
+  font-weight:800!important;line-height:1!important;vertical-align:baseline;
   clip-path:polygon(50% 0%,61% 8%,75% 4%,82% 17%,96% 25%,92% 39%,100% 50%,92% 61%,96% 75%,82% 82%,75% 96%,61% 92%,50% 100%,39% 92%,25% 96%,18% 82%,4% 75%,8% 61%,0% 50%,8% 39%,4% 25%,18% 18%,25% 4%,39% 8%);
 }
 .vh-verification-badge.vh-badge-blue{color:#dce4ee;background:#2388f5}
 .vh-verification-badge.vh-badge-purple{color:#ffd76a;background:#9333ea}
-/* O selo sobre a fotografia só aparece quando existe uma imagem real. */
-.vh-verification-badge-avatar{display:none!important;position:absolute;right:-2px;bottom:-2px;margin:0!important;width:15px!important;height:15px!important;flex-basis:15px;font-size:9px!important;box-shadow:none!important}
+/* O selo no avatar só aparece quando existe uma fotografia real. */
+.vh-verification-badge-avatar{display:none!important;position:absolute;right:-2px;bottom:-2px;margin:0!important;width:15px!important;height:15px!important;min-width:15px!important;max-width:15px!important;min-height:15px!important;max-height:15px!important;flex-basis:15px;font-size:9px!important;box-shadow:none!important}
 .avatar:has(img) > .vh-verification-badge-avatar,
 .vh-profile-avatar:has(img) > .vh-verification-badge-avatar,
 .vh-single-avatar:has(img) > .vh-verification-badge-avatar,
