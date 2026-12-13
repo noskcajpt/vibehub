@@ -13,18 +13,15 @@ function vhBadgeMarkup(value,avatar=false){
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function linkifyText(value){
- const safe=esc(value);
- return safe.replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi,function(match){
-  let clean=match;
-  while(clean.length && ".,!?;:)}]".includes(clean.slice(-1)))clean=clean.slice(0,-1);
-  const tail=match.slice(clean.length);
-  const href=clean.startsWith("www.")?"https://"+clean:clean;
-  try{
-   const u=new URL(href.replace(/&amp;/g,"&"));
-   if(u.protocol!=="http:"&&u.protocol!=="https:")return match;
-   return '<a class="vh-text-link" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">'+clean+'</a>'+tail;
-  }catch{return match;}
+ let safe=esc(value);
+ safe=safe.replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi,function(match){
+  let clean=match;while(clean.length&&".,!?;:)}]".includes(clean.slice(-1)))clean=clean.slice(0,-1);
+  const tail=match.slice(clean.length),href=clean.startsWith("www.")?"https://"+clean:clean;
+  try{const u=new URL(href.replace(/&amp;/g,"&"));if(u.protocol!=="http:"&&u.protocol!=="https:")return match;return '<a class="vh-text-link" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">'+clean+'</a>'+tail;}catch{return match;}
  });
+ safe=safe.replace(/(^|\s)@([a-zA-Z0-9_.]{2,30})/g,(all,space,handle)=>space+'<a class="vh-comment-mention" href="perfil.html?username='+encodeURIComponent(handle)+'">@'+esc(handle)+'</a>');
+ safe=safe.replace(/(^|\s)#([\p{L}0-9_]{2,40})/gu,(all,space,tag)=>space+'<a class="vh-comment-hashtag" href="index.html?tag='+encodeURIComponent(tag)+'">#'+esc(tag)+'</a>');
+ return safe;
 }
 const name=p=>p.display_name||p.name||p.username||"Utilizador";
 const initials=p=>name(p).trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"V";
