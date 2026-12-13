@@ -2875,5 +2875,7 @@ body[data-page="home"] #feed .post-card-head .creator-handle{font-size:12px!impo
 .online-avatar-wrap:has(img) > .vh-verification-badge-avatar{display:inline-flex!important}
 .vh-profile-avatar,.vh-single-avatar,.vh-liked-avatar,.vh-explore-profile-avatar,.comment-avatar,.avatar,.online-avatar-wrap{position:relative}
 .vh-profile-identity h1,.creator-name,.share-user-name,.vh-explore-profile-name,.vh-liked-name,.vh-single-creator-meta strong,.vh-single-comment-name,.chat-person-name,.person-meta strong,.online-name{display:inline-flex;align-items:center;flex-wrap:wrap}
+.chat-person-name .vh-verification-badge{align-self:center!important;vertical-align:middle!important;position:relative!important;top:0!important;transform:none!important;margin-top:0!important;margin-bottom:0!important}
+.chat-person-name .vh-verification-badge::after{inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;transform:none!important}
 
 .avatar,.vh-profile-avatar,.vh-single-avatar,.vh-liked-avatar,.vh-explore-profile-avatar,.comment-avatar{overflow:visible}
