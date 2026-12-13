@@ -54,16 +54,13 @@ window.vhFilterExplore=function(){if(latestData.profiles.length||latestData.post
 async function load(){
   if(loading||!db)return;loading=true;
   try{
-    const {data:sessionData,error:sessionError}=await db.auth.getSession();
-    if(sessionError)throw sessionError;
-    if(!sessionData?.session?.user){$("exploreNotice").textContent="Inicia sessão para ver o Explorar.";return;}
     const [postsRes,profilesRes]=await Promise.all([
       db.from("posts")
         .select("id,creator_id,title,description,media_url,media_type,access_type,created_at")
-        .order("created_at",{ascending:false}).limit(150),
+        .order("created_at",{ascending:false}).limit(1000),
       db.from("profiles")
         .select("id,display_name,name,username,avatar_url,created_at,verification_badge")
-        .order("created_at",{ascending:false}).limit(150)
+        .order("created_at",{ascending:false}).limit(1000)
     ]);
     const failed=[postsRes,profilesRes].find(x=>x.error);
     if(failed)throw failed.error;
