@@ -127,20 +127,49 @@ async function loadReports(){
  const result=await db.from("content_reports").select("id,reporter_id,target_type,target_id,reason,details,status,created_at").order("created_at",{ascending:false}).limit(100);
  if(result.error){box.textContent="Não foi possível carregar denúncias: "+result.error.message;return;}
  const rows=result.data||[];
- const ids=[...new Set(rows.map(r=>r.reporter_id).filter(Boolean))];
- if(ids.length){
-  const people=await db.from("profiles").select("id,display_name,name,username").in("id",ids);
-  if(!people.error)for(const person of people.data||[])profilesById.set(person.id,person);
+ const reporterIds=[...new Set(rows.map(r=>r.reporter_id).filter(Boolean))];
+ const postIds=[...new Set(rows.filter(r=>r.target_type==="post").map(r=>r.target_id).filter(Boolean))];
+ const commentIds=[...new Set(rows.filter(r=>r.target_type==="comment").map(r=>r.target_id).filter(Boolean))];
+ const profileIds=[...new Set(rows.filter(r=>r.target_type==="profile").map(r=>r.target_id).filter(Boolean))];
+ const [people,posts,comments,targetProfiles]=await Promise.all([
+  reporterIds.length?db.from("profiles").select("id,display_name,name,username").in("id",reporterIds):Promise.resolve({data:[],error:null}),
+  postIds.length?db.from("posts").select("id,title,description,creator_id").in("id",postIds):Promise.resolve({data:[],error:null}),
+  commentIds.length?db.from("comments").select("id,content,user_id,post_id").in("id",commentIds):Promise.resolve({data:[],error:null}),
+  profileIds.length?db.from("profiles").select("id,display_name,name,username").in("id",profileIds):Promise.resolve({data:[],error:null})
+ ]);
+ if(!people.error)for(const person of people.data||[])profilesById.set(person.id,person);
+ const postMap=new Map((posts.data||[]).map(item=>[String(item.id),item]));
+ const commentMap=new Map((comments.data||[]).map(item=>[String(item.id),item]));
+ const profileMap=new Map((targetProfiles.data||[]).map(item=>[String(item.id),item]));
+ const targetAuthorIds=[...new Set([...(posts.data||[]).map(item=>item.creator_id),...(comments.data||[]).map(item=>item.user_id)].filter(Boolean))];
+ if(targetAuthorIds.length){
+  const authors=await db.from("profiles").select("id,display_name,name,username").in("id",targetAuthorIds);
+  if(!authors.error)for(const person of authors.data||[])profilesById.set(person.id,person);
  }
  box.innerHTML=rows.map(report=>{
   const status=report.status||"open";
   const reason=reportReasonLabels[report.reason]||report.reason;
   const reporter=profileLabel(report.reporter_id);
   const targetType=({post:"publicação",comment:"comentário",profile:"perfil"})[report.target_type]||report.target_type;
+  const post=postMap.get(String(report.target_id));
+  const comment=commentMap.get(String(report.target_id));
+  const profile=profileMap.get(String(report.target_id));
+  const preview=report.target_type==="post"&&post
+   ? "Publicação: "+(post.title||post.description||"Sem texto")+" · Autor: "+profileLabel(post.creator_id)
+   : report.target_type==="comment"&&comment
+    ? "Comentário: "+comment.content+" · Autor: "+profileLabel(comment.user_id)
+    : report.target_type==="profile"&&profile
+     ? "Perfil: "+(profile.display_name||profile.name||profile.username||"Utilizador")+" · @"+(profile.username||"sem username")
+     : "Conteúdo não visível nesta conta ou já indisponível.";
+  const removeAction=report.target_type==="post"&&post
+   ? '<button class="btn danger" data-action="delete-post" data-id="'+esc(report.target_id)+'" data-report-id="'+esc(report.id)+'">Remover publicação</button>'
+   : report.target_type==="comment"&&comment
+    ? '<button class="btn danger" data-action="delete-comment" data-id="'+esc(report.target_id)+'" data-report-id="'+esc(report.id)+'">Remover comentário</button>'
+    : "";
   const actions=status==="open"
-   ?'<button class="btn" data-action="report-status" data-status="reviewed" data-id="'+esc(report.id)+'">Marcar analisada</button><button class="btn" data-action="report-status" data-status="dismissed" data-id="'+esc(report.id)+'">Sem violação</button><button class="btn danger" data-action="report-status" data-status="actioned" data-id="'+esc(report.id)+'">Medida aplicada</button>'
-   :'<button class="btn" data-action="report-status" data-status="open" data-id="'+esc(report.id)+'">Reabrir</button>';
-  return '<article class="staff-post" data-report-id="'+esc(report.id)+'"><div class="staff-post-head"><div class="staff-meta"><strong>'+esc(reason)+' · '+esc(targetType)+'</strong><small>Denunciante: '+esc(reporter)+' · '+esc(dateLabel(report.created_at))+'</small><small>ID do conteúdo: '+esc(report.target_id)+'</small>'+(report.details?'<p>'+esc(report.details)+'</p>':"")+'<small>Estado: '+esc(reportStatusLabels[status]||status)+'</small></div><div class="staff-actions">'+actions+'</div></div></article>';
+   ? '<button class="btn" data-action="report-status" data-status="reviewed" data-id="'+esc(report.id)+'">Marcar analisada</button><button class="btn" data-action="report-status" data-status="dismissed" data-id="'+esc(report.id)+'">Sem violação</button><button class="btn danger" data-action="report-status" data-status="actioned" data-id="'+esc(report.id)+'">Medida aplicada</button>'
+   : '<button class="btn" data-action="report-status" data-status="open" data-id="'+esc(report.id)+'">Reabrir</button>';
+  return '<article class="staff-post" data-report-id="'+esc(report.id)+'"><div class="staff-post-head"><div class="staff-meta"><strong>'+esc(reason)+' · '+esc(targetType)+'</strong><small>Denunciante: '+esc(reporter)+' · '+esc(dateLabel(report.created_at))+'</small><p>'+esc(preview)+'</p><small>ID do conteúdo: '+esc(report.target_id)+'</small>'+(report.details?'<p>Detalhes: '+esc(report.details)+'</p>':"")+'<small>Estado: '+esc(reportStatusLabels[status]||status)+'</small></div><div class="staff-actions">'+removeAction+actions+'</div></div></article>';
  }).join("")||'<p class="staff-empty">Não existem denúncias.</p>';
 }
 async function loadUsers(){
@@ -273,7 +302,12 @@ document.addEventListener("click",async event=>{
   if(!confirm("Queres remover "+(isPost?"esta publicação e os comentários associados?":"este comentário")+"?"))return;
   const table=isPost?"posts":"comments",result=await db.from(table).delete().eq("id",id);
   if(result.error){alert("Não foi possível remover: "+result.error.message);return;}
-  if(isPost){await loadPostsAndComments();}else{await loadPostsAndComments();}
+  if(button.dataset.reportId){
+   const statusResult=await db.rpc("vh_moderator_set_report_status",{p_report_id:button.dataset.reportId,p_status:"actioned"});
+   if(statusResult.error)alert("Conteúdo removido, mas não foi possível atualizar o estado da denúncia: "+statusResult.error.message);
+   await loadReports();
+  }
+  await loadPostsAndComments();
  }
  if(action==="assign-badge"){
   if(role!=="admin")return;
