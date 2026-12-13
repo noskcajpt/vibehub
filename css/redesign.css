@@ -2355,3 +2355,12 @@ body[data-page="conversa"] .shared-post-unavailable{padding:18px!important;borde
 .share-user[hidden],.share-no-results[hidden],.share-search-clear[hidden]{display:none!important}
 .share-no-results{margin-top:4px;padding:22px 14px!important;border:1px dashed rgba(167,139,250,.24)!important;border-radius:15px!important;background:rgba(167,139,250,.045)!important;color:#c0b8ce!important}
 @media(max-width:480px){.share-search-wrap{height:50px!important;border-radius:15px!important}.share-search-wrap input{font-size:12px!important}.share-users{max-height:36dvh!important}}
+
+
+/* Premium: mantém o desfoque mesmo com as regras responsivas do feed */
+html body[data-page="home"] #feed.feed article.post-card.x-style-post > .post-media.premium-preview > img,
+html body[data-page="home"] #feed.feed article.post-card > .post-media.premium-preview > img{
+  filter:blur(30px)!important;
+  -webkit-filter:blur(30px)!important;
+  transform:scale(1.12)!important;
+}
