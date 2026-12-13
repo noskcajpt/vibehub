@@ -46,7 +46,7 @@ async function loadLikedPosts(){
    const avatar=profile.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="">':initials(name);
    return '<a class="vh-liked-card" href="index.html?post='+encodeURIComponent(post.id)+'" aria-label="Abrir publicação de '+esc(name)+'">'+
     '<div class="vh-liked-media">'+media+'<span class="vh-liked-heart" aria-hidden="true">♥</span>'+(premium?'<span class="vh-liked-lock">✦ Premium</span>':'')+
-    '<div class="vh-liked-overlay"><span class="vh-liked-avatar">'+avatar+'</span><span class="vh-liked-name">'+esc(name)+vhBadgeMarkup(profile.verification_badge)+'</span>'+(title?'<span class="vh-liked-title">'+esc(title)+'</span>':'')+'</div></div></a>';
+    '<div class="vh-liked-overlay"><span class="vh-liked-avatar">'+avatar+vhBadgeMarkup(profile.verification_badge,true)+'</span><span class="vh-liked-name">'+esc(name)+vhBadgeMarkup(profile.verification_badge)+'</span>'+(title?'<span class="vh-liked-title">'+esc(title)+'</span>':'')+'</div></div></a>';
   }).join("");
  }catch(error){
   console.error("Publicações curtidas:",error);
