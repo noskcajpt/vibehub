@@ -1,6 +1,6 @@
 (()=>{
 const db=window.vibeSupabase,$=id=>document.getElementById(id);
-let user=null,profile=null,own=false,following=false,profilePosts=[],profileOnly=false;
+let user=null,profile=null,own=false,following=false,followPending=false,profilePosts=[],profileOnly=false,incomingRequests=[];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function vhBadgeMarkup(value,avatar=false){
  const badge=value==="blue"||value==="purple"?value:"";
@@ -40,15 +40,17 @@ async function load(){
   profile=result.data;
   own=!!user&&String(profile.id)===String(user.id);
   const [followersRes,followingRes,postsRes,followState]=await Promise.all([
-   db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",targetId),
-   db.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",targetId),
+   db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",targetId).eq("status","accepted"),
+   db.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",targetId).eq("status","accepted"),
    profileOnly?Promise.resolve({data:[]}):db.from("posts").select("*").eq("creator_id",targetId).order("created_at",{ascending:false}),
-   (!user||own)?Promise.resolve({data:null}):db.from("follows").select("id").eq("follower_id",user.id).eq("following_id",targetId).maybeSingle()
+   (!user||own)?Promise.resolve({data:null}):db.from("follows").select("id,status").eq("follower_id",user.id).eq("following_id",targetId).maybeSingle()
   ]);
   profilePosts=postsRes.data||[];
   const postIds=profilePosts.map(p=>p.id).filter(Boolean);let likes=0;
   if(postIds.length){const lr=await db.from("likes").select("id",{count:"exact",head:true}).in("post_id",postIds);likes=lr.count||0;}
-  following=!!followState.data;
+  following=followState.data?.status==="accepted";followPending=followState.data?.status==="pending";
+  incomingRequests=[];
+  if(own){const req=await db.from("follows").select("id,follower_id,created_at").eq("following_id",user.id).eq("status","pending").order("created_at",{ascending:false});if(req.error)throw req.error;const ids=(req.data||[]).map(x=>x.follower_id);if(ids.length){const people=await db.from("profiles").select("id,username,display_name,name,avatar_url").in("id",ids);if(people.error)throw people.error;incomingRequests=(req.data||[]).map(x=>({...x,profile:(people.data||[]).find(p=>p.id===x.follower_id)})).filter(x=>x.profile);}}
   render({followers:followersRes.count||0,following:followingRes.count||0,likes,posts:profilePosts.length});
  }catch(error){
   console.error("Perfil:",error);
@@ -62,7 +64,8 @@ function render(stats){
   '<div class="vh-profile-hero"><div class="vh-profile-avatar">'+avatarMarkup(profile)+vhBadgeMarkup(profile.verification_badge,true)+'</div><div class="vh-profile-identity"><h1>'+esc(name)+vhBadgeMarkup(profile.verification_badge)+'</h1><p>'+esc(username)+'</p></div></div>'+
   (profile.bio?'<p class="vh-profile-bio">'+esc(profile.bio)+'</p>':'')+
   '<div class="vh-profile-stats"><div><strong>'+stats.followers+'</strong><span>Seguidores</span></div><div><strong>'+stats.following+'</strong><span>A seguir</span></div>'+(profileOnly?'':'<div><strong>'+stats.likes+'</strong><span>Curtidas</span></div>')+'</div>'+
-  (!own?'<div class="vh-profile-actions"><button id="profileFollowBtn" class="vh-profile-primary" type="button">'+(following?"A seguir":"Seguir")+'</button><button class="vh-profile-secondary" type="button" onclick="location.href=\'conversa.html?id='+encodeURIComponent(profile.id)+'\'">Mensagem</button></div>':'<div class="vh-profile-actions"><button class="vh-profile-secondary" type="button" onclick="location.href=\'editar-perfil.html\'">Editar perfil</button></div>')+
+  (!own?'<div class="vh-profile-actions"><button id="profileFollowBtn" class="vh-profile-primary" type="button">'+(following?"A seguir":followPending?"Pedido enviado":"Seguir")+'</button><button class="vh-profile-secondary" type="button" onclick="location.href=\'conversa.html?id='+encodeURIComponent(profile.id)+'\'">Mensagem</button></div>':'<div class="vh-profile-actions"><button class="vh-profile-secondary" type="button" onclick="location.href=\'editar-perfil.html\'">Editar perfil</button></div>')+
+  (own&&incomingRequests.length?'<section class="vh-follow-requests"><h2>Pedidos para seguir</h2>'+incomingRequests.map(x=>'<div class="event-row" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0"><a href="perfil.html?id='+encodeURIComponent(x.follower_id)+'">'+esc(displayName(x.profile))+' · @'+esc(x.profile.username||"") + '</a><span><button type="button" data-follow-accept="'+esc(x.id)+'">Aceitar</button> <button type="button" data-follow-reject="'+esc(x.id)+'">Recusar</button></span></div>').join("")+'</section>':"")+
   (profileOnly?'':'<div class="vh-profile-posts-head"><h2>Publicações</h2><span>'+stats.posts+'</span></div><div class="vh-profile-post-grid">'+postsHtml+'</div>');
  $("profileFollowBtn")?.addEventListener("click",toggleFollow);
 
@@ -70,21 +73,39 @@ function render(stats){
 async function toggleFollow(){
  const button=$("profileFollowBtn");if(!button||!user||!profile)return;button.disabled=true;
  try{
-  if(following){
+  if(following||followPending){
    const r=await db.from("follows").delete().eq("follower_id",user.id).eq("following_id",profile.id);
-   if(r.error)throw r.error;following=false;
+   if(r.error)throw r.error;following=false;followPending=false;
   }else{
-   const r=await db.from("follows").insert({follower_id:user.id,following_id:profile.id});
-   if(r.error)throw r.error;following=true;
+   const r=await db.from("follows").insert({follower_id:user.id,following_id:profile.id,status:"accepted"});
+   if(r.error)throw r.error;
+   const check=await db.from("follows").select("status").eq("follower_id",user.id).eq("following_id",profile.id).maybeSingle();
+   if(check.error)throw check.error;
+   following=check.data?.status==="accepted";followPending=check.data?.status==="pending";
   }
-  button.textContent=following?"A seguir":"Seguir";
+  button.textContent=following?"A seguir":followPending?"Pedido enviado":"Seguir";
   const count=$("profileContent").querySelector(".vh-profile-stats div:first-child strong");
-  if(count)count.textContent=String(Math.max(0,Number(count.textContent)+(following?1:-1)));
+  if(count&&following)count.textContent=String(Number(count.textContent)+1);
+  if(count&&!following&&!followPending)count.textContent=String(Math.max(0,Number(count.textContent)-1));
  }catch(error){
   button.textContent="Tentar novamente";console.warn("Seguir perfil:",error.message);
  }finally{button.disabled=false;}
 }
 document.addEventListener("click",async event=>{
+ const accept=event.target.closest("[data-follow-accept]");
+ const reject=event.target.closest("[data-follow-reject]");
+ if(accept||reject){
+  const button=accept||reject,id=button.dataset.followAccept||button.dataset.followReject;
+  button.disabled=true;
+  try{
+   const result=accept
+    ?await db.from("follows").update({status:"accepted"}).eq("id",id).eq("following_id",user.id).eq("status","pending")
+    :await db.from("follows").delete().eq("id",id).eq("following_id",user.id).eq("status","pending");
+   if(result.error)throw result.error;
+   await load();
+  }catch(error){button.disabled=false;window.alert(error.message||"Não foi possível atualizar o pedido.");}
+  return;
+ }
  const dots=event.target.closest("[data-profile-menu]");
  if(dots){
   event.preventDefault();event.stopPropagation();
