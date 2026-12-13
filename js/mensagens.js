@@ -2,7 +2,7 @@
 "use strict";
 const db=window.vibeSupabase;
 let user=null,selected=null,people=[],sending=false,lastMessageAt=new Map();
-let realtimeChannel=null;
+let realtimeChannel=null,typingChannel=null,typingTarget=null,typingTimer=null;
 const $=id=>document.getElementById(id);
 function vhBadgeMarkup(value,avatar=false){
  const badge=value==="blue"||value==="purple"?value:"";
@@ -120,7 +120,7 @@ function displayMessage(m,sharedPosts,sharedCreators){
   else if(url&&m.media_type==="image")media='<a href="'+esc(url)+'" target="_blank" rel="noopener"><img src="'+esc(url)+'" alt="Imagem anexada" loading="lazy"></a>';
   else media='<span class="muted">Anexo indisponível.</span>';
  }
- return '<article class="bubble '+(mine?"me":"")+'">'+(body?'<div class="message-text">'+linkifyText(body)+'</div>':"")+(media?'<div class="message-attachment">'+media+'</div>':"")+'<time>'+esc(stamp(m.created_at))+'</time></article>';
+ return '<article class="bubble '+(mine?"me":"")+'">'+(body?'<div class="message-text">'+linkifyText(body)+'</div>':"")+(media?'<div class="message-attachment">'+media+'</div>':"")+'<time>'+esc(stamp(m.created_at))+(mine&&m.read_at?' · Lida':'')+'</time></article>';
 }
 async function loadChat(){
  if(!selected)return;
@@ -129,6 +129,13 @@ async function loadChat(){
  $("chatMessages").innerHTML='<div class="chat-empty">A carregar mensagens…</div>';
  const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:false}).limit(100);
  if(error){$("chatMessages").innerHTML='<div class="chat-empty">Não foi possível abrir esta conversa. '+esc(error.message)+'</div>';return;}
+ const incomingUnread=(data||[]).filter(m=>String(m.sender_id)===String(selected.id)&&String(m.receiver_id)===String(user.id)&&!m.read_at).map(m=>m.id);
+ if(incomingUnread.length){
+  const readAt=new Date().toISOString();
+  const marked=await db.from("messages").update({read_at:readAt}).in("id",incomingUnread).eq("receiver_id",user.id);
+  if(!marked.error)(data||[]).forEach(m=>{if(incomingUnread.includes(m.id))m.read_at=readAt;});
+  else console.warn("Recibos de leitura:",marked.error.message);
+ }
  const orderedData=(data||[]).slice().reverse();
  const sharedIds=[...new Set(orderedData.map(message=>{
   const match=String(message.content||"").match(/^__VIBEHUB_POST__(.+)$/);
@@ -252,6 +259,32 @@ $("messageForm").addEventListener("submit",async e=>{
   $("sendButton").textContent="Enviar";
  }
 });
+async function setupTyping(){
+ const target=selected?String(selected.id):null;
+ if(!target||!user||!db)return;
+ if(typingTarget===target&&typingChannel)return;
+ if(typingChannel){await db.removeChannel(typingChannel);typingChannel=null;}
+ typingTarget=target;
+ const pair=[String(user.id),target].sort().join("-");
+ typingChannel=db.channel("vh-typing-"+pair,{config:{presence:{key:String(user.id)}}})
+  .on("presence",{event:"sync"},()=>{
+   if(!typingChannel||!selected||String(selected.id)!==target)return;
+   const state=typingChannel.presenceState();
+   const otherTyping=Object.entries(state).some(([key,values])=>key!==String(user.id)&&(values||[]).some(v=>v.typing===true));
+   notice(otherTyping?name(selected)+" está a escrever…":"");
+  })
+  .subscribe(async status=>{
+   if(status==="SUBSCRIBED"&&typingChannel)await typingChannel.track({typing:false});
+  });
+}
+function sendTypingPresence(){
+ if(!typingChannel||!selected)return;
+ typingChannel.track({typing:true}).catch(()=>{});
+ clearTimeout(typingTimer);
+ typingTimer=setTimeout(()=>{if(typingChannel)typingChannel.track({typing:false}).catch(()=>{});},1600);
+}
+$("messageInput")?.addEventListener("input",sendTypingPresence);
+
 function setupRealtime(){
  if(!db||!user||realtimeChannel)return;
  const userId=String(user.id);
@@ -288,6 +321,7 @@ async function init(){
    $("chatWindow").hidden=false;
    $("chatLayout").classList.add("chat-open");
    await loadChat();
+   await setupTyping();
   }
  }else{
   await loadPeople();
