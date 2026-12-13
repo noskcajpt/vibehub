@@ -973,16 +973,18 @@ async function carregarCriadores(){
       supabaseClient.from("profiles")
         .select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at,verification_badge")
         .limit(150),
-      supabaseClient.from("follows").select("following_id")
+      supabaseClient.from("follows").select("follower_id,following_id,status")
     ]);
     if(profilesRes.error)throw profilesRes.error;
     if(followsRes.error)throw followsRes.error;
     const followerCounts={};
-    (followsRes.data||[]).forEach(row=>{
+    (followsRes.data||[]).filter(row=>row.status==="accepted").forEach(row=>{
       const id=String(row.following_id||"");
       if(id)followerCounts[id]=(followerCounts[id]||0)+1;
     });
-    const followedIds=new Set((followsRes.data||[]).filter(row=>String(row.follower_id)===String(currentUser?.id)).map(row=>String(row.following_id)));
+    const followedIds=new Set((followsRes.data||[])
+      .filter(row=>String(row.follower_id)===String(currentUser?.id) && (row.status==="accepted"||row.status==="pending"))
+      .map(row=>String(row.following_id)));
     creators=(profilesRes.data||[]).map(profile=>({
       ...profile,
       followerCount:followerCounts[String(profile.id)]||0,
@@ -1009,7 +1011,7 @@ function renderExplore(){
     .filter(c=>!c.isFollowed)
     .filter(c=>!query || `${c.display_name||c.name||""} ${c.username||""}`.toLowerCase().includes(query))
     .sort((a,b)=>Number(b.followerCount||0)-Number(a.followerCount||0))
-    .slice(0,3);
+    .slice(0,9);
 
   const profileCards=topCreators.map((c,index)=>{
     const name=c.display_name||c.name||c.username||"Utilizador";
@@ -1035,7 +1037,7 @@ function renderExplore(){
 
   grid.innerHTML=`
     <section class="vh-explore-section vh-explore-people">
-      <div class="vh-explore-heading"><h2>Sugestões para seguir</h2><span>Top 3</span></div>
+      <div class="vh-explore-heading"><h2>Sugestões para seguir</h2><span>Top 9 · Mais seguidores</span></div>
       <div class="vh-explore-profile-row">${profileCards||'<div class="vh-explore-empty">Ainda não há perfis suficientes.</div>'}</div>
     </section>
     <section class="vh-explore-section vh-explore-popular">
