@@ -17,8 +17,10 @@
 <form id="profileForm">
 <div class="vh-profile-edit-file"><span class="vh-profile-field-label">Foto de perfil</span><label class="vh-profile-file-picker" for="avatarFile">＋ Escolher imagem</label><input id="avatarFile" type="file" accept="image/*"><div class="vh-profile-edit-preview"><img id="avatarPreview" alt="Pré-visualização da foto" hidden><span id="avatarFileName">Nenhuma imagem selecionada</span></div></div>
 <label>Nome<input id="displayName" maxlength="60" required></label>
-<label>Username<input id="username" maxlength="30" placeholder="ex.: jackson"></label>
+<p class="vh-profile-field-label">Para alterar o @utilizador, usa Definições → Alterar nome de utilizador. A alteração tem um limite de 30 dias.</p>
 <label>Bio<textarea id="bio" maxlength="500" rows="4"></textarea></label>
+<div class="vh-profile-edit-file"><span class="vh-profile-field-label">Imagem de capa</span><label class="vh-profile-file-picker" for="coverFile">＋ Escolher capa</label><input id="coverFile" type="file" accept="image/*"><div class="vh-profile-edit-preview"><img id="coverPreview" alt="Pré-visualização da capa" hidden><span id="coverFileName">Nenhuma capa selecionada</span></div></div>
+<label>Site ou link externo<input id="websiteUrl" type="url" maxlength="300" placeholder="https://..."></label>
 <p id="profileMessage" role="status"></p>
 <button class="vh-profile-primary" type="submit">Guardar alterações</button>
 </form>
