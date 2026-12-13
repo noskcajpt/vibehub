@@ -181,6 +181,12 @@ function linkifyPostText(value){
 }
 
 
+function vhBadgeMarkup(value,avatar=false){
+ const badge=value==="blue"||value==="purple"?value:"";
+ if(!badge)return "";
+ const label=badge==="blue"?"Conta verificada":"Conta com distinção especial";
+ return '<span class="vh-verification-badge vh-badge-'+badge+(avatar?' vh-verification-badge-avatar':'')+'" role="img" aria-label="'+label+'" title="'+label+'">✓</span>';
+}
 function initials(name){
   const text=(name||"V").trim();
   return text.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase() || "V";
@@ -439,7 +445,7 @@ async function shareHTML(post){
     if(b.error)throw b.error;
     const ids=[...new Set([...(a.data||[]).map(x=>x.following_id),...(b.data||[]).map(x=>x.follower_id)])].filter(id=>String(id)!==String(currentUser.id));
     if(ids.length){
-      const r=await supabaseClient.from("profiles").select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at").in("id",ids);
+      const r=await supabaseClient.from("profiles").select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at,verification_badge").in("id",ids);
       if(r.error)throw r.error;
       people=r.data||[];
     }
@@ -634,7 +640,7 @@ function renderPost(post){
   const age=createdAt && !Number.isNaN(createdAt.getTime()) ? Math.max(0,Date.now()-createdAt.getTime()) : 0;
   const timeLabel=!createdAt || Number.isNaN(createdAt.getTime()) ? "" : age<60000 ? "agora" : age<3600000 ? Math.floor(age/60000)+" min" : age<86400000 ? Math.floor(age/3600000)+" h" : Math.floor(age/86400000)+" d";
   const isOwnPost=!!currentUser&&String(post.creator_id)===String(currentUser.id);
-  const creatorHead=`<div class="post-head creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')"><div class="avatar">${avatar}</div><div class="creator-meta"><div class="creator-name">${esc(post.creatorName||"Criador")}</div><div class="creator-handle">${esc(post.creatorUsername?"@"+post.creatorUsername.replace(/^@/,""):"")}${timeLabel ? " · "+timeLabel : ""}</div></div></div>${isOwnPost?'<button class="manage-dots post-owner-dots" type="button" onclick="event.stopPropagation();toggleManageMenu(this);return false;" aria-label="Opções da publicação" title="Opções">⋯</button><div class="manage-menu post-owner-menu"><button type="button" onclick="event.stopPropagation();editPost(\''+esc(post.id)+'\')">Editar</button><button type="button" class="danger" onclick="event.stopPropagation();deletePost(\''+esc(post.id)+'\')">Eliminar</button></div>':''}`;
+  const creatorHead=`<div class="post-head creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')"><div class="avatar">${avatar}${vhBadgeMarkup(post.verification_badge,true)}</div><div class="creator-meta"><div class="creator-name">${esc(post.creatorName||"Criador")}${vhBadgeMarkup(post.verification_badge)}</div><div class="creator-handle">${esc(post.creatorUsername?"@"+post.creatorUsername.replace(/^@/,""):"")}${timeLabel ? " · "+timeLabel : ""}</div></div></div>${isOwnPost?'<button class="manage-dots post-owner-dots" type="button" onclick="event.stopPropagation();toggleManageMenu(this);return false;" aria-label="Opções da publicação" title="Opções">⋯</button><div class="manage-menu post-owner-menu"><button type="button" onclick="event.stopPropagation();editPost(\''+esc(post.id)+'\')">Editar</button><button type="button" class="danger" onclick="event.stopPropagation();deletePost(\''+esc(post.id)+'\')">Eliminar</button></div>':''}`;
   let media="";
   const titleOverlay = post.title ? `<div class="post-title-overlay">${linkifyPostText(post.title)}</div>` : "";
 
@@ -776,7 +782,7 @@ async function carregarPosts(){
     const creatorIds=[...new Set(postRows.map(p=>p.creator_id).filter(Boolean))];
     let creatorProfiles=[];
     if(creatorIds.length){
-      const profileResult=await supabaseClient.from("profiles").select("id,display_name,name,username,avatar_url").in("id",creatorIds);
+      const profileResult=await supabaseClient.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").in("id",creatorIds);
       if(profileResult.error) console.warn("Perfis dos criadores não carregados:",profileResult.error.message);
       else creatorProfiles=profileResult.data||[];
     }
@@ -788,6 +794,7 @@ async function carregarPosts(){
         creatorName:profile.display_name || profile.name || p.creator_name || p.name || p.display_name || "Criador",
         creatorUsername:profile.username || p.creator_username || p.username || "",
         avatar_url:profile.avatar_url || p.avatar_url || p.creator_avatar_url || "",
+        verification_badge:profile.verification_badge || "none",
         likeCount:Number(p.like_count ?? p.likes ?? 0),
         commentCount:Number(p.comment_count ?? p.comments_count ?? 0),
         displayMediaUrl:(p.access_type==="premium" || p.access_type==="exclusive") ? null : p.media_url,
@@ -925,7 +932,7 @@ async function carregarCriadores(){
   try{
     const [profilesRes,followsRes]=await Promise.all([
       supabaseClient.from("profiles")
-        .select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at")
+        .select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at,verification_badge")
         .limit(150),
       supabaseClient.from("follows").select("following_id")
     ]);
@@ -965,8 +972,8 @@ function renderExplore(){
     const name=c.display_name||c.name||c.username||"Utilizador";
     const avatar=c.avatar_url ? `<img src="${esc(c.avatar_url)}" alt="">` : initials(name);
     return `<button class="vh-explore-profile" type="button" onclick="openCreator('${esc(c.id)}')" aria-label="Abrir perfil de ${esc(name)}">
-      <span class="vh-explore-profile-avatar">${avatar}</span>
-      <span class="vh-explore-profile-name">${esc(name)}</span>
+      <span class="vh-explore-profile-avatar">${avatar}${vhBadgeMarkup(c.verification_badge,true)}</span>
+      <span class="vh-explore-profile-name">${esc(name)}${vhBadgeMarkup(c.verification_badge)}</span>
       <span class="vh-explore-profile-count">${Number(c.followerCount||0).toLocaleString("pt-PT")} seguidores</span>
     </button>`;
   }).join("");
@@ -1199,9 +1206,9 @@ function profileHTML(){
       <button class="close" onclick="closeModal()">×</button>
     </div>
     <div class="profile-info">
-      <div class="profile-big-avatar">${avatar}</div>
+      <div class="profile-big-avatar">${avatar}${vhBadgeMarkup(p.verification_badge,true)}</div>
       <div class="profile-edit-row">
-        <h3 class="profile-name-small" style="margin:0">${esc(name)}</h3>
+        <h3 class="profile-name-small" style="margin:0">${esc(name)}${vhBadgeMarkup(p.verification_badge)}</h3>
         <button class="edit-profile-icon" onclick="openEditProfile()" aria-label="Editar perfil" title="Editar perfil">
           <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
         </button>
@@ -1535,7 +1542,7 @@ async function carregarPerfil(user){
   try{
     const {data,error}=await supabaseClient
       .from("profiles")
-      .select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at")
+      .select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at,verification_badge")
       .eq("id",user.id)
       .maybeSingle();
 
@@ -1565,7 +1572,7 @@ async function carregarPerfil(user){
     const inserted=await supabaseClient
       .from("profiles")
       .insert(newProfile)
-      .select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at")
+      .select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at,verification_badge")
       .single();
 
     if(inserted.error){
@@ -1753,7 +1760,7 @@ const file=document.getElementById("editAvatarFile")?.files?.[0];
       if(data?.publicUrl)payload.avatar_url=data.publicUrl;
     }
 
-    let result=await supabaseClient.from("profiles").update(payload).eq("id",currentUser.id).select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at").single();
+    let result=await supabaseClient.from("profiles").update(payload).eq("id",currentUser.id).select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at,verification_badge").single();
     if(result.error){msg.textContent=result.error.message;msg.className="msg error";return;}
 
     currentProfile=result.data;
@@ -2177,7 +2184,7 @@ async function openComments(postId){
     let profilesById={};
     if(userIds.length){
       const profileResult=await supabaseClient.from("profiles")
-        .select("id,display_name,name,username,avatar_url")
+        .select("id,display_name,name,username,avatar_url,verification_badge")
         .in("id",userIds);
       if(!profileResult.error){
         profilesById=Object.fromEntries((profileResult.data||[]).map(p=>[String(p.id),p]));
@@ -2197,11 +2204,11 @@ async function openComments(postId){
         : "";
       return `
         <article class="comment-item">
-          <div class="comment-avatar comment-author-avatar" ${authorAction}>${avatar}</div>
+          <div class="comment-avatar comment-author-avatar" ${authorAction}>${avatar}${vhBadgeMarkup(author.verification_badge,true)}</div>
           <div class="comment-body">
             <div class="comment-bubble">
               <div class="comment-author-line" ${authorAction}>
-                <strong>${esc(name)}</strong>
+                <strong>${esc(name)}${vhBadgeMarkup(author.verification_badge)}</strong>
                 ${username? `<span>${esc(username)}</span>`:""}
               </div>
               <p>${esc(c.content||c.text||"")}</p>
@@ -2474,7 +2481,7 @@ async function toggleFollowProfile(id){
 async function startChatFromProfile(id){
   if(!currentUser){openModal("login");return;}
   let p=creators.find(x=>String(x.id)===String(id));
-  if(!p&&supabaseClient){const {data}=await supabaseClient.from("profiles").select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at").eq("id",id).maybeSingle();p=data;}
+  if(!p&&supabaseClient){const {data}=await supabaseClient.from("profiles").select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at,verification_badge").eq("id",id).maybeSingle();p=data;}
   if(!p){showToast("Utilizador não encontrado.");return;}
   closeModal();
   selectedChatUser=p;
@@ -2565,7 +2572,7 @@ async function carregarPessoasOnline(){
 
     const {data:profiles,error:profileError}=await supabaseClient
       .from("profiles")
-      .select("id,display_name,name,username,avatar_url,status_note,is_online")
+      .select("id,display_name,name,username,avatar_url,verification_badge,status_note,is_online")
       .in("id",ids);
 
     if(profileError){
@@ -2600,7 +2607,7 @@ async function carregarPessoasOnline(){
             <div class="avatar">${avatar}</div>
             <span class="online-dot"></span>
           </div>
-          <span class="online-name">${esc(name)}</span>
+          <span class="online-name">${esc(name)}${vhBadgeMarkup(p.verification_badge)}</span>
         </div>
       `;
     }).join("");
@@ -2614,7 +2621,7 @@ async function abrirChatPorId(id){
   try{
     const {data,error}=await supabaseClient
       .from("profiles")
-      .select("id,display_name,name,username,avatar_url")
+      .select("id,display_name,name,username,avatar_url,verification_badge")
       .eq("id",id)
       .maybeSingle();
     if(error || !data){
@@ -3005,7 +3012,7 @@ async function carregarStories(){
     if(ids.length){
       const result=await supabaseClient
         .from("profiles")
-        .select("id,display_name,name,username,avatar_url")
+        .select("id,display_name,name,username,avatar_url,verification_badge")
         .in("id",ids);
       if(result.error)throw result.error;
       profiles=result.data||[];
