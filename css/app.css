@@ -2879,3 +2879,33 @@ body[data-page="home"] #feed .post-card-head .creator-handle{font-size:12px!impo
 .chat-person-name .vh-verification-badge::after{inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;transform:translate(-50%,-55%)!important}
 
 .avatar,.vh-profile-avatar,.vh-single-avatar,.vh-liked-avatar,.vh-explore-profile-avatar,.comment-avatar{overflow:visible}
+
+
+/* VIBEHUB — selos de verificação inspirados no selo ondulado da referência. */
+.vh-verification-badge{
+  clip-path:polygon(
+    50% 0%,58% 3%,64% 9%,73% 7%,80% 11%,84% 19%,
+    92% 23%,96% 31%,93% 40%,100% 50%,93% 60%,
+    96% 69%,92% 77%,84% 81%,80% 89%,73% 93%,
+    64% 91%,58% 97%,50% 100%,42% 97%,36% 91%,
+    27% 93%,20% 89%,16% 81%,8% 77%,4% 69%,
+    7% 60%,0% 50%,7% 40%,4% 31%,8% 23%,
+    16% 19%,20% 11%,27% 7%,36% 9%,42% 3%
+  )!important;
+  border:0!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -2px 3px rgba(0,0,0,.24)!important;
+}
+.vh-verification-badge.vh-badge-blue{
+  background:linear-gradient(145deg,#d9efff 0%,#5ca9f5 20%,#176fd0 55%,#0b4b9b 100%)!important;
+}
+.vh-verification-badge.vh-badge-blue::after{
+  color:#e7edf5!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.38);
+}
+.vh-verification-badge.vh-badge-purple{
+  background:linear-gradient(145deg,#fff3a6 0%,#f6d64a 24%,#d99a00 62%,#8d5100 100%)!important;
+}
+.vh-verification-badge.vh-badge-purple::after{
+  color:#ffdf52!important;
+  text-shadow:0 1px 1px rgba(89,48,0,.65);
+}
