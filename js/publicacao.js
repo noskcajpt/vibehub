@@ -60,7 +60,7 @@ function render(){
 }
 function commentsMarkup(){
  if(!comments.length)return '<div class="vh-single-empty-comments">Ainda não há comentários. Sê o primeiro a comentar.</div>';
- return comments.map(c=>'<article class="vh-single-comment"><button class="vh-single-comment-avatar" type="button" data-profile="'+esc(c.user_id||"")+'">'+(c.author?avatarOf(c.author):esc(initials(c.authorName)))+'</button><div class="vh-single-comment-body"><div class="vh-single-comment-bubble"><button type="button" class="vh-single-comment-name" data-profile="'+esc(c.user_id||"")+'">'+esc(c.authorName||"Utilizador")+'</button><p>'+esc(c.content||c.text||"")+'</p></div><small>'+esc(timeOf(c.created_at))+'</small></div></article>').join("");
+ return comments.map(c=>'<article class="vh-single-comment"><button class="vh-single-comment-avatar" type="button" data-profile="'+esc(c.user_id||"")+'">'+(c.author?avatarOf(c.author):esc(initials(c.authorName)))+vhBadgeMarkup(c.author?.verification_badge,true)+'</button><div class="vh-single-comment-body"><div class="vh-single-comment-bubble"><button type="button" class="vh-single-comment-name" data-profile="'+esc(c.user_id||"")+'">'+esc(c.authorName||"Utilizador")+'</button><p>'+esc(c.content||c.text||"")+'</p></div><small>'+esc(timeOf(c.created_at))+'</small></div></article>').join("");
 }
 async function loadComments(){
  const {data,error}=await db.from("comments").select("*").eq("post_id",postId).order("created_at",{ascending:true});
