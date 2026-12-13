@@ -1091,7 +1091,7 @@ function rememberAccountEmail(email){
   if(!clean||!clean.includes("@"))return;
   try{
     const profile=currentProfile||{};
-    const entry={email:clean,name:profile.display_name||profile.name||profile.username||userNameFromEmail(clean),avatar_url:profile.avatar_url||""};
+    const entry={email:clean,name:profile.display_name||profile.name||profile.username||userNameFromEmail(clean),avatar_url:profile.avatar_url||"",verification_badge:profile.verification_badge||"none"};
     const accounts=getRememberedAccounts().filter(x=>(typeof x==="string"?x:x.email).toLowerCase()!==clean);
     accounts.unshift(entry);
     localStorage.setItem("vh_recent_accounts",JSON.stringify(accounts.slice(0,5)));
@@ -3041,6 +3041,7 @@ async function carregarStories(){
         creatorName:profile.display_name||profile.name||profile.username||"Utilizador",
         username:profile.username||"",
         avatar_url:profile.avatar_url||"",
+        verification_badge:profile.verification_badge||"none",
         verification_badge:profile.verification_badge||"none",
         verification_badge:profile.verification_badge||"none",
         likeCount:stats.count,
