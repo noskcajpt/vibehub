@@ -3042,8 +3042,6 @@ async function carregarStories(){
         username:profile.username||"",
         avatar_url:profile.avatar_url||"",
         verification_badge:profile.verification_badge||"none",
-        verification_badge:profile.verification_badge||"none",
-        verification_badge:profile.verification_badge||"none",
         likeCount:stats.count,
         likedByMe:stats.likedByMe
       };
@@ -3064,7 +3062,7 @@ function renderStories(){
   const ownProfile=currentProfile||{};
   const ownName=ownProfile.display_name||ownProfile.name||ownProfile.username||"O teu story";
   const ownAvatar=ownProfile.avatar_url?'<img src="'+esc(ownProfile.avatar_url)+'" alt="">':esc(initials(ownName));
-  const ownButton='<button class="story-item story-add" type="button" onclick="openCreateStory()" aria-label="Adicionar Story"><span class="story-ring"><span class="story-avatar">'+ownAvatar+'</span><span class="story-plus">+</span></span><span class="story-name">O teu story</span></button>';
+  const ownButton='<button class="story-item story-add" type="button" onclick="openCreateStory()" aria-label="Adicionar Story"><span class="story-ring"><span class="story-avatar">'+ownAvatar+vhBadgeMarkup(ownProfile.verification_badge,true)+'</span><span class="story-plus">+</span></span><span class="story-name">O teu story'+vhBadgeMarkup(ownProfile.verification_badge)+'</span></button>';
   const people=[...groups.entries()].filter(([id])=>id!==String(currentUser.id)).map(([id,items])=>({id,items,first:items[0]}));
   const ownStories=groups.get(String(currentUser.id));
   const ownUnseen=(ownStories||[]).some(item=>!viewed.has(String(item.id)));
