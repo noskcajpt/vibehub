@@ -14,8 +14,8 @@ const avatarMarkup=p=>p?.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':e
 function postCard(post){
  const media=post.media_url?(post.media_type==="video"?'<video src="'+esc(post.media_url)+'" muted playsinline preload="metadata"></video>':'<img src="'+esc(post.media_url)+'" alt="">'):'<div class="vh-profile-text-post">'+esc(post.description||post.title||"Publicação")+'</div>';
  const title=post.media_url?(post.title||post.description||""):"";
- const menu=own?'<button class="vh-profile-post-dots" type="button" data-profile-menu="'+esc(post.id)+'" aria-label="Opções da publicação" aria-expanded="false">⋯</button><div class="vh-profile-post-menu" data-profile-menu-box="'+esc(post.id)+'" hidden><button type="button" data-profile-edit="'+esc(post.id)+'">Editar</button><button type="button" class="danger" data-profile-delete="'+esc(post.id)+'">Eliminar</button></div>':"";
- return '<div class="vh-profile-post-item">'+menu+'<a class="vh-profile-post-link" data-post-id="'+esc(post.id)+'" href="publicacao.html?id='+encodeURIComponent(post.id)+'" aria-label="Abrir publicação"><article class="vh-profile-post">'+media+(title?'<span class="vh-profile-post-title">'+esc(title)+'</span>':'')+'</article></a></div>';
+ const menu=own&&String(post.creator_id)===String(user?.id)?'<button class="vh-profile-post-dots" type="button" data-profile-menu="'+esc(post.id)+'" aria-label="Opções da publicação" aria-expanded="false">⋯</button><div class="vh-profile-post-menu" data-profile-menu-box="'+esc(post.id)+'" hidden><button type="button" data-profile-edit="'+esc(post.id)+'">Editar</button><button type="button" class="danger" data-profile-delete="'+esc(post.id)+'">Eliminar</button></div>':"";
+ return '<div class="vh-profile-post-item">'+(post.isRepost?'<span class="vh-repost-label">Repostado</span>':'')+menu+'<a class="vh-profile-post-link" data-post-id="'+esc(post.id)+'" href="publicacao.html?id='+encodeURIComponent(post.id)+'" aria-label="Abrir publicação"><article class="vh-profile-post">'+media+(title?'<span class="vh-profile-post-title">'+esc(title)+'</span>':'')+'</article></a></div>';
 }
 async function load(){
  const container=$("profileContent");
@@ -39,13 +39,23 @@ async function load(){
   if(!result.data){container.innerHTML='<div class="vh-profile-empty">Este perfil não está disponível.</div>';return;}
   profile=result.data;
   own=!!user&&String(profile.id)===String(user.id);
-  const [followersRes,followingRes,postsRes,followState]=await Promise.all([
+  const [followersRes,followingRes,postsRes,followState,repostsRes]=await Promise.all([
    db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",targetId).eq("status","accepted"),
    db.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",targetId).eq("status","accepted"),
    profileOnly?Promise.resolve({data:[]}):db.from("posts").select("*").eq("creator_id",targetId).order("created_at",{ascending:false}),
-   (!user||own)?Promise.resolve({data:null}):db.from("follows").select("id,status").eq("follower_id",user.id).eq("following_id",targetId).maybeSingle()
+   (!user||own)?Promise.resolve({data:null}):db.from("follows").select("id,status").eq("follower_id",user.id).eq("following_id",targetId).maybeSingle(),
+   (profileOnly||!own)?Promise.resolve({data:[]}):db.from("post_reposts").select("post_id,created_at").eq("user_id",targetId).order("created_at",{ascending:false})
   ]);
   profilePosts=postsRes.data||[];
+  const ownPostIds=new Set(profilePosts.map(x=>String(x.id)));
+  const repostIds=(repostsRes.data||[]).map(x=>x.post_id).filter(id=>!ownPostIds.has(String(id)));
+  if(repostIds.length){
+   const reposted=await db.from("posts").select("*").in("id",repostIds);
+   if(reposted.error)throw reposted.error;
+   const byId=new Map((reposted.data||[]).map(x=>[String(x.id),x]));
+   const repostRows=(repostsRes.data||[]).map(x=>byId.get(String(x.post_id))).filter(Boolean).map(x=>({...x,isRepost:true}));
+   profilePosts=[...profilePosts,...repostRows];
+  }
   const postIds=profilePosts.map(p=>p.id).filter(Boolean);let likes=0;
   if(postIds.length){const lr=await db.from("likes").select("id",{count:"exact",head:true}).in("post_id",postIds);likes=lr.count||0;}
   following=followState.data?.status==="accepted";followPending=followState.data?.status==="pending";
