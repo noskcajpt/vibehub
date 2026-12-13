@@ -1075,15 +1075,18 @@ function modalBackdrop(event){
 function getRememberedAccounts(){
   try{
     const saved=JSON.parse(localStorage.getItem("vh_recent_accounts")||"[]");
-    return Array.isArray(saved)?saved.filter(x=>typeof x==="string"&&x.includes("@")).slice(0,5):[];
+    return Array.isArray(saved)?saved.filter(x=>typeof x==="string"?x.includes("@"):x&&typeof x.email==="string"&&x.email.includes("@")).slice(0,5):[];
   }catch(e){return [];}
 }
+function userNameFromEmail(email){return String(email||"").split("@")[0].replace(/[._-]+/g," ").replace(/\b\w/g,c=>c.toUpperCase())||"Utilizador";}
 function rememberAccountEmail(email){
   const clean=String(email||"").trim().toLowerCase();
   if(!clean||!clean.includes("@"))return;
   try{
-    const accounts=getRememberedAccounts().filter(x=>x.toLowerCase()!==clean);
-    accounts.unshift(clean);
+    const profile=currentProfile||{};
+    const entry={email:clean,name:profile.display_name||profile.name||profile.username||userNameFromEmail(clean),avatar_url:profile.avatar_url||""};
+    const accounts=getRememberedAccounts().filter(x=>(typeof x==="string"?x:x.email).toLowerCase()!==clean);
+    accounts.unshift(entry);
     localStorage.setItem("vh_recent_accounts",JSON.stringify(accounts.slice(0,5)));
   }catch(e){console.warn("Não foi possível guardar a lista de contas.");}
 }
@@ -2948,9 +2951,9 @@ async function completeLogin(user){
  creators=[];
  currentProfile=null;
  currentUser=user;
- rememberAccountEmail(user?.email);
  try{await supabaseClient.rpc("vh_log_security_event",{p_event_type:"login"});}catch(e){}
  await carregarPerfil(currentUser);
+ rememberAccountEmail(user?.email);
  mostrarUtilizador(currentUser);
  iniciarPresenca();
  closeModal();
