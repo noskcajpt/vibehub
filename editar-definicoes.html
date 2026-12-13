@@ -7,6 +7,24 @@
 <div class="wrap">
 <main class="content"><div class="settings-back"><a href="definicoes.html" aria-label="Voltar">‹</a></div><h1 class="title">Editar definições</h1>
 <section class="panel"><h2>Alterar e-mail</h2><form id="emailForm" class="form-grid" hidden style="display:none!important"><div><label for="newEmail">Novo endereço de email</label><input id="newEmail" class="field" type="email" autocomplete="email" required></div><button class="btn primary" type="submit">Pedir alteração de email</button><p id="emailMessage" class="notice" role="status"></p></form></section>
+<section class="panel">
+<h2>Privacidade e interações</h2>
+<form id="socialSettingsForm" class="form-grid">
+<label style="display:flex;align-items:center;gap:10px"><input id="privacyMode" type="checkbox"> Conta privada (novos seguidores precisam da tua aprovação)</label>
+<div><label for="dmPermission">Quem pode enviar mensagens</label><select id="dmPermission" class="field"><option value="everyone">Todos</option><option value="following">Apenas quem sigo</option><option value="nobody">Ninguém</option></select></div>
+<div><label for="commentPermission">Quem pode comentar</label><select id="commentPermission" class="field"><option value="everyone">Todos</option><option value="followers">Apenas seguidores</option><option value="nobody">Desativado</option></select></div>
+<h3>Notificações</h3>
+<label style="display:flex;align-items:center;gap:10px"><input id="notify_likes" type="checkbox" checked> Gostos</label>
+<label style="display:flex;align-items:center;gap:10px"><input id="notify_comments" type="checkbox" checked> Comentários</label>
+<label style="display:flex;align-items:center;gap:10px"><input id="notify_follows" type="checkbox" checked> Novos seguidores</label>
+<label style="display:flex;align-items:center;gap:10px"><input id="notify_messages" type="checkbox" checked> Mensagens</label>
+<label style="display:flex;align-items:center;gap:10px"><input id="notify_mentions" type="checkbox" checked> Menções</label>
+<button class="btn primary" type="submit">Guardar preferências</button>
+<p id="socialSettingsMessage" class="notice" role="status" aria-live="polite"></p>
+</form>
+</section>
+<section class="panel"><h2>Contas bloqueadas</h2><div id="blockedList" class="form-grid notice">A carregar…</div></section>
+<section class="panel"><h2>Contas silenciadas</h2><div id="mutedList" class="form-grid notice">A carregar…</div></section>
 <section class="panel"><h2>Alterar palavra-passe</h2><form id="passwordForm" class="form-grid" hidden style="display:none!important"><div><label for="newPassword">Nova palavra-passe</label><input id="newPassword" class="field" type="password" minlength="8" autocomplete="new-password" required></div><div><label for="confirmPassword">Confirmar palavra-passe</label><input id="confirmPassword" class="field" type="password" minlength="8" autocomplete="new-password" required></div><button class="btn primary" type="submit">Atualizar palavra-passe</button><p id="settingsMessage" class="notice" role="status"></p></form></section>
 <section class="panel vh-mfa-panel">
   <div class="vh-mfa-heading"><span class="vh-mfa-icon" aria-hidden="true">⌑</span><div><h2>Verificação em dois passos</h2><p>Protege a tua conta com um código temporário.</p></div></div>
@@ -33,5 +51,5 @@
 </main></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase.js"></script><script src="js/navigation.js"></script>
-<script src="js/glass-nav.js?v=20261211-liked-nav"></script><script src="js/definicoes.js?v=20261211-mfa-easy3"></script><script src="js/scroll-boundary.js?v=20261211-conditional-scroll"></script>
+<script src="js/glass-nav.js?v=20261211-liked-nav"></script><script src="js/social-settings.js?v=20261213-social-settings"></script><script src="js/definicoes.js?v=20261211-mfa-easy3"></script><script src="js/scroll-boundary.js?v=20261211-conditional-scroll"></script>
 </body></html>
