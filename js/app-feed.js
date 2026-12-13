@@ -456,7 +456,7 @@ async function shareHTML(post){
     const name=p.display_name||p.name||p.username||"Utilizador";
     const avatar=p.avatar_url?`<img src="${esc(p.avatar_url)}" alt="">`:initials(name);
     const username=p.username?"@"+p.username.replace(/^@/,""):"";
-    return `<div class="share-user" data-share-search="${esc((name+" "+username).toLowerCase())}"><div class="avatar">${avatar}</div><div class="share-user-meta"><div class="share-user-name">${esc(name)}</div><div class="share-user-handle">${esc(username)}</div></div><button class="btn primary share-send" onclick="sendPostToUser('${esc(post.id)}','${esc(p.id)}',this)">Enviar</button></div>`;
+    return `<div class="share-user" data-share-search="${esc((name+" "+username).toLowerCase())}"><div class="avatar">${avatar}${vhBadgeMarkup(p.verification_badge,true)}</div><div class="share-user-meta"><div class="share-user-name">${esc(name)}${vhBadgeMarkup(p.verification_badge)}</div><div class="share-user-handle">${esc(username)}${vhBadgeMarkup(p.verification_badge)}</div></div><button class="btn primary share-send" onclick="sendPostToUser('${esc(post.id)}','${esc(p.id)}',this)">Enviar</button></div>`;
   }).join("") : `<div class="empty">Ainda não tens pessoas seguidas ou seguidores para enviar.</div>`;
   return `
     <div class="share-dialog">
@@ -1213,7 +1213,7 @@ function profileHTML(){
           <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
         </button>
       </div>
-      <p>${username ? "@"+esc(username.replace(/^@/,"")) : ""}</p>
+      <p>${username ? "@"+esc(username.replace(/^@/,""))+vhBadgeMarkup(p.verification_badge) : ""}</p>
     </div>
     <div class="profile-stats">
       <div class="stat"><strong>${stats.likes}</strong><span>Curtidas</span></div>
@@ -1349,8 +1349,8 @@ function creatorHTML(profile){
   return `
     <div class="modal-head"><h2>Perfil</h2><button class="close" onclick="closeModal()">×</button></div>
     <div class="creator-profile-head">
-      <div class="avatar">${avatar}</div>
-      <div style="min-width:0"><h3>${esc(name)}</h3><p>${esc(username)}</p></div>
+      <div class="avatar">${avatar}${vhBadgeMarkup(profile.verification_badge,true)}</div>
+      <div style="min-width:0"><h3>${esc(name)}${vhBadgeMarkup(profile.verification_badge)}</h3><p>${esc(username)}${vhBadgeMarkup(profile.verification_badge)}</p></div>
     </div>
     <div class="creator-profile-description">${esc(profile.bio||"")}</div>
     <div class="profile-stats">
@@ -2415,8 +2415,8 @@ function creatorHTML(profile){
   return `
     <div class="modal-head"><h2>Perfil</h2><button class="close" onclick="closeModal()">×</button></div>
     <div class="creator-profile-head">
-      <div class="avatar">${avatar}</div>
-      <div style="min-width:0"><h3>${esc(name)}</h3><p>${esc(username)}</p></div>
+      <div class="avatar">${avatar}${vhBadgeMarkup(profile.verification_badge,true)}</div>
+      <div style="min-width:0"><h3>${esc(name)}${vhBadgeMarkup(profile.verification_badge)}</h3><p>${esc(username)}${vhBadgeMarkup(profile.verification_badge)}</p></div>
     </div>
     <div class="creator-profile-description">${esc(profile.bio||"")}</div>
     <div class="profile-stats">
@@ -2604,7 +2604,7 @@ async function carregarPessoasOnline(){
         <div class="online-person" onclick="abrirChatPorId('${esc(p.id)}')" title="${esc(name)}">
           <div class="online-avatar-wrap">
             ${note ? `<div class="online-note">${esc(note)}</div>` : ""}
-            <div class="avatar">${avatar}</div>
+            <div class="avatar">${avatar}${vhBadgeMarkup(p.verification_badge,true)}</div>
             <span class="online-dot"></span>
           </div>
           <span class="online-name">${esc(name)}${vhBadgeMarkup(p.verification_badge)}</span>
@@ -2643,7 +2643,7 @@ function selectChatUser(profile){
       ? `<img src="${esc(profile.avatar_url)}" alt="">`
       : initials(name);
     selected.style.display="flex";
-    selected.innerHTML=`<div class="avatar">${avatar}</div><strong>${esc(name)}</strong>`;
+    selected.innerHTML=`<div class="avatar">${avatar}${vhBadgeMarkup(profile.verification_badge,true)}</div><strong>${esc(name)}${vhBadgeMarkup(profile.verification_badge)}</strong>`;
   }
   carregarChat();
 }
@@ -3041,6 +3041,7 @@ async function carregarStories(){
         creatorName:profile.display_name||profile.name||profile.username||"Utilizador",
         username:profile.username||"",
         avatar_url:profile.avatar_url||"",
+        verification_badge:profile.verification_badge||"none",
         likeCount:stats.count,
         likedByMe:stats.likedByMe
       };
@@ -3070,7 +3071,7 @@ function renderStories(){
     const item=group.first;
     const unseen=group.items.some(story=>!viewed.has(String(story.id)));
     const avatar=item.avatar_url?'<img src="'+esc(item.avatar_url)+'" alt="">':esc(initials(item.creatorName));
-    return '<button class="story-item" type="button" onclick="openStoryViewer(\''+esc(group.id)+'\')"><span class="story-ring '+(unseen?'':'story-seen')+'"><span class="story-avatar">'+avatar+'</span></span><span class="story-name">'+esc(item.creatorName)+'</span></button>';
+    return '<button class="story-item" type="button" onclick="openStoryViewer(\''+esc(group.id)+'\')"><span class="story-ring '+(unseen?'':'story-seen')+'"><span class="story-avatar">'+avatar+'</span></span><span class="story-name">'+esc(item.creatorName)+vhBadgeMarkup(item.verification_badge)+'</span></button>';
   }).join("");
 }
 function openCreateStory(){
