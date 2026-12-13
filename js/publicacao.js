@@ -114,6 +114,7 @@ async function load(){
    }
    creator=pr.data||{id:post.creator_id,display_name:"Criador"};
   }
+  if(!creator)creator={display_name:"Criador"};
   await Promise.all([loadComments(),refreshLikes()]);
   render();
  }catch(e){console.error("Publicação:",e);$("singlePost").innerHTML='<div class="vh-single-error">Não foi possível carregar esta publicação. Tenta novamente.</div>';}
