@@ -2111,7 +2111,7 @@ async function openComments(postId){
         : initials(name);
       const authorId=c.user_id||"";
       const authorAction=authorId
-        ? `onclick="location.href='perfil.html?id='+encodeURIComponent(authorId)+'&source=comment'" role="button" tabindex="0" aria-label="Ver perfil de ${esc(name)}"`
+        ? `onclick="location.href='perfil.html?id=${encodeURIComponent(authorId)}&source=comment'" role="button" tabindex="0" aria-label="Ver perfil de ${esc(name)}"`
         : "";
       return `
         <article class="comment-item">
@@ -2609,7 +2609,9 @@ async function carregarChat(){
 
       const rawContent=String(m.content||"");
       /* Se já existe media_url, nunca mostramos URLs como texto. */
-      let text=rawContent
+      // Marcadores internos de anexos nunca devem aparecer como texto da conversa.
+      const isMediaMarker=/^__VIBEHUB_MEDIA__(image|video)$/.test(rawContent.trim());
+      let text=isMediaMarker ? "" : rawContent
         .replace(/^\s*📎\s*$/,"" )
         .trim();
 
