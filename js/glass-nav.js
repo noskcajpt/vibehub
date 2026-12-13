@@ -92,7 +92,7 @@
     '<div class="vh-scroll"><nav class="vh-nav" aria-label="Páginas"><h6>PRINCIPAL</h6>'+main.map(link).join("")+
     '<div class="vh-nav-divider"></div><h6>ATALHOS</h6>'+shortcuts.map(link).join("")+
     '<div class="vh-pill" aria-hidden="true"></div></nav></div>'+
-    '<button class="row vh-account" type="button" data-tip="Perfil" aria-label="Abrir perfil"><span class="ic"><span class="vh-avatar">V</span></span><span class="txt">Perfil</span></button>'+
+
     '<button class="row vh-logout" type="button" data-tip="Mudar de conta"><span class="ic">'+svg("logout")+'</span><span class="txt">Mudar de conta</span></button>';
 
   // Na página inicial, remover por completo a seta antiga de recolher/expandir.
@@ -224,25 +224,6 @@
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshMessageDot();});
     window.setInterval(refreshMessageDot,30000);
   }
-
-  const account=bar.querySelector(".vh-account");
-  const accountAvatar=bar.querySelector(".vh-avatar");
-  const refreshAccountAvatar=async()=>{
-    try{
-      const session=await window.vibeSession?.();
-      if(!session?.user||!db){accountAvatar.textContent="V";return;}
-      const {data}=await db.from("profiles").select("display_name,name,username,avatar_url").eq("id",session.user.id).maybeSingle();
-      const label=data?.display_name||data?.name||data?.username||"V";
-      accountAvatar.innerHTML=data?.avatar_url?'<img src="'+String(data.avatar_url).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" alt="">':String(label).trim().split(/\\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
-    }catch(_){accountAvatar.textContent="V";}
-  };
-  refreshAccountAvatar();
-  window.addEventListener("vh:profile-updated",refreshAccountAvatar);
-  account.addEventListener("click",()=>{
-    // Fecha a navegação antes de abrir o perfil/modal, sem interferir na ação.
-    closeHomeNav();
-    location.href="perfil.html";
-  });
 
   // Qualquer destino escolhido na navegação fecha primeiro o menu da página inicial.
   items.forEach(item=>{
