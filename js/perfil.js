@@ -12,7 +12,8 @@ const initials=name=>String(name||"V").trim().split(/\s+/).slice(0,2).map(x=>x[0
 const displayName=p=>p?.display_name||p?.name||p?.username||"Utilizador";
 const avatarMarkup=p=>p?.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(displayName(p)));
 function postCard(post){
- const media=post.media_url?(post.media_type==="video"?'<video src="'+esc(post.media_url)+'" muted playsinline preload="metadata"></video>':'<img src="'+esc(post.media_url)+'" alt="">'):'<div class="vh-profile-text-post">'+esc(post.description||post.title||"Publicação")+'</div>';
+ const mediaUrl=String(post.media_url||"").startsWith("private:")?(post.displayMediaUrl||""):(post.displayMediaUrl||post.media_url);
+ const media=mediaUrl?(post.media_type==="video"?'<video src="'+esc(mediaUrl)+'" muted playsinline preload="metadata"></video>':'<img src="'+esc(mediaUrl)+'" alt="">'):'<div class="vh-profile-text-post">'+esc(post.description||post.title||"Publicação")+'</div>';
  const title=post.media_url?(post.title||post.description||""):"";
  const menu=own&&String(post.creator_id)===String(user?.id)?'<button class="vh-profile-post-dots" type="button" data-profile-menu="'+esc(post.id)+'" aria-label="Opções da publicação" aria-expanded="false">⋯</button><div class="vh-profile-post-menu" data-profile-menu-box="'+esc(post.id)+'" hidden><button type="button" data-profile-edit="'+esc(post.id)+'">Editar</button><button type="button" class="danger" data-profile-delete="'+esc(post.id)+'">Eliminar</button></div>':"";
  return '<div class="vh-profile-post-item">'+(post.isRepost?'<span class="vh-repost-label">Repostado</span>':'')+menu+'<a class="vh-profile-post-link" data-post-id="'+esc(post.id)+'" href="publicacao.html?id='+encodeURIComponent(post.id)+'" aria-label="Abrir publicação"><article class="vh-profile-post">'+media+(title?'<span class="vh-profile-post-title">'+esc(title)+'</span>':'')+'</article></a></div>';
@@ -57,6 +58,7 @@ async function load(){
    const repostRows=(repostsRes.data||[]).map(x=>byId.get(String(x.post_id))).filter(Boolean).map(x=>({...x,isRepost:true}));
    profilePosts=[...profilePosts,...repostRows];
   }
+  await Promise.all(profilePosts.filter(p=>String(p.media_url||"").startsWith("private:")).map(async post=>{const signed=await db.storage.from("private-media").createSignedUrl(String(post.media_url).slice(8),300);if(!signed.error&&signed.data?.signedUrl)post.displayMediaUrl=signed.data.signedUrl;}));
   const postIds=profilePosts.map(p=>p.id).filter(Boolean);let likes=0;
   if(postIds.length){const lr=await db.from("likes").select("id",{count:"exact",head:true}).in("post_id",postIds);likes=lr.count||0;}
   following=followState.data?.status==="accepted";followPending=followState.data?.status==="pending";
