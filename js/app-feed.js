@@ -1218,8 +1218,7 @@ function profileHTML(){
     </div>
     <div class="profile-menu">
       <button class="btn" onclick="showManagePosts()">Gerir publicação</button>
-      <button class="btn" type="button" onclick="openModal('login')" style="width:100%;margin-top:9px">Mudar de conta</button>
-      <p style="margin:7px 0 0;color:#a9a2b5;font-size:12px;text-align:center">Entra com outra conta sem terminares primeiro a sessão atual.</p>
+      <button class="btn" type="button" onclick="openModal('login')" style="display:block;width:auto;min-width:0;margin:9px auto 0;padding:6px 12px;font-size:12px">Conta →</button>
     </div>
   `;
 }
