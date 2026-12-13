@@ -130,7 +130,7 @@ function abrirVistaPedida(){
     return;
   }
   if(!view)return;
-  if(view==="login"){openModal("login");return;}
+  if(view==="login"){openModal("login");const email=params.get("email");if(email){const field=document.getElementById("loginEmail");if(field)field.value=email;}return;}
   const actions={
     explorar:showExplore,
     mensagens:showChat,
