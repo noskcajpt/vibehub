@@ -2,6 +2,12 @@
 const db=window.vibeSupabase;
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function vhBadgeMarkup(value,avatar=false){
+ const badge=value==="blue"||value==="purple"?value:"";
+ if(!badge)return "";
+ const label=badge==="blue"?"Conta verificada":"Conta com distinção especial";
+ return '<span class="vh-verification-badge vh-badge-'+badge+(avatar?' vh-verification-badge-avatar':'')+'" role="img" aria-label="'+label+'" title="'+label+'">✓</span>';
+}
 const initials=name=>String(name||"V").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"V";
 let user=null,post=null,creator=null,liked=false,likeCount=0,comments=[];
 const postId=new URLSearchParams(location.search).get("id");
@@ -26,7 +32,7 @@ function render(){
  $("singlePost").innerHTML=
   '<article class="vh-single-card">'+
    '<button class="vh-single-creator" id="creatorLink" type="button">'+
-    '<span class="vh-single-avatar">'+avatarOf(creator)+'</span><span class="vh-single-creator-meta"><strong>'+esc(nameOf(creator))+'</strong><small>'+(creator?.username?'@'+esc(String(creator.username).replace(/^@/,"")):'')+' · '+esc(timeOf(post.created_at))+'</small></span><span class="vh-single-more">›</span>'+
+    '<span class="vh-single-avatar">'+avatarOf(creator)+vhBadgeMarkup(creator.verification_badge,true)+'</span><span class="vh-single-creator-meta"><strong>'+esc(nameOf(creator))+vhBadgeMarkup(creator.verification_badge)+'</strong><small>'+(creator?.username?'@'+esc(String(creator.username).replace(/^@/,"")):'')+' · '+esc(timeOf(post.created_at))+'</small></span><span class="vh-single-more">›</span>'+
    '</button>'+
    (title?'<h1 class="vh-single-title">'+esc(title)+'</h1>':'')+
    mediaMarkup()+
@@ -62,7 +68,7 @@ async function loadComments(){
  const rows=data||[];
  const ids=[...new Set(rows.map(c=>c.user_id).filter(Boolean))];
  let byId={};
- if(ids.length){const r=await db.from("profiles").select("id,display_name,name,username,avatar_url").in("id",ids);if(!r.error)byId=Object.fromEntries((r.data||[]).map(x=>[String(x.id),x]));}
+ if(ids.length){const r=await db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").in("id",ids);if(!r.error)byId=Object.fromEntries((r.data||[]).map(x=>[String(x.id),x]));}
  comments=rows.map(c=>({...c,author:byId[String(c.user_id)]||null,authorName:byId[String(c.user_id)]?nameOf(byId[String(c.user_id)]):(c.user_name||c.username||"Utilizador")}));
 }
 async function refreshLikes(){
@@ -100,7 +106,7 @@ async function load(){
   const r=await db.from("posts").select("*").eq("id",postId).maybeSingle();
   if(r.error||!r.data){$("singlePost").innerHTML='<div class="vh-single-error">Esta publicação não está disponível.</div>';return;}
   post=r.data;
-  if(post.creator_id){const pr=await db.from("profiles").select("id,display_name,name,username,avatar_url").eq("id",post.creator_id).maybeSingle();creator=pr.data||{};}
+  if(post.creator_id){const pr=await db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").eq("id",post.creator_id).maybeSingle();creator=pr.data||{};}
   await Promise.all([loadComments(),refreshLikes()]);
   render();
  }catch(e){console.error("Publicação:",e);$("singlePost").innerHTML='<div class="vh-single-error">Não foi possível carregar esta publicação. Tenta novamente.</div>';}
