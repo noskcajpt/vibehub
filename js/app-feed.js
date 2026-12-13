@@ -1315,6 +1315,8 @@ function commentsHTML(postId){
         <div class="comments-loading"><span class="comments-loader"></span>A carregar comentários...</div>
       </div>
       ${currentUser ? `
+        <div id="commentReplyingTo" class="comments-hint" hidden></div>
+        <input id="commentParentId" type="hidden" value="">
         <form class="comments-form" onsubmit="addComment(event,'${esc(postId)}')">
           <input id="commentInput" placeholder="Escreve um comentário..." maxlength="1000" required autocomplete="off">
           <button class="comments-send" aria-label="Enviar comentário" title="Enviar">➤</button>
@@ -2153,108 +2155,77 @@ async function toggleLike(button,postId){
   }
 }
 
+function commentTextHTML(value,profilesById){
+  let safe=esc(value);
+  safe=safe.replace(/(^|\\s)@([a-zA-Z0-9_.]{2,30})/g,(all,space,handle)=>{
+    const profile=Object.values(profilesById||{}).find(p=>String(p.username||"").replace(/^@/,"").toLowerCase()===handle.toLowerCase());
+    return space+(profile?'<a class="vh-comment-mention" href="perfil.html?id='+encodeURIComponent(profile.id)+'">@'+esc(handle)+'</a>':'<span class="vh-comment-mention">@'+esc(handle)+'</span>');
+  });
+  safe=safe.replace(/(^|\\s)#([\\p{L}0-9_]{2,40})/gu,(all,space,tag)=>space+'<a class="vh-comment-hashtag" href="index.html?tag='+encodeURIComponent(tag)+'">#'+esc(tag)+'</a>');
+  return safe;
+}
+function replyToComment(commentId,authorName){
+  const parent=document.getElementById("commentParentId");
+  const input=document.getElementById("commentInput");
+  const label=document.getElementById("commentReplyingTo");
+  if(parent)parent.value=commentId;
+  if(input){input.placeholder="Responder a "+authorName+"…";input.focus();}
+  if(label){label.hidden=false;label.innerHTML='A responder a <strong>'+esc(authorName)+'</strong> <button type="button" onclick="cancelCommentReply()">Cancelar</button>';}
+}
+function cancelCommentReply(){
+  const parent=document.getElementById("commentParentId");
+  const input=document.getElementById("commentInput");
+  const label=document.getElementById("commentReplyingTo");
+  if(parent)parent.value="";
+  if(input)input.placeholder="Escreve um comentário...";
+  if(label){label.hidden=true;label.textContent="";}
+}
 async function openComments(postId){
   openModal("comments",postId);
-
   const list=document.getElementById("commentsList");
   if(!list)return;
-
-  if(!supabaseClient){
-    list.innerHTML=`<div class="empty">Supabase não configurado.</div>`;
-    return;
-  }
-
+  if(!supabaseClient){list.innerHTML='<div class="empty">Supabase não configurado.</div>';return;}
   try{
-    const {data,error}=await supabaseClient
-      .from("comments")
-      .select("*")
-      .eq("post_id",postId)
-      .order("created_at",{ascending:true});
-
-    if(error){
-      list.innerHTML=`<div class="empty">${esc(error.message)}</div>`;
-      return;
-    }
-
-    if(!data?.length){
-      list.innerHTML=`<div class="comments-empty"><span>✦</span><strong>Ainda não há comentários</strong><small>Sê o primeiro a iniciar a conversa.</small></div>`;
-      return;
-    }
-
-    const userIds=[...new Set(data.map(c=>c.user_id).filter(Boolean))];
+    const {data,error}=await supabaseClient.from("comments").select("*").eq("post_id",postId).order("created_at",{ascending:true});
+    if(error){list.innerHTML='<div class="empty">'+esc(error.message)+'</div>';return;}
+    if(!data?.length){list.innerHTML='<div class="comments-empty"><span>✦</span><strong>Ainda não há comentários</strong><small>Sê o primeiro a iniciar a conversa.</small></div>';return;}
+    const userIds=[...new Set(data.map(x=>x.user_id).filter(Boolean))];
     let profilesById={};
     if(userIds.length){
-      const profileResult=await supabaseClient.from("profiles")
-        .select("id,display_name,name,username,avatar_url,verification_badge")
-        .in("id",userIds);
-      if(!profileResult.error){
-        profilesById=Object.fromEntries((profileResult.data||[]).map(p=>[String(p.id),p]));
-      }
+      const p=await supabaseClient.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").in("id",userIds);
+      if(!p.error)profilesById=Object.fromEntries((p.data||[]).map(x=>[String(x.id),x]));
     }
-
-    list.innerHTML=data.map(c=>{
-      const author=profilesById[String(c.user_id)]||{};
-      const name=author.display_name||author.name||c.user_name||c.username||"Utilizador";
+    const children=new Map();
+    data.forEach(item=>{const key=String(item.parent_id||"root");if(!children.has(key))children.set(key,[]);children.get(key).push(item);});
+    const renderOne=(item,isReply=false)=>{
+      const author=profilesById[String(item.user_id)]||{};
+      const authorName=author.display_name||author.name||author.username||"Utilizador";
       const username=author.username?"@"+String(author.username).replace(/^@/,""):"";
-      const avatar=author.avatar_url
-        ? `<img src="${esc(author.avatar_url)}" alt="">`
-        : initials(name);
-      const authorId=c.user_id||"";
-      const authorAction=authorId
-        ? `onclick="location.href='perfil.html?id=${encodeURIComponent(authorId)}&source=comment'" role="button" tabindex="0" aria-label="Ver perfil de ${esc(name)}"`
-        : "";
-      return `
-        <article class="comment-item">
-          <div class="comment-avatar comment-author-avatar" ${authorAction}>${avatar}${vhBadgeMarkup(author.verification_badge,true)}</div>
-          <div class="comment-body">
-            <div class="comment-bubble">
-              <div class="comment-author-line" ${authorAction}>
-                <strong>${esc(name)}${vhBadgeMarkup(author.verification_badge)}</strong>
-                ${username? `<span>${esc(username)}</span>`:""}
-              </div>
-              <p>${esc(c.content||c.text||"")}</p>
-            </div>
-            <div class="comment-meta">${c.created_at ? new Date(c.created_at).toLocaleString("pt-PT",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : ""}</div>
-          </div>
-        </article>
-      `;
-    }).join("");
-  }catch(error){
-    list.innerHTML=`<div class="comments-empty"><strong>Não foi possível carregar os comentários.</strong><small>Tenta novamente dentro de momentos.</small></div>`;
-  }
+      const avatar=author.avatar_url?'<img src="'+esc(author.avatar_url)+'" alt="">':initials(authorName);
+      const time=item.created_at?new Date(item.created_at).toLocaleString("pt-PT",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+      const replies=children.get(String(item.id))||[];
+      return '<article class="comment-item '+(isReply?'vh-comment-reply':'')+'"><div class="comment-avatar comment-author-avatar" onclick="location.href=\'perfil.html?id='+encodeURIComponent(item.user_id)+'&source=comment\'">'+avatar+vhBadgeMarkup(author.verification_badge,true)+'</div><div class="comment-body"><div class="comment-bubble"><div class="comment-author-line" onclick="location.href=\'perfil.html?id='+encodeURIComponent(item.user_id)+'&source=comment\'"><strong>'+esc(authorName)+vhBadgeMarkup(author.verification_badge)+'</strong>'+(username?'<span>'+esc(username)+'</span>':'')+'</div><p>'+commentTextHTML(item.content||"",profilesById)+'</p></div><div class="comment-meta">'+esc(time)+' · <button type="button" class="vh-comment-reply-button" onclick="replyToComment(\''+esc(item.id)+'\',\''+esc(authorName.replace(/'/g,"\\'"))+'\')">Responder</button></div>'+(replies.length?'<div class="vh-comment-replies">'+replies.map(x=>renderOne(x,true)).join("")+'</div>':'')+'</div></article>';
+    };
+    list.innerHTML=(children.get("root")||[]).map(x=>renderOne(x)).join("")||'<div class="comments-empty"><strong>Não há comentários principais.</strong></div>';
+  }catch(error){console.error("Comentários:",error);list.innerHTML='<div class="comments-empty"><strong>Não foi possível carregar os comentários.</strong><small>Tenta novamente.</small></div>';}
 }
-
 async function addComment(event,postId){
   event.preventDefault();
   if(!currentUser||!supabaseClient)return;
-
   const input=document.getElementById("commentInput");
-  const content=input.value.trim();
+  const content=input?.value.trim();
   if(!content)return;
-
+  const parentId=document.getElementById("commentParentId")?.value||null;
   try{
-    const payload={
-      post_id:postId,
-      user_id:currentUser.id,
-      content
-    };
-
+    const payload={post_id:postId,user_id:currentUser.id,content,parent_id:parentId};
     const {error}=await supabaseClient.from("comments").insert(payload);
-
-    if(error){
-      showToast(error.message);
-      return;
-    }
-
-    // A notificação de comentário é criada automaticamente pelo trigger SQL.
-
+    if(error){showToast(error.message);return;}
     input.value="";
+    cancelCommentReply();
     await carregarPosts();
-    render(); // Atualiza imediatamente o contador no feed.
+    render();
     await openComments(postId);
-  }catch(error){
-    showToast("Não foi possível comentar.");
-  }
+  }catch(error){showToast("Não foi possível comentar.");}
 }
 
 async function postAction(type,postId){
