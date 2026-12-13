@@ -2909,3 +2909,32 @@ body[data-page="home"] #feed .post-card-head .creator-handle{font-size:12px!impo
   color:#ffdf52!important;
   text-shadow:0 1px 1px rgba(89,48,0,.65);
 }
+
+
+/* Brilho metálico subtil: uma passagem de 1s a cada 5s, sem alterar a forma. */
+.vh-verification-badge{isolation:isolate;overflow:hidden}
+.vh-verification-badge::before{
+  content:"";
+  position:absolute;
+  z-index:1;
+  top:0;
+  bottom:0;
+  left:0;
+  width:72%;
+  pointer-events:none;
+  clip-path:inherit;
+  background:linear-gradient(105deg,transparent 15%,rgba(255,255,255,.08) 35%,rgba(255,255,255,.62) 50%,rgba(255,255,255,.08) 65%,transparent 85%);
+  transform:translateX(-150%);
+  opacity:0;
+  animation:vhSealShine 5s ease-in-out infinite;
+}
+.vh-verification-badge::after{z-index:2}
+@keyframes vhSealShine{
+  0%{transform:translateX(-150%);opacity:0}
+  3%{opacity:.7}
+  20%{transform:translateX(150%);opacity:0}
+  100%{transform:translateX(150%);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .vh-verification-badge::before{animation:none!important}
+}
