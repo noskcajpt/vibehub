@@ -718,18 +718,22 @@ function setupFeedRealtime(){
     render();
     if(document.getElementById("explorePanel")?.classList.contains("show"))renderExplore();
   };
+  const refreshStories=async()=>{if(currentUser)await carregarStories();};
+  const refreshNotifications=async()=>{if(currentUser)await carregarNotificacoes();};
   feedRealtimeChannel=supabaseClient
     .channel("vh-feed-"+currentUser.id)
-    .on("postgres_changes",{event:"*",schema:"public",table:"posts"},refreshFeed)
-    .on("postgres_changes",{event:"*",schema:"public",table:"likes"},refreshFeed)
-    .on("postgres_changes",{event:"*",schema:"public",table:"comments"},refreshFeed)
-    .on("postgres_changes",{event:"*",schema:"public",table:"follows"},refreshFeed)
-    .on("postgres_changes",{event:"*",schema:"public",table:"stories"},async()=>{
-      if(currentUser)await carregarStories();
-    })
-    .on("postgres_changes",{event:"*",schema:"public",table:"notifications"},async()=>{
-      if(currentUser)await carregarNotificacoes();
-    })
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"posts"},refreshFeed)
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"posts"},refreshFeed)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"likes"},refreshFeed)
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"likes"},refreshFeed)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"comments"},refreshFeed)
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"comments"},refreshFeed)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"follows"},refreshFeed)
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"follows"},refreshFeed)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"stories"},refreshStories)
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"stories"},refreshStories)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications"},refreshNotifications)
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"notifications"},refreshNotifications)
     .subscribe(status=>{
       if(status==="CHANNEL_ERROR" || status==="TIMED_OUT"){
         console.warn("Atualização automática do feed indisponível:",status);
