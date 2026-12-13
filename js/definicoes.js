@@ -28,7 +28,7 @@ if($("logoutBtn"))$("logoutBtn").addEventListener("click",async()=>{if(!user)ret
 if($("logoutAllBtn"))$("logoutAllBtn").addEventListener("click",async()=>{if(!user)return;if(!confirm("Queres terminar todas as sessões desta conta em todos os dispositivos?"))return;const r=await db.auth.signOut({scope:"global"});if(r.error){msg("settingsMessage","Não foi possível terminar todas as sessões.");return;}location.href="index.html";});
 $("passwordForm").addEventListener("submit",async e=>{
  e.preventDefault();const p=$("newPassword").value,c=$("confirmPassword").value;
- if(p.length<8||!/[A-Za-z]/.test(p)||!/[0-9]/.test(p)){msg("settingsMessage","Usa pelo menos 8 caracteres, incluindo letras e números.");return;}
+ if(p.length<12||!/[a-z]/.test(p)||!/[A-Z]/.test(p)||!/[0-9]/.test(p)||!/[^A-Za-z0-9]/.test(p)){msg("settingsMessage","Usa 12 ou mais caracteres, incluindo maiúsculas, minúsculas, números e símbolos.");return;}
  if(p!==c){msg("settingsMessage","As palavras-passe não coincidem.");return;}
  msg("settingsMessage","A atualizar…");const r=await db.auth.updateUser({password:p});
  if(r.error){msg("settingsMessage","Não foi possível atualizar a palavra-passe. Tenta novamente.");return;}
