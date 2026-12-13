@@ -1101,7 +1101,7 @@ function loginHTML(){
   const accountsHTML=remembered.length?`
     <div class="vh-login-accounts">
       
-      ${remembered.map(email=>`<button type="button" class="btn" style="width:100%;margin:4px 0;text-align:left" data-email="${esc(email)}" onclick="selectRememberedAccount(this)">${esc(email)}</button>`).join("")}
+      ${remembered.map(account=>{const email=typeof account==="string"?account:account.email;const name=typeof account==="string"?(account.split("@")[0]||"Conta"):(account.name||"Conta");return `<button type="button" class="btn" style="width:100%;margin:4px 0;text-align:left" data-email="${esc(email)}" onclick="selectRememberedAccount(this)">${esc(name)}</button>`;}).join("")}
     </div>`:"";
   return `
     <div class="vh-login">
