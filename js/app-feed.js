@@ -2358,24 +2358,40 @@ async function openNotifications(){
       const lower=String(text).toLowerCase();
       const icon=lower.includes("coment")?"💬":"♥";
       const unreadDot=n.is_read ? "" : '<span class="notification-unread"></span>';
+      const request=n.type==="follow"&&lower.includes("pedido para seguir");
+      const actions=request?'<div class="vh-follow-notification-actions"><button type="button" data-modal-follow-accept="'+esc(n.actor_id)+'" data-modal-notification="'+esc(n.id)+'">Aceitar</button><button type="button" data-modal-follow-reject="'+esc(n.actor_id)+'" data-modal-notification="'+esc(n.id)+'">Recusar</button></div>':'';
       return `
-        <div class="notification-item ${n.is_read?"":"unread"}">
+        <div class="notification-item ${n.is_read?"":"unread"}" data-modal-notification-card="${esc(n.id)}">
           <div class="notification-icon">${icon}</div>
           <div class="notification-body">
             <div class="notification-text">${esc(text)}</div>
             <small class="notification-time">${esc(formatDate(n.created_at))}</small>
+            ${actions}
           </div>
           ${unreadDot}
         </div>`;
     }).join("");
 
-    const unread=data.filter(n=>!n.is_read).map(n=>n.id);
+    const unread=data.filter(n=>!n.is_read&&!(n.type==="follow"&&String(n.message||"").toLowerCase().includes("pedido para seguir"))).map(n=>n.id);
     if(unread.length){
-      await supabaseClient
-        .from("notifications")
-        .update({is_read:true})
-        .in("id",unread);
+      await supabaseClient.from("notifications").update({is_read:true}).in("id",unread);
     }
+    list.addEventListener("click",async event=>{
+      const accept=event.target.closest("[data-modal-follow-accept]"),reject=event.target.closest("[data-modal-follow-reject]");
+      if(!accept&&!reject)return;
+      const button=accept||reject,actor=button.dataset.modalFollowAccept||button.dataset.modalFollowReject,noticeId=button.dataset.modalNotification;
+      button.disabled=true;
+      try{
+        const result=accept
+          ?await supabaseClient.from("follows").update({status:"accepted"}).eq("follower_id",actor).eq("following_id",currentUser.id).eq("status","pending")
+          :await supabaseClient.from("follows").delete().eq("follower_id",actor).eq("following_id",currentUser.id).eq("status","pending");
+        if(result.error)throw result.error;
+        await supabaseClient.from("notifications").update({is_read:true}).eq("id",noticeId).eq("user_id",currentUser.id);
+        list.querySelector('[data-modal-notification-card="'+CSS.escape(noticeId)+'"]')?.remove();
+        showToast(accept?"Pedido aceite.":"Pedido recusado.");
+        await carregarNotificacoes();
+      }catch(error){button.disabled=false;showToast(error.message||"Não foi possível atualizar o pedido.");}
+    });
 
     const dot=document.getElementById("notificationCount");
     if(dot)dot.style.display="none";
