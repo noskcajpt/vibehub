@@ -396,7 +396,7 @@
     el.addEventListener("mouseleave",()=>tip.style.opacity="0");
   });
   bar.querySelector(".vh-logout").addEventListener("click",async()=>{
-    if(!db)return;const result=await db.auth.signOut({scope:"local"});if(!result.error)location.href="index.html";
+    if(!db)return;const result=await db.auth.signOut({scope:"local"});if(!result.error)location.href="contas.html";
   });
   document.addEventListener("keydown",e=>{
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){
