@@ -47,13 +47,13 @@
   };
   const svg = name => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke">'+(icons[name]||'<circle cx="12" cy="12" r="8"/>')+'</svg>';
   const main = [
+    ["perfil","perfil.html","user","Perfil"],
     ["home","index.html","home","Início"],
     ["explorar","explorar.html","search","Explorar"],
     ["criar","index.html?view=criar","plus","Criar"],
     ["mensagens","mensagens.html","chat","Mensagens"],
     ["notificacoes","notificacoes.html","bell","Notificações"],
-    ["curtidas","curtidas.html","heart","Publicações curtidas"],
-    ["perfil","perfil.html","user","Perfil"]
+    ["curtidas","curtidas.html","heart","Publicações curtidas"]
   ];
   const shortcuts = [
     ["monetizacao","monetizacao.html","crown","Monetização"],
