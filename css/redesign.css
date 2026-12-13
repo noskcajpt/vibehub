@@ -2389,3 +2389,22 @@ html body #modal.show #modalCard{
   position:relative!important;
   z-index:1!important;
 }
+
+/* VibeHub — centrar as janelas de comentários e partilha também no telemóvel */
+@media(max-width:600px){
+  html body #modal.show:has(.comments-dialog),
+  html body #modal.show:has(.share-dialog){
+    align-items:center!important;
+    justify-content:center!important;
+    padding:12px!important;
+  }
+  html body #modal.show:has(.comments-dialog) #modalCard,
+  html body #modal.show:has(.share-dialog) #modalCard{
+    align-self:center!important;
+    margin:auto!important;
+    width:100%!important;
+    max-width:500px!important;
+    max-height: min(88dvh,760px)!important;
+    border-radius:22px!important;
+  }
+}
