@@ -777,10 +777,22 @@ async function carregarPosts(){
 
     let postRows=data||[];
     if(currentUser){
-      const muted=await supabaseClient.from("user_mutes").select("muted_id").eq("muter_id",currentUser.id);
+      const [muted,blocks]=await Promise.all([
+        supabaseClient.from("user_mutes").select("muted_id").eq("muter_id",currentUser.id),
+        supabaseClient.from("user_blocks").select("blocked_id").eq("blocker_id",currentUser.id)
+      ]);
       if(!muted.error){
         const mutedIds=new Set((muted.data||[]).map(x=>String(x.muted_id)));
         postRows=postRows.filter(row=>!mutedIds.has(String(row.creator_id)));
+      }
+      if(!blocks.error){
+        const blockedIds=new Set((blocks.data||[]).map(x=>String(x.blocked_id)));
+        postRows=postRows.filter(row=>!blockedIds.has(String(row.creator_id)));
+      }
+      const blockedMe=await supabaseClient.from("user_blocks").select("blocker_id").eq("blocked_id",currentUser.id);
+      if(!blockedMe.error){
+        const blockedByIds=new Set((blockedMe.data||[]).map(x=>String(x.blocker_id)));
+        postRows=postRows.filter(row=>!blockedByIds.has(String(row.creator_id)));
       }
     }
     let followingIds=new Set();
