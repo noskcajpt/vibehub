@@ -3039,7 +3039,18 @@ async function carregarStories(){
       .gt("expires_at",new Date().toISOString())
       .order("created_at",{ascending:false});
     if(error)throw error;
-    const rows=data||[];
+    let rows=data||[];
+    const [muted,blocked,blockedMe]=await Promise.all([
+      supabaseClient.from("user_mutes").select("muted_id").eq("muter_id",currentUser.id),
+      supabaseClient.from("user_blocks").select("blocked_id").eq("blocker_id",currentUser.id),
+      supabaseClient.from("user_blocks").select("blocker_id").eq("blocked_id",currentUser.id)
+    ]);
+    const hiddenIds=new Set([
+      ...(muted.data||[]).map(x=>String(x.muted_id)),
+      ...(blocked.data||[]).map(x=>String(x.blocked_id)),
+      ...(blockedMe.data||[]).map(x=>String(x.blocker_id))
+    ]);
+    rows=rows.filter(x=>!hiddenIds.has(String(x.user_id)));
     const ids=[...new Set(rows.map(x=>x.user_id).filter(Boolean))];
     let profiles=[];
     if(ids.length){
