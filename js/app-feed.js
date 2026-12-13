@@ -80,7 +80,6 @@ try{
 window.addEventListener("DOMContentLoaded", async ()=>{
   bindModalEscape();
   await verificarSessao();
-  if(currentUser) window.dispatchEvent(new Event("vh:show-boot"));
   document.documentElement.classList.remove("vh-auth-pending");
 
   if(currentUser){
@@ -95,7 +94,6 @@ window.addEventListener("DOMContentLoaded", async ()=>{
   }
 
   abrirVistaPedida();
-  window.dispatchEvent(new Event("vh:app-ready"));
 });
 
 function abrirVistaPedida(){
@@ -204,9 +202,6 @@ function setTab(tab){
 }
 
 function showHome(updateTab=true){
-  // O botão Início abre diretamente o feed, sem voltar a mostrar o ecrã de carregamento.
-  document.getElementById("vhBootScreen")?.remove();
-  document.documentElement.classList.remove("vh-booting");
   if(!currentUser){
     document.querySelectorAll(".home-only").forEach(x=>x.style.display="none");
     document.getElementById("managePanel").classList.remove("show");
