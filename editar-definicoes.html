@@ -6,7 +6,8 @@
 </head><body data-page="editar-definicoes">
 <div class="wrap">
 <main class="content"><div class="settings-back"><a href="definicoes.html" aria-label="Voltar">‹</a></div><h1 class="title">Editar definições</h1>
-<section class="panel"><h2>Alterar e-mail</h2><form id="emailForm" class="form-grid" hidden style="display:none!important"><div><label for="newEmail">Novo endereço de email</label><input id="newEmail" class="field" type="email" autocomplete="email" required></div><button class="btn primary" type="submit">Pedir alteração de email</button><p id="emailMessage" class="notice" role="status"></p></form></section>
+<section class="panel"><h2>Alterar e-mail</h2><form id="emailForm" class="form-grid"><div><label for="newEmail">Novo endereço de email</label><input id="newEmail" class="field" type="email" autocomplete="email" required></div><button class="btn primary" type="submit">Pedir alteração de email</button><p id="emailMessage" class="notice" role="status"></p></form></section>
+<section class="panel"><h2>Alterar nome de utilizador</h2><form id="usernameForm" class="form-grid"><div><label for="newUsername">Novo @utilizador</label><input id="newUsername" class="field" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="off" required></div><p class="notice">Por segurança, só podes alterar o nome uma vez a cada 30 dias.</p><button class="btn primary" type="submit">Alterar nome</button><p id="usernameMessage" class="notice" role="status"></p></form></section>
 <section class="panel">
 <h2>Privacidade e interações</h2>
 <form id="socialSettingsForm" class="form-grid">
