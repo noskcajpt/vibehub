@@ -1104,7 +1104,6 @@ function loginHTML(){
         <h2>Bem-vindo de volta</h2>
         
       </div>
-      ${accountsHTML}
       <form class="vh-login-form" onsubmit="login(event)">
         <div class="form-group">
           <label for="loginEmail">Email</label>
