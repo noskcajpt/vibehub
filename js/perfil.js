@@ -22,11 +22,11 @@ async function load(){
  if(!db){container.textContent="Não foi possível ligar ao serviço.";return;}
  try{
   const {data:sessionData,error:sessionError}=await db.auth.getSession();if(sessionError)throw sessionError;user=sessionData?.session?.user||null;
-  if(!user){container.innerHTML='<div class="vh-profile-empty">Inicia sessão para consultar perfis.<a href="index.html">Entrar</a></div>';return;}
   const params=new URLSearchParams(location.search);
-  const targetId=params.get("id")||user.id;
+  const targetId=params.get("id")||(user?.id||"");
+  if(!targetId){container.innerHTML='<div class="vh-profile-empty">Perfil não encontrado.</div>';return;}
   profileOnly=params.get("source")==="comment";
-  own=String(targetId)===String(user.id);
+  own=!!user&&String(targetId)===String(user.id);
   let result=await db.from("profiles").select("id,display_name,name,username,bio,avatar_url,created_at,verification_badge").eq("id",targetId).maybeSingle();
   if(result.error)throw result.error;
   if(!result.data&&targetId!==user.id){
@@ -43,7 +43,7 @@ async function load(){
    db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",targetId),
    db.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",targetId),
    profileOnly?Promise.resolve({data:[]}):db.from("posts").select("*").eq("creator_id",targetId).order("created_at",{ascending:false}),
-   own?Promise.resolve({data:null}):db.from("follows").select("id").eq("follower_id",user.id).eq("following_id",targetId).maybeSingle()
+   (!user||own)?Promise.resolve({data:null}):db.from("follows").select("id").eq("follower_id",user.id).eq("following_id",targetId).maybeSingle()
   ]);
   profilePosts=postsRes.data||[];
   const postIds=profilePosts.map(p=>p.id).filter(Boolean);let likes=0;
