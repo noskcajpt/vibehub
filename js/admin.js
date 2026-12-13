@@ -187,9 +187,8 @@ async function init(){
       try{
         const verified=await db.auth.mfa.verify({factorId:factor.id,challengeId:challenge.data.id,code});
         if(verified.error)throw verified.error;
-        form.remove();await $("badgeRequirements").addEventListener("change",refreshBadgeConfirm);
-$("badgeDialog").addEventListener("click",event=>{if(event.target===$("badgeDialog"))closeBadgeDialog();});
-init();
+        form.remove();
+        init();
       }catch(error){message.textContent="Código incorreto ou expirado. Confirma o código atual e tenta novamente."; $("staffMfaCode").select();}
       finally{button.disabled=false;}
     });
@@ -240,5 +239,7 @@ document.addEventListener("click",async event=>{
   alert("Papel atualizado.");await loadUsers();
  }
 });
+$("badgeRequirements").addEventListener("change",refreshBadgeConfirm);
+$("badgeDialog").addEventListener("click",event=>{if(event.target===$("badgeDialog"))closeBadgeDialog();});
 init();
 })();
