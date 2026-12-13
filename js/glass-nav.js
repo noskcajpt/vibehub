@@ -1,7 +1,7 @@
 (async () => {
   const requestedView = new URLSearchParams(location.search).get("view");
   const page = requestedView === "criar" ? "criar" : (document.body.dataset.page || (location.pathname.endsWith("/") || location.pathname.endsWith("index.html") ? "home" : ""));
-  const supported = ["home","explorar","criar","mensagens","notificacoes","curtidas","perfil","monetizacao","definicoes","admin","premium","privacidade","termos","redefinir","contas"];
+  const supported = ["home","explorar","criar","mensagens","notificacoes","curtidas","perfil","monetizacao","definicoes","admin","premium","privacidade","termos","regras","redefinir","contas"];
   const authClient = window.vibeSupabase;
   if (authClient?.auth?.onAuthStateChange) {
     authClient.auth.onAuthStateChange((event, session) => {
@@ -58,7 +58,8 @@
   const shortcuts = [
     ["monetizacao","monetizacao.html","crown","Monetização"],
     ["definicoes","definicoes.html","gear","Definições"],
-    ["admin","admin.html","shield","Área de moderação"]
+    ["admin","admin.html","shield","Área de moderação"],
+    ["regras","regras.html","shield","Regras da Comunidade"]
   ];
   let bar=document.querySelector("aside.side");
   if(!bar){bar=document.createElement("aside");document.body.insertBefore(bar,document.body.firstChild);}
@@ -288,8 +289,8 @@
   results.setAttribute("role","listbox");
   searchBox.insertAdjacentElement("afterend",results);
 
-  const pageFiles=["index.html","explorar.html","criar.html","mensagens.html","notificacoes.html","curtidas.html","perfil.html","monetizacao.html","definicoes.html","admin.html","premium.html","privacidade.html","termos.html","redefinir-palavra-passe.html"];
-  const pageNames={"index.html":"Início","explorar.html":"Explorar","criar.html":"Criar","mensagens.html":"Mensagens","notificacoes.html":"Notificações","curtidas.html":"Publicações curtidas","perfil.html":"Perfil","monetizacao.html":"Monetização","definicoes.html":"Definições","admin.html":"Área de moderação","premium.html":"Premium","privacidade.html":"Privacidade","termos.html":"Termos","redefinir-palavra-passe.html":"Redefinir palavra-passe"};
+  const pageFiles=["index.html","explorar.html","criar.html","mensagens.html","notificacoes.html","curtidas.html","perfil.html","monetizacao.html","definicoes.html","admin.html","premium.html","privacidade.html","termos.html","regras.html","redefinir-palavra-passe.html"];
+  const pageNames={"index.html":"Início","explorar.html":"Explorar","criar.html":"Criar","mensagens.html":"Mensagens","notificacoes.html":"Notificações","curtidas.html":"Publicações curtidas","perfil.html":"Perfil","monetizacao.html":"Monetização","definicoes.html":"Definições","admin.html":"Área de moderação","premium.html":"Premium","privacidade.html":"Privacidade","termos.html":"Termos","regras.html":"Regras da Comunidade","redefinir-palavra-passe.html":"Redefinir palavra-passe"};
   const aliases={"administracao":["área de moderação","admin","moderação","painel de administração"],"administração":["área de moderação","admin","moderação"],"moderar":["área de moderação","moderação","admin"],"mensagem":["mensagens","chat"],"conversa":["mensagens","chat"],"pesquisa":["pesquisar","explorar"],"publicar":["criar","publicação"],"configuração":["definições","configurações"],"configuracao":["definições","configurações"],"conta":["perfil","definições"],"curtidas":["publicações curtidas","gostos","likes"],"gostos":["publicações curtidas","curtidas"]};
   const normalize=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt-PT").replace(/[^a-z0-9]+/g," ").trim();
   const editDistance=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 3;let prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur;}return prev[b.length];};
