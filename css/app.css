@@ -2860,7 +2860,7 @@ body[data-page="home"] #feed .post-card-head .creator-handle{font-size:12px!impo
   color:transparent!important;
   clip-path:polygon(50% 0%,61% 8%,75% 4%,82% 17%,96% 25%,92% 39%,100% 50%,92% 61%,96% 75%,82% 82%,75% 96%,61% 92%,50% 100%,39% 92%,25% 96%,18% 82%,4% 75%,8% 61%,0% 50%,8% 39%,4% 25%,18% 18%,25% 4%,39% 8%);
 }
-.vh-verification-badge::after{content:"✓";position:absolute;inset:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;margin:0;padding:0;font-size:.9em!important;font-weight:900;line-height:1;text-align:center;transform:none;color:#dce4ee}
+.vh-verification-badge::after{content:"✓";position:absolute;left:50%;top:50%;width:max-content;height:max-content;display:block;margin:0;padding:0;font-size:.9em!important;font-weight:900;line-height:1;text-align:center;transform:translate(-50%,-55%)!important;color:#dce4ee}
 .vh-verification-badge.vh-badge-blue{background:#2388f5}
 .vh-verification-badge.vh-badge-purple{background:#9333ea}
 .vh-verification-badge.vh-badge-purple::after{color:#ffd76a}
@@ -2876,6 +2876,6 @@ body[data-page="home"] #feed .post-card-head .creator-handle{font-size:12px!impo
 .vh-profile-avatar,.vh-single-avatar,.vh-liked-avatar,.vh-explore-profile-avatar,.comment-avatar,.avatar,.online-avatar-wrap{position:relative}
 .vh-profile-identity h1,.creator-name,.share-user-name,.vh-explore-profile-name,.vh-liked-name,.vh-single-creator-meta strong,.vh-single-comment-name,.chat-person-name,.person-meta strong,.online-name{display:inline-flex;align-items:center;flex-wrap:wrap}
 .chat-person-name .vh-verification-badge{align-self:center!important;vertical-align:middle!important;position:relative!important;top:0!important;transform:none!important;margin-top:0!important;margin-bottom:0!important}
-.chat-person-name .vh-verification-badge::after{inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;transform:none!important}
+.chat-person-name .vh-verification-badge::after{inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;transform:translate(-50%,-55%)!important}
 
 .avatar,.vh-profile-avatar,.vh-single-avatar,.vh-liked-avatar,.vh-explore-profile-avatar,.comment-avatar{overflow:visible}
