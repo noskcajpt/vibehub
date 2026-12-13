@@ -101,6 +101,13 @@ function abrirVistaPedida(){
   const view=params.get("view");
   const postId=params.get("post");
   const query=params.get("q");
+  const tag=params.get("tag");
+  if(tag){
+    showExplore();
+    const tagSearch=document.getElementById("exploreSearch");
+    if(tagSearch){tagSearch.value="#"+tag;renderExplore();}
+    return;
+  }
   if(query){
     const search=document.getElementById("search");
     if(search){search.value=query;render();}
@@ -2164,11 +2171,11 @@ async function toggleLike(button,postId){
 
 function commentTextHTML(value,profilesById){
   let safe=esc(value);
-  safe=safe.replace(/(^|\\s)@([a-zA-Z0-9_.]{2,30})/g,(all,space,handle)=>{
+  safe=safe.replace(/(^|\s)@([a-zA-Z0-9_.]{2,30})/g,(all,space,handle)=>{
     const profile=Object.values(profilesById||{}).find(p=>String(p.username||"").replace(/^@/,"").toLowerCase()===handle.toLowerCase());
     return space+(profile?'<a class="vh-comment-mention" href="perfil.html?id='+encodeURIComponent(profile.id)+'">@'+esc(handle)+'</a>':'<span class="vh-comment-mention">@'+esc(handle)+'</span>');
   });
-  safe=safe.replace(/(^|\\s)#([\\p{L}0-9_]{2,40})/gu,(all,space,tag)=>space+'<a class="vh-comment-hashtag" href="index.html?tag='+encodeURIComponent(tag)+'">#'+esc(tag)+'</a>');
+  safe=safe.replace(/(^|\s)#([\p{L}0-9_]{2,40})/gu,(all,space,tag)=>space+'<a class="vh-comment-hashtag" href="index.html?tag='+encodeURIComponent(tag)+'">#'+esc(tag)+'</a>');
   return safe;
 }
 function replyToComment(commentId,authorName){
