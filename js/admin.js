@@ -10,7 +10,12 @@ let profileSearchTimer=null;
 let postSearchTimer=null;
 let staffStatsTimer=null;
 let staffStatsChannel=null;
+let badgeTarget=null,badgeChoice=null;
 
+function badgeMarkup(value){
+ const badge=value==="blue"||value==="purple"?value:"";
+ return badge?'<span class="vh-verification-badge vh-badge-'+badge+'" title="'+(badge==="blue"?"Conta verificada":"Conta com distinção especial")+'" aria-label="'+(badge==="blue"?"Conta verificada":"Conta com distinção especial")+'">✓</span>':"";
+}
 const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 const shortId=value=>String(value||"").slice(0,8);
 function withTimeout(promise,ms,message){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(message)),ms))]);}
@@ -68,7 +73,7 @@ async function loadPostsAndComments(){
  for(const comment of commentResult.data||[]){if(!commentsByPost.has(comment.post_id))commentsByPost.set(comment.post_id,[]);commentsByPost.get(comment.post_id).push(comment);}
  const ids=[...new Set([...postsCache.map(p=>p.creator_id),...(commentResult.data||[]).map(c=>c.user_id)].filter(Boolean))];
  if(ids.length){
-  const people=await db.from("profiles").select("id,display_name,name,username,avatar_url").in("id",ids);
+  const people=await db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").in("id",ids);
   if(!people.error)for(const person of people.data||[])profilesById.set(person.id,person);
  }
  renderPosts();
@@ -92,12 +97,12 @@ async function searchAll(value){
   if(!related.error)for(const post of related.data||[])if(!postsCache.some(p=>p.id===post.id))postsCache.push(post);
  }
  if(relatedUserIds.length){
-  const people=await db.from("profiles").select("id,display_name,name,username,avatar_url").in("id",relatedUserIds);
+  const people=await db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").in("id",relatedUserIds);
   if(!people.error)for(const person of people.data||[])profilesById.set(person.id,person);
  }
  const sections=[];
  if(foundProfiles.length){
-  const profileItems=foundProfiles.map(person=>'<div class="staff-row" id="search-profile-'+esc(person.id)+'"><div class="staff-profile">'+(person.avatar_url?'<img class="staff-avatar" src="'+esc(person.avatar_url)+'" alt="">':'<span class="staff-avatar"></span>')+'<div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+'</strong><small>@'+esc(person.username||"sem-username")+' · '+esc(shortId(person.id))+'</small></div></div><button class="btn" data-action="focus-profile" data-id="'+esc(person.id)+'">Localizar</button></div>').join("");
+  const profileItems=foundProfiles.map(person=>'<div class="staff-row" id="search-profile-'+esc(person.id)+'"><div class="staff-profile">'+(person.avatar_url?'<img class="staff-avatar" src="'+esc(person.avatar_url)+'" alt="">':'<span class="staff-avatar"></span>')+'<div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+badgeMarkup(person.verification_badge)+'</strong><small>@'+esc(person.username||"sem-username")+' · '+esc(shortId(person.id))+'</small></div></div><button class="btn" data-action="focus-profile" data-id="'+esc(person.id)+'">Localizar</button></div>').join("");
   sections.push('<section class="staff-search-section"><h3>Perfis encontrados</h3>'+profileItems+'</section>');
  }
  if(foundPosts.length){
@@ -116,7 +121,37 @@ async function searchAll(value){
 async function loadUsers(){
  const box=$("staffUsers"),result=await db.rpc("vh_admin_list_profiles");
  if(result.error){box.textContent="Não foi possível carregar utilizadores: "+result.error.message;return;}
- box.innerHTML=(result.data||[]).map(person=>'<div class="staff-row" id="user-'+esc(person.id)+'"><div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+'</strong><small>'+esc(person.username||"")+' · '+esc(person.id)+'</small></div><div class="staff-actions"><select class="field" data-role-user="'+esc(person.id)+'"><option value="user" '+(person.role==="user"?"selected":"")+' >Utilizador</option><option value="moderator" '+(person.role==="moderator"?"selected":"")+' >Moderador</option><option value="admin" '+(person.role==="admin"?"selected":"")+' >Administrador</option></select><button class="btn" data-action="save-role" data-id="'+esc(person.id)+'">Guardar</button></div></div>').join("")||"Sem utilizadores.";
+ window.__vhAdminPeople=result.data||[];
+ box.innerHTML=(result.data||[]).map(person=>'<div class="staff-row" id="user-'+esc(person.id)+'"><div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+'</strong><small>'+esc(person.username||"")+' · '+esc(person.id)+'</small></div><div class="staff-actions"><select class="field" data-role-user="'+esc(person.id)+'"><option value="user" '+(person.role==="user"?"selected":"")+' >Utilizador</option><option value="moderator" '+(person.role==="moderator"?"selected":"")+' >Moderador</option><option value="admin" '+(person.role==="admin"?"selected":"")+' >Administrador</option></select><select class="field" data-badge-user="'+esc(person.id)+'"><option value="none" '+(person.verification_badge==="none"||!person.verification_badge?"selected":"")+'>Sem selo</option><option value="blue" '+(person.verification_badge==="blue"?"selected":"")+'>Azul</option><option value="purple" '+(person.verification_badge==="purple"?"selected":"")+'>Roxo</option></select><button class="btn" data-action="assign-badge" data-id="'+esc(person.id)+'">Aplicar selo</button><button class="btn" data-action="save-role" data-id="'+esc(person.id)+'">Guardar</button></div></div>').join("")||"Sem utilizadores.";
+}
+function openBadgeDialog(id,badge){
+ if(role!=="admin")return;
+ badgeTarget=id;badgeChoice=badge;
+ const person=(window.__vhAdminPeople||[]).find(p=>String(p.id)===String(id));
+ const name=person?.display_name||person?.name||person?.username||"este utilizador";
+ $("badgeDialogTitle").textContent=badge==="none"?"Retirar selo":"Atribuir selo "+(badge==="blue"?"azul":"roxo");
+ $("badgeDialogDescription").textContent="Conta: "+name+". Só a administração pode gerir selos.";
+ const items=badge==="blue"?[
+  "É uma figura pública/conhecida ou um criador com presença relevante.",
+  "Tem uma comunidade/audiência significativa e participação consistente.",
+  "Contribui positivamente para o crescimento do VibeHub."
+ ]:badge==="purple"?[
+  "Tem um impacto excecional e um contributo muito relevante.",
+  "Demonstra confiança, integridade e histórico consistente.",
+  "Esta distinção rara está devidamente justificada pela administração."
+ ]:["Confirmo que quero retirar o selo atual desta conta."];
+ $("badgeRequirements").innerHTML=items.map((item,i)=>'<label><input type="checkbox" data-badge-check="'+i+'"><span>'+item+'</span></label>').join("");
+ $("confirmBadge").disabled=true;
+ $("confirmBadge").textContent=badge==="none"?"Confirmar remoção":"Confirmar atribuição";
+ $("badgeDialogStatus").textContent="";
+ $("badgeDialog").hidden=false;
+}
+function closeBadgeDialog(){
+ $("badgeDialog").hidden=true;badgeTarget=null;badgeChoice=null;
+}
+function refreshBadgeConfirm(){
+ const checks=[...$("badgeRequirements").querySelectorAll("[data-badge-check]")];
+ $("confirmBadge").disabled=!checks.length||!checks.every(check=>check.checked);
 }
 async function init(){
  const status=$("staffStatus");
@@ -152,7 +187,9 @@ async function init(){
       try{
         const verified=await db.auth.mfa.verify({factorId:factor.id,challengeId:challenge.data.id,code});
         if(verified.error)throw verified.error;
-        form.remove();await init();
+        form.remove();await $("badgeRequirements").addEventListener("change",refreshBadgeConfirm);
+$("badgeDialog").addEventListener("click",event=>{if(event.target===$("badgeDialog"))closeBadgeDialog();});
+init();
       }catch(error){message.textContent="Código incorreto ou expirado. Confirma o código atual e tenta novamente."; $("staffMfaCode").select();}
       finally{button.disabled=false;}
     });
@@ -179,6 +216,21 @@ document.addEventListener("click",async event=>{
   const table=isPost?"posts":"comments",result=await db.from(table).delete().eq("id",id);
   if(result.error){alert("Não foi possível remover: "+result.error.message);return;}
   if(isPost){await loadPostsAndComments();}else{await loadPostsAndComments();}
+ }
+ if(action==="assign-badge"){
+  if(role!=="admin")return;
+  const select=document.querySelector('[data-badge-user="'+CSS.escape(id)+'"]');if(!select)return;
+  openBadgeDialog(id,select.value);return;
+ }
+ if(action==="cancel-badge"){closeBadgeDialog();return;}
+ if(action==="confirm-badge"){
+  if(role!=="admin"||!badgeTarget||!badgeChoice)return;
+  const checks=[...$("badgeRequirements").querySelectorAll("[data-badge-check]")];
+  if(!checks.length||!checks.every(check=>check.checked))return;
+  const confirmButton=$("confirmBadge");confirmButton.disabled=true;$("badgeDialogStatus").textContent="A guardar…";
+  const result=await db.rpc("vh_admin_set_profile_badge",{p_user_id:badgeTarget,p_badge:badgeChoice});
+  if(result.error){$("badgeDialogStatus").textContent="Não foi possível atualizar o selo: "+result.error.message;refreshBadgeConfirm();return;}
+  closeBadgeDialog();await loadUsers();return;
  }
  if(action==="save-role"){
   if(role!=="admin")return;
