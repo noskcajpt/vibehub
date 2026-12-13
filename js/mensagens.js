@@ -33,7 +33,7 @@ const stamp=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTim
 function notice(message,isError=false){const el=$("chatNotice");if(el){el.textContent=message;el.style.color=isError?"#ff8c97":"";}}
 function renderPeople(){
  const box=$("peopleList");
- box.innerHTML=people.length?people.map(p=>'<button type="button" class="person-row '+(selected?.id===p.id?"active":"")+'" data-person="'+esc(p.id)+'"><span class="avatar">'+avatar(p)+vhBadgeMarkup(p.verification_badge,true)+'</span><span class="person-meta"><strong>'+esc(name(p))+vhBadgeMarkup(p.verification_badge)+'</strong><small>'+(p.username?"@"+esc(p.username.replace(/^@/,"")):"Abrir conversa")+'</small></span></button>').join(""):'<div class="chat-empty">Ainda não tens pessoas para mostrar. Segue alguém na página Explorar.</div>';
+ box.innerHTML=people.length?people.map(p=>'<button type="button" class="person-row '+(selected?.id===p.id?"active":"")+'" data-person="'+esc(p.id)+'"><span class="avatar">'+avatar(p)+vhBadgeMarkup(p.verification_badge,true)+'</span><span class="person-meta"><strong>'+esc(name(p))+vhBadgeMarkup(p.verification_badge)+'</strong><small>'+(p.username?"@"+esc(p.username.replace(/^@/,"")):"Abrir conversa")+vhBadgeMarkup(p.verification_badge)+'</small></span></button>').join(""):'<div class="chat-empty">Ainda não tens pessoas para mostrar. Segue alguém na página Explorar.</div>';
 }
 async function loadPeople(){
  $("peopleList").innerHTML='<div class="chat-empty">A carregar conversas…</div>';
