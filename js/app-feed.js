@@ -80,6 +80,7 @@ try{
 window.addEventListener("DOMContentLoaded", async ()=>{
   bindModalEscape();
   await verificarSessao();
+  if(currentUser) window.dispatchEvent(new Event("vh:show-boot"));
   document.documentElement.classList.remove("vh-auth-pending");
 
   if(currentUser){
