@@ -1191,7 +1191,7 @@ function signupHTML(){
       </div>
       <div class="form-group">
         <label>Palavra-passe</label>
-        <div class="password-field"><input id="signupPassword" type="password" minlength="8" required autocomplete="new-password" oninput="updateSignupPasswordStrength(this.value)"><button type="button" class="password-toggle" onclick="toggleAuthPassword('signupPassword',this)">Mostrar</button></div><div class="password-strength"><div class="password-strength-track"><span id="signupStrengthBar"></span></div><small id="signupStrengthText">Usa pelo menos 8 caracteres.</small></div>
+        <div class="password-field"><input id="signupPassword" type="password" minlength="12" required autocomplete="new-password" oninput="updateSignupPasswordStrength(this.value)"><button type="button" class="password-toggle" onclick="toggleAuthPassword('signupPassword',this)">Mostrar</button></div><div class="password-strength"><div class="password-strength-track"><span id="signupStrengthBar"></span></div><small id="signupStrengthText">Usa 12 ou mais caracteres, maiúsculas, minúsculas, números e símbolos.</small></div>
       </div>
       <div class="form-group"><label>Verificação de segurança</label><div id="signupCaptcha" style="min-height:65px;display:flex;align-items:center;justify-content:center;overflow:hidden"></div></div>
       <label class="auth-consent"><input id="signupConsent" type="checkbox" required><span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos</a>, a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> e as <a href="regras.html" target="_blank" rel="noopener">Regras da Comunidade</a>.</span></label><label class="auth-consent"><input id="signupAge" type="checkbox" required><span>Confirmo que tenho pelo menos 16 anos.</span></label><div id="signupMsg" class="msg"></div>
@@ -1425,7 +1425,7 @@ async function signup(event){
 
   if(!document.getElementById("signupConsent")?.checked){msg.textContent="Tens de aceitar os Termos, a Política de Privacidade e as Regras da Comunidade.";msg.className="msg error";return;}
   if(!document.getElementById("signupAge")?.checked){msg.textContent="O VibeHub exige idade mínima de 16 anos.";msg.className="msg error";return;}
-  if(!passwordStrongEnough(password)){msg.textContent="Escolhe uma palavra-passe com pelo menos 8 caracteres, letras e números.";msg.className="msg error";return;}
+  if(!passwordStrongEnough(password)){msg.textContent="Escolhe uma palavra-passe com 12 ou mais caracteres, maiúsculas, minúsculas, números e símbolos.";msg.className="msg error";return;}
   const captchaToken=getAuthCaptchaToken(msg);
   if(!captchaToken)return;
   msg.textContent="A criar conta...";
@@ -1508,6 +1508,13 @@ async function login(event){
 
     const signedInUser=result.data.user;
     const factors=await supabaseClient.auth.mfa.listFactors();
+    if(factors.error){
+      loginAttemptInProgress=false;
+      await supabaseClient.auth.signOut({scope:"local"});
+      msg.textContent="Não foi possível confirmar a proteção da conta. Tenta novamente.";
+      msg.className="msg error";
+      return;
+    }
     const verifiedFactor=(factors.data?.totp||[]).find(x=>x.status==="verified");
     if(verifiedFactor){
       const challenge=await supabaseClient.auth.mfa.challenge({factorId:verifiedFactor.id});
@@ -2937,7 +2944,7 @@ function passwordScore(value){
   if(/\d/.test(value))score++;if(/[^A-Za-z0-9]/.test(value))score++;
   return score;
 }
-function passwordStrongEnough(value){return value.length>=8&&/[A-Za-z]/.test(value)&&/\d/.test(value);}
+function passwordStrongEnough(value){return value.length>=12&&/[a-z]/.test(value)&&/[A-Z]/.test(value)&&/\d/.test(value)&&/[^A-Za-z0-9]/.test(value);}
 function updateSignupPasswordStrength(value){
   const score=passwordScore(value),bar=document.getElementById("signupStrengthBar"),label=document.getElementById("signupStrengthText");
   if(!bar||!label)return;
