@@ -47,23 +47,10 @@ function render(stats){
   '<div class="vh-profile-hero"><div class="vh-profile-avatar">'+avatarMarkup(profile)+'</div><div class="vh-profile-identity"><h1>'+esc(name)+'</h1><p>'+esc(username)+'</p></div></div>'+
   (profile.bio?'<p class="vh-profile-bio">'+esc(profile.bio)+'</p>':'')+
   '<div class="vh-profile-stats"><div><strong>'+stats.followers+'</strong><span>Seguidores</span></div><div><strong>'+stats.following+'</strong><span>A seguir</span></div>'+(profileOnly?'':'<div><strong>'+stats.likes+'</strong><span>Curtidas</span></div>')+'</div>'+
-  (!own?'<div class="vh-profile-actions"><button id="profileFollowBtn" class="vh-profile-primary" type="button">'+(following?"A seguir":"Seguir")+'</button><button class="vh-profile-secondary" type="button" onclick="location.href=\'conversa.html?id='+encodeURIComponent(profile.id)+'\'">Mensagem</button></div>':'<div class="vh-profile-actions"><button class="vh-profile-secondary" type="button" onclick="location.href=\'editar-perfil.html\'">Editar perfil</button><button id="switchAccountBtn" class="vh-profile-secondary" type="button">Mudar de conta</button></div>')+
+  (!own?'<div class="vh-profile-actions"><button id="profileFollowBtn" class="vh-profile-primary" type="button">'+(following?"A seguir":"Seguir")+'</button><button class="vh-profile-secondary" type="button" onclick="location.href=\'conversa.html?id='+encodeURIComponent(profile.id)+'\'">Mensagem</button></div>':'<div class="vh-profile-actions"><button class="vh-profile-secondary" type="button" onclick="location.href=\'editar-perfil.html\'">Editar perfil</button></div>')+
   (profileOnly?'':'<div class="vh-profile-posts-head"><h2>Publicações</h2><span>'+stats.posts+'</span></div><div class="vh-profile-post-grid">'+postsHtml+'</div>');
  $("profileFollowBtn")?.addEventListener("click",toggleFollow);
- $("switchAccountBtn")?.addEventListener("click",async()=>{
-  const button=$("switchAccountBtn");
-  if(!user||!db?.auth)return;
-  button.disabled=true;button.textContent="A terminar sessão…";
-  try{
-   const {error}=await db.auth.signOut();
-   if(error)throw error;
-   location.href="index.html?view=login";
-  }catch(error){
-   console.warn("Mudar de conta:",error);
-   button.disabled=false;button.textContent="Mudar de conta";
-   window.alert("Não foi possível terminar a sessão. Tenta novamente.");
-  }
- });
+
 }
 async function toggleFollow(){
  const button=$("profileFollowBtn");if(!button||!user||!profile)return;button.disabled=true;
