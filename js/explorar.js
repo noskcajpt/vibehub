@@ -13,6 +13,12 @@ function mediaUrl(value){
     return u.href;
   }catch{return "";}
 }
+function vhBadgeMarkup(value,avatar=false){
+ const badge=value==="blue"||value==="purple"?value:"";
+ if(!badge)return "";
+ const label=badge==="blue"?"Conta verificada":"Conta com distinção especial";
+ return '<span class="vh-verification-badge vh-badge-'+badge+(avatar?' vh-verification-badge-avatar':'')+'" role="img" aria-label="'+label+'" title="'+label+'">✓</span>';
+}
 function initials(value){
   return String(value||"VibeHub").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"V";
 }
@@ -32,7 +38,7 @@ function render(profiles,posts,likes,follows){
     .sort((a,b)=>b._likes-a._likes||new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,query?30:5);
   $("exploreProfiles").innerHTML=topProfiles.length?topProfiles.map(p=>{
     const name=profileName(p),url=mediaUrl(p.avatar_url);
-    return '<a class="vh-explore-profile" href="perfil.html?id='+encodeURIComponent(p.id)+'" aria-label="Abrir perfil de '+esc(name)+'"><span class="vh-explore-profile-avatar">'+(url?'<img src="'+esc(url)+'" alt="" loading="lazy" decoding="async">':esc(initials(name)))+'</span><span class="vh-explore-profile-name">'+esc(name)+'</span><span class="vh-explore-profile-count">'+(followerCounts[String(p.id)]||0).toLocaleString("pt-PT")+' seguidores</span></a>';
+    return '<a class="vh-explore-profile" href="perfil.html?id='+encodeURIComponent(p.id)+'" aria-label="Abrir perfil de '+esc(name)+'"><span class="vh-explore-profile-avatar">'+(url?'<img src="'+esc(url)+'" alt="" loading="lazy" decoding="async">':esc(initials(name)))+'</span><span class="vh-explore-profile-name">'+esc(name)+vhBadgeMarkup(p.verification_badge)+'</span><span class="vh-explore-profile-count">'+(followerCounts[String(p.id)]||0).toLocaleString("pt-PT")+' seguidores</span></a>';
   }).join(""):'<div class="vh-explore-empty">Ainda não existem perfis.</div>';
   $("explorePosts").innerHTML=topPosts.length?topPosts.map((p,i)=>{
     const url=p.access_type==="premium"||p.access_type==="exclusive"?"":mediaUrl(p.media_url);
@@ -53,7 +59,7 @@ async function load(){
         .select("id,creator_id,title,description,media_url,media_type,access_type,created_at")
         .order("created_at",{ascending:false}).limit(150),
       db.from("profiles")
-        .select("id,display_name,name,username,avatar_url,created_at")
+        .select("id,display_name,name,username,avatar_url,created_at,verification_badge")
         .order("created_at",{ascending:false}).limit(150)
     ]);
     if(!session?.user){$("exploreNotice").textContent="Inicia sessão para ver o Explorar.";return;}
