@@ -2,6 +2,12 @@
 const db=window.vibeSupabase,$=id=>document.getElementById(id);
 let user=null,profile=null,own=false,following=false,profilePosts=[],profileOnly=false;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function vhBadgeMarkup(value,avatar=false){
+ const badge=value==="blue"||value==="purple"?value:"";
+ if(!badge)return "";
+ const label=badge==="blue"?"Conta verificada":"Conta com distinção especial";
+ return '<span class="vh-verification-badge vh-badge-'+badge+(avatar?' vh-verification-badge-avatar':'')+'" role="img" aria-label="'+label+'" title="'+label+'">✓</span>';
+}
 const initials=name=>String(name||"V").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"V";
 const displayName=p=>p?.display_name||p?.name||p?.username||"Utilizador";
 const avatarMarkup=p=>p?.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(displayName(p)));
@@ -21,7 +27,7 @@ async function load(){
   const targetId=params.get("id")||user.id;
   profileOnly=params.get("source")==="comment";
   own=String(targetId)===String(user.id);
-  const result=await db.from("profiles").select("id,display_name,name,username,bio,avatar_url,created_at").eq("id",targetId).maybeSingle();
+  const result=await db.from("profiles").select("id,display_name,name,username,bio,avatar_url,created_at,verification_badge").eq("id",targetId).maybeSingle();
   if(result.error||!result.data){container.innerHTML='<div class="vh-profile-empty">Este perfil não está disponível.</div>';return;}
   profile=result.data;
   const [followersRes,followingRes,postsRes,followState]=await Promise.all([
@@ -44,7 +50,7 @@ function render(stats){
  const name=displayName(profile),username=profile.username?"@"+String(profile.username).replace(/^@/,""):"";
  const postsHtml=profilePosts.length?profilePosts.map(postCard).join(""):'<div class="vh-profile-empty vh-profile-no-posts">Ainda não existem publicações.</div>';
  $("profileContent").innerHTML=
-  '<div class="vh-profile-hero"><div class="vh-profile-avatar">'+avatarMarkup(profile)+'</div><div class="vh-profile-identity"><h1>'+esc(name)+'</h1><p>'+esc(username)+'</p></div></div>'+
+  '<div class="vh-profile-hero"><div class="vh-profile-avatar">'+avatarMarkup(profile)+vhBadgeMarkup(profile.verification_badge,true)+'</div><div class="vh-profile-identity"><h1>'+esc(name)+vhBadgeMarkup(profile.verification_badge)+'</h1><p>'+esc(username)+vhBadgeMarkup(profile.verification_badge)+'</p></div></div>'+
   (profile.bio?'<p class="vh-profile-bio">'+esc(profile.bio)+'</p>':'')+
   '<div class="vh-profile-stats"><div><strong>'+stats.followers+'</strong><span>Seguidores</span></div><div><strong>'+stats.following+'</strong><span>A seguir</span></div>'+(profileOnly?'':'<div><strong>'+stats.likes+'</strong><span>Curtidas</span></div>')+'</div>'+
   (!own?'<div class="vh-profile-actions"><button id="profileFollowBtn" class="vh-profile-primary" type="button">'+(following?"A seguir":"Seguir")+'</button><button class="vh-profile-secondary" type="button" onclick="location.href=\'conversa.html?id='+encodeURIComponent(profile.id)+'\'">Mensagem</button></div>':'<div class="vh-profile-actions"><button class="vh-profile-secondary" type="button" onclick="location.href=\'editar-perfil.html\'">Editar perfil</button></div>')+
