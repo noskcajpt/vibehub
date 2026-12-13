@@ -2930,7 +2930,7 @@ async function sendPasswordRecovery(event){
 }
 async function loginWithGoogle(){
   if(!supabaseClient)return;
-  const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/vibehub/"}});
+  const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/"}});
   if(error)showToast("Login Google ainda não está configurado.");
 }
 
