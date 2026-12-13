@@ -9,6 +9,7 @@ function notificationKind(text){
   follow:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.5-3.1 2.4-4.8 5.5-4.8 2.2 0 3.8.9 4.7 2.6M18 8v7M14.5 11.5h7"/></svg>',
   general:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.3 5.7L20 11l-5.7 2.3L12 19l-2.3-5.7L4 11l5.7-2.3L12 3Z"/></svg>'
  };
+ if(value.includes("mencion"))return {icon:icons.general,kind:"mention"};
  if(value.includes("coment"))return {icon:icons.comment,kind:"comment"};
  if(value.includes("mensag"))return {icon:icons.message,kind:"message"};
  if(value.includes("segui")||value.includes("follow"))return {icon:icons.follow,kind:"follow"};
