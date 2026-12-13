@@ -16,7 +16,8 @@ body{min-height:100vh;background:#0b0d10;color:#f5f4f7;display:grid;place-items:
 .vh-account-email{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}
 .vh-account-remove{border:0;background:transparent;color:#a9a2b5;padding:8px;cursor:pointer;font-size:18px}
 .vh-switch-actions{display:grid;gap:10px;margin-top:18px}
-.vh-switch-actions a{display:block;text-align:center;text-decoration:none;padding:13px;border-radius:12px;background:#7c5cff;color:white;font-weight:650}
+.vh-switch-actions a,.vh-switch-actions button{display:block;width:100%;text-align:center;text-decoration:none;padding:13px;border-radius:12px;background:#7c5cff;color:white;font-weight:650;border:0;cursor:pointer}
+.vh-switch-actions button{background:#292d35;color:#fff}
 .vh-switch-back{color:#b6b0c2;text-decoration:none;font-size:14px}
 .vh-switch-empty{padding:18px;border:1px dashed #ffffff30;border-radius:14px;color:#b6b0c2;text-align:center;font-size:14px}
 </style></head>
@@ -26,7 +27,7 @@ body{min-height:100vh;background:#0b0d10;color:#f5f4f7;display:grid;place-items:
  <h1>Mudar de conta</h1>
  <p>Escolhe uma conta utilizada anteriormente neste dispositivo. Por segurança, terás de confirmar a palavra-passe para entrar.</p>
  <div id="vhAccountList" class="vh-account-list"></div>
- <div class="vh-switch-actions"><a href="index.html?view=login">+ Adicionar outra conta</a></div>
+ <div class="vh-switch-actions"><a href="index.html?view=login">+ Adicionar outra conta</a><button id="vhEndSession" type="button">Terminar sessão</button></div>
 </main>
 <script>
 (function(){
@@ -49,4 +50,8 @@ body{min-height:100vh;background:#0b0d10;color:#f5f4f7;display:grid;place-items:
  }
  render();
 })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase.js"></script><script src="js/navigation.js"></script><script src="js/glass-nav.js?v=20261213-account-switch-session"></script>
+<script>
+document.getElementById("vhEndSession")?.addEventListener("click",async()=>{const button=document.getElementById("vhEndSession");button.disabled=true;button.textContent="A terminar sessão…";try{const client=window.vibeSupabase;if(!client)throw new Error("Ligação indisponível");const result=await client.auth.signOut({scope:"local"});if(result.error)throw result.error;location.href="index.html";}catch(error){button.disabled=false;button.textContent="Terminar sessão";alert("Não foi possível terminar a sessão. Tenta novamente.");console.error(error);}});
 </script></body></html>
