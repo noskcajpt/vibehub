@@ -1,6 +1,12 @@
 (()=>{
 const db=window.vibeSupabase,$=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function vhBadgeMarkup(value,avatar=false){
+ const badge=value==="blue"||value==="purple"?value:"";
+ if(!badge)return "";
+ const label=badge==="blue"?"Conta verificada":"Conta com distinção especial";
+ return '<span class="vh-verification-badge vh-badge-'+badge+(avatar?' vh-verification-badge-avatar':'')+'" role="img" aria-label="'+label+'" title="'+label+'">✓</span>';
+}
 const initials=n=>String(n||"V").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"V";
 async function loadLikedPosts(){
  const grid=$("likedPostsGrid"),count=$("likedPostsCount");
@@ -20,7 +26,7 @@ async function loadLikedPosts(){
   const creatorIds=[...new Set(ordered.map(p=>p.creator_id).filter(Boolean))];
   let profiles=[];
   if(creatorIds.length){
-   const profileRes=await db.from("profiles").select("id,display_name,name,username,avatar_url").in("id",creatorIds);
+   const profileRes=await db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").in("id",creatorIds);
    if(!profileRes.error)profiles=profileRes.data||[];
   }
   const profileMap=new Map(profiles.map(p=>[String(p.id),p]));
@@ -40,7 +46,7 @@ async function loadLikedPosts(){
    const avatar=profile.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="">':initials(name);
    return '<a class="vh-liked-card" href="index.html?post='+encodeURIComponent(post.id)+'" aria-label="Abrir publicação de '+esc(name)+'">'+
     '<div class="vh-liked-media">'+media+'<span class="vh-liked-heart" aria-hidden="true">♥</span>'+(premium?'<span class="vh-liked-lock">✦ Premium</span>':'')+
-    '<div class="vh-liked-overlay"><span class="vh-liked-avatar">'+avatar+'</span><span class="vh-liked-name">'+esc(name)+'</span>'+(title?'<span class="vh-liked-title">'+esc(title)+'</span>':'')+'</div></div></a>';
+    '<div class="vh-liked-overlay"><span class="vh-liked-avatar">'+avatar+'</span><span class="vh-liked-name">'+esc(name)+vhBadgeMarkup(profile.verification_badge)+'</span>'+(title?'<span class="vh-liked-title">'+esc(title)+'</span>':'')+'</div></div></a>';
   }).join("");
  }catch(error){
   console.error("Publicações curtidas:",error);
