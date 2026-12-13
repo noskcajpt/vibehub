@@ -118,6 +118,31 @@ async function searchAll(value){
  }
  box.innerHTML=sections.join("")||'<p class="staff-empty">Não foram encontrados perfis, publicações nem comentários.</p>';
 }
+const reportReasonLabels={spam:"Spam",harassment:"Assédio",hate:"Discurso de ódio",nudity:"Conteúdo sexual",violence:"Violência",fraud:"Fraude",underage:"Menor em risco",other:"Outro"};
+const reportStatusLabels={open:"Por analisar",reviewed:"Analisada",actioned:"Medida aplicada",dismissed:"Sem violação"};
+async function loadReports(){
+ const box=$("staffReports");
+ if(!box)return;
+ box.textContent="A carregar denúncias…";
+ const result=await db.from("content_reports").select("id,reporter_id,target_type,target_id,reason,details,status,created_at").order("created_at",{ascending:false}).limit(100);
+ if(result.error){box.textContent="Não foi possível carregar denúncias: "+result.error.message;return;}
+ const rows=result.data||[];
+ const ids=[...new Set(rows.map(r=>r.reporter_id).filter(Boolean))];
+ if(ids.length){
+  const people=await db.from("profiles").select("id,display_name,name,username").in("id",ids);
+  if(!people.error)for(const person of people.data||[])profilesById.set(person.id,person);
+ }
+ box.innerHTML=rows.map(report=>{
+  const status=report.status||"open";
+  const reason=reportReasonLabels[report.reason]||report.reason;
+  const reporter=profileLabel(report.reporter_id);
+  const targetType=({post:"publicação",comment:"comentário",profile:"perfil"})[report.target_type]||report.target_type;
+  const actions=status==="open"
+   ?'<button class="btn" data-action="report-status" data-status="reviewed" data-id="'+esc(report.id)+'">Marcar analisada</button><button class="btn" data-action="report-status" data-status="dismissed" data-id="'+esc(report.id)+'">Sem violação</button><button class="btn danger" data-action="report-status" data-status="actioned" data-id="'+esc(report.id)+'">Medida aplicada</button>'
+   :'<button class="btn" data-action="report-status" data-status="open" data-id="'+esc(report.id)+'">Reabrir</button>';
+  return '<article class="staff-post" data-report-id="'+esc(report.id)+'"><div class="staff-post-head"><div class="staff-meta"><strong>'+esc(reason)+' · '+esc(targetType)+'</strong><small>Denunciante: '+esc(reporter)+' · '+esc(dateLabel(report.created_at))+'</small><small>ID do conteúdo: '+esc(report.target_id)+'</small>'+(report.details?'<p>'+esc(report.details)+'</p>':"")+'<small>Estado: '+esc(reportStatusLabels[status]||status)+'</small></div><div class="staff-actions">'+actions+'</div></div></article>';
+ }).join("")||'<p class="staff-empty">Não existem denúncias.</p>';
+}
 async function loadUsers(){
  const box=$("staffUsers"),result=await db.rpc("vh_admin_list_profiles");
  if(result.error){box.textContent="Não foi possível carregar utilizadores: "+result.error.message;return;}
@@ -198,6 +223,7 @@ async function init(){
   startSiteStats();
   document.querySelectorAll("main.wrap > section.panel").forEach(section=>{if(section.id!=="rolePanel")section.hidden=false;});
   await loadPostsAndComments();
+  await loadReports();
   if(role==="admin"){$("rolePanel").hidden=false;await loadUsers();}
  }catch(error){console.error("VibeHub admin:",error);status.textContent="Falha ao validar a sessão/permissões: "+(error?.message||"erro desconhecido");}
 }
@@ -208,6 +234,15 @@ document.addEventListener("click",async event=>{
  if(action==="focus-post"){const node=document.querySelector('.staff-post[data-post-id="'+CSS.escape(id)+'"]')||$("search-post-"+id);flashLocated(node);return;}
  if(action==="focus-profile"){const node=document.getElementById("user-"+id)||$("search-profile-"+id);flashLocated(node);return;}
  if(action==="focus-comment"){const node=document.querySelector('.staff-comment[data-comment-id="'+CSS.escape(id)+'"]')||$("search-comment-"+id);flashLocated(node);return;}
+ if(action==="report-status"){
+  if(role!=="admin"&&role!=="moderator")return;
+  const nextStatus=button.dataset.status;
+  button.disabled=true;
+  const result=await db.rpc("vh_moderator_set_report_status",{p_report_id:id,p_status:nextStatus});
+  if(result.error){alert("Não foi possível atualizar a denúncia: "+result.error.message);button.disabled=false;return;}
+  await loadReports();
+  return;
+ }
  if(action==="delete-profile"){
   if(role!=="admin"&&role!=="moderator")return;
   const person=(window.__vhAdminPeople||[]).find(p=>String(p.id)===String(id));
