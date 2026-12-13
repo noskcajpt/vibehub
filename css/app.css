@@ -2848,24 +2848,16 @@ body[data-page="home"] #feed .post-card-head .creator-handle{font-size:12px!impo
   body[data-page]:not([data-page="home"]) .footer{padding-bottom:100px!important}
 }
 
-/* Selos de verificação públicos — engrenagem com visto metálico */
+/* Selos de verificação — pequenos, simples e sem efeitos */
 .vh-verification-badge{
-  display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;
-  width:20px;height:20px;margin-left:6px;position:relative;
-  font:900 12px/1 system-ui,sans-serif;vertical-align:middle;
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 15px;
+  width:15px;height:15px;margin-left:5px;position:relative;
+  font:800 9px/1 system-ui,sans-serif;vertical-align:middle;
   clip-path:polygon(50% 0%,61% 8%,75% 4%,82% 17%,96% 25%,92% 39%,100% 50%,92% 61%,96% 75%,82% 82%,75% 96%,61% 92%,50% 100%,39% 92%,25% 96%,18% 82%,4% 75%,8% 61%,0% 50%,8% 39%,4% 25%,18% 18%,25% 4%,39% 8%);
-  filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));transform:translateY(-1px)
 }
-.vh-verification-badge.vh-badge-blue{
-  color:#dce4ee;background:linear-gradient(145deg,#65c8ff 0%,#2388f5 48%,#1553d7 100%);
-  text-shadow:0 1px 1px rgba(0,25,70,.7)
-}
-.vh-verification-badge.vh-badge-purple{
-  color:#ffd76a;background:linear-gradient(145deg,#e0a4ff 0%,#a855f7 48%,#7026d9 100%);
-  text-shadow:0 1px 1px rgba(65,0,30,.7);
-  filter:drop-shadow(0 2px 3px rgba(0,0,0,.4)) drop-shadow(0 0 4px rgba(168,85,247,.45))
-}
-.vh-verification-badge-avatar{position:absolute;right:-2px;bottom:-2px;margin:0;width:20px;height:20px;transform:none}
+.vh-verification-badge.vh-badge-blue{color:#dce4ee;background:#2388f5}
+.vh-verification-badge.vh-badge-purple{color:#ffd76a;background:#9333ea}
+.vh-verification-badge-avatar{position:absolute;right:-2px;bottom:-2px;margin:0;width:15px;height:15px;transform:none}
 .vh-profile-avatar,.vh-single-avatar,.vh-liked-avatar,.vh-explore-profile-avatar,.comment-avatar,.avatar,.online-avatar-wrap{position:relative}
 .vh-profile-identity h1,.creator-name,.share-user-name,.vh-explore-profile-name,.vh-liked-name,.vh-single-creator-meta strong,.vh-single-comment-name,.chat-person-name,.person-meta strong,.online-name{display:inline-flex;align-items:center;flex-wrap:wrap}
 
