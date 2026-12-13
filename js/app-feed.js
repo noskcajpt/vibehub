@@ -643,8 +643,8 @@ function renderPost(post){
       : `<div class="post-media premium-media" style="display:grid;place-items:center;min-height:180px;background:#171321;color:#d9c8ff"><div style="text-align:center;padding:24px"><div style="font-size:30px">🔒</div><strong>Conteúdo Premium</strong><div style="font-size:13px;margin-top:6px;color:#b9abc9">Desbloqueia para ver esta publicação</div></div>${titleOverlay}</div>`;
   }else if(mediaUrl){
     media=isVideo
-      ? `<div class="post-media"><video class="vh-feed-video" autoplay muted loop playsinline preload="auto" src="${esc(mediaUrl)}"></video><button class="vh-video-mute" type="button" aria-label="Ativar som" aria-pressed="false" onclick="toggleFeedVideoMute(event,this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="vh-speaker" d="M4 10v4h4l5 4V6l-5 4H4Z"/><path class="vh-sound" d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg></button>${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}${titleOverlay}</div>`
-      : `<div class="post-media"><img src="${esc(mediaUrl)}" alt="${esc(post.title||"Publicação")}">${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}${titleOverlay}</div>`;
+      ? `<div class="post-media"><video class="vh-feed-video" autoplay muted loop playsinline preload="none" src="${esc(mediaUrl)}"></video><button class="vh-video-mute" type="button" aria-label="Ativar som" aria-pressed="false" onclick="toggleFeedVideoMute(event,this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="vh-speaker" d="M4 10v4h4l5 4V6l-5 4H4Z"/><path class="vh-sound" d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg></button>${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}${titleOverlay}</div>`
+      : `<div class="post-media"><img src="${esc(mediaUrl)}" alt="${esc(post.title||"Publicação")}" loading="lazy" decoding="async">${access?'<div class="premium-badge">🔒 PREMIUM</div>':""}${titleOverlay}</div>`;
   }
 
   const price=access && post.price!=null ? `<span class="post-price">${Number(post.price).toFixed(2).replace(".",",")} € · compra individual</span>` : "";
@@ -754,7 +754,8 @@ async function carregarPosts(){
     const {data,error}=await supabaseClient
       .from("posts")
       .select("*")
-      .order("created_at",{ascending:false});
+      .order("created_at",{ascending:false})
+      .limit(50);
 
     if(error){
       console.error("Erro posts:",error);
@@ -923,7 +924,8 @@ async function carregarCriadores(){
   try{
     const [profilesRes,followsRes]=await Promise.all([
       supabaseClient.from("profiles")
-        .select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at"),
+        .select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at")
+        .limit(150),
       supabaseClient.from("follows").select("following_id")
     ]);
     if(profilesRes.error)throw profilesRes.error;
