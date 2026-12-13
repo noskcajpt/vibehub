@@ -605,7 +605,7 @@ function safeVibeStorageUrl(value, access = "public"){
   try{
     const url=new URL(String(value||""));
     if(url.protocol!=="https:" || url.hostname!=="nxurfosepxatjsbfqnks.supabase.co") return "";
-    const prefix=access==="premium"?"/storage/v1/object/sign/premium-media/":"/storage/v1/object/public/media/";
+    const prefix=access==="premium"?"/storage/v1/object/sign/premium-media/":access==="private"?"/storage/v1/object/sign/private-media/":"/storage/v1/object/public/media/";
     if(!url.pathname.startsWith(prefix)) return "";
     return url.href;
   }catch{return "";}
@@ -638,7 +638,7 @@ function renderPost(post){
     ? `<img src="${esc(post.avatar_url)}" alt="">`
     : initials(post.creatorName || "V");
   const access=post.access_type==="premium" || post.access_type==="exclusive";
-  const mediaUrl=access ? safeVibeStorageUrl(post.displayMediaUrl,"premium") : safeVibeStorageUrl(post.media_url,"public");
+  const mediaUrl=access ? safeVibeStorageUrl(post.displayMediaUrl,"premium") : String(post.media_url||"").startsWith("private:") ? safeVibeStorageUrl(post.displayMediaUrl,"private") : safeVibeStorageUrl(post.media_url,"public");
   const previewUrl=safeVibeStorageUrl(post.preview_url,"public");
   const isVideo=post.media_type==="video" || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(mediaUrl||"");
   const createdAt=post.created_at ? new Date(post.created_at) : null;
@@ -809,12 +809,13 @@ async function carregarPosts(){
         verification_badge:profile.verification_badge || "none",
         likeCount:Number(p.like_count ?? p.likes ?? 0),
         commentCount:Number(p.comment_count ?? p.comments_count ?? 0),
-        displayMediaUrl:(p.access_type==="premium" || p.access_type==="exclusive") ? null : p.media_url,
+        displayMediaUrl:(p.access_type==="premium" || p.access_type==="exclusive" || String(p.media_url||"").startsWith("private:")) ? null : p.media_url,
         following:followingIds.has(String(p.creator_id)),
         likedByMe:false
       };
     });
 
+    await carregarMediaPrivada();
     await carregarMediaPremium();
 
     // Os contadores vêm da base de dados e são recalculados sempre que
@@ -827,6 +828,16 @@ async function carregarPosts(){
   }
 }
 
+async function carregarMediaPrivada(){
+ if(!supabaseClient||!currentUser||!posts.length)return;
+ const privatePosts=posts.filter(p=>String(p.media_url||"").startsWith("private:"));
+ await Promise.all(privatePosts.map(async post=>{
+  const path=String(post.media_url).slice(8);
+  const signed=await supabaseClient.storage.from("private-media").createSignedUrl(path,300);
+  if(!signed.error&&signed.data?.signedUrl)post.displayMediaUrl=signed.data.signedUrl;
+  else console.warn("Mídia privada indisponível:",signed.error?.message);
+ }));
+}
 async function carregarMediaPremium(){
   if(!supabaseClient || !currentUser || !posts.length)return;
 
@@ -2077,7 +2088,13 @@ async function createPost(event){
       const stamp=Date.now();
       const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
       const filePath=`${currentUser.id}/${stamp}-${safeName}`;
-      const bucket=access_type==="premium"?"premium-media":"media";
+      let privateAccount=false;
+      if(access_type!=="premium"){
+        const privacy=await supabaseClient.from("account_settings").select("is_private").eq("user_id",currentUser.id).maybeSingle();
+        if(privacy.error)throw privacy.error;
+        privateAccount=!!privacy.data?.is_private;
+      }
+      const bucket=access_type==="premium"?"premium-media":privateAccount?"private-media":"media";
       uploadedBucket=bucket;uploadedPath=filePath;
       const {error:uploadError}=await supabaseClient.storage.from(bucket).upload(filePath,file,{
         cacheControl:"3600",upsert:false,contentType:file.type
@@ -2089,6 +2106,8 @@ async function createPost(event){
         msg.textContent="A preparar pré-visualização desfocada...";
         preview_url=await uploadPremiumPreview(file,previewPath);
         media_url=filePath;
+      }else if(privateAccount){
+        media_url="private:"+filePath;
       }else{
         const {data:publicData}=supabaseClient.storage.from("media").getPublicUrl(filePath);
         media_url=publicData?.publicUrl||null;
@@ -3035,19 +3054,22 @@ async function carregarStories(){
       if(String(like.user_id)===String(currentUser.id))stat.likedByMe=true;
       likeStats.set(key,stat);
     });
-    stories=rows.map(story=>{
+    stories=await Promise.all(rows.map(async story=>{
       const profile=byId.get(String(story.user_id))||{};
       const stats=likeStats.get(String(story.id))||{count:0,likedByMe:false};
+      let mediaUrl=story.media_url;
+      if(String(mediaUrl||"").startsWith("private:")){
+        const signed=await supabaseClient.storage.from("private-media").createSignedUrl(String(mediaUrl).slice(8),300);
+        mediaUrl=!signed.error?signed.data?.signedUrl||null:null;
+      }
       return {
-        ...story,
+        ...story,media_url:mediaUrl,
         creatorName:profile.display_name||profile.name||profile.username||"Utilizador",
-        username:profile.username||"",
-        avatar_url:profile.avatar_url||"",
+        username:profile.username||"",avatar_url:profile.avatar_url||"",
         verification_badge:profile.verification_badge||"none",
-        likeCount:stats.count,
-        likedByMe:stats.likedByMe
+        likeCount:stats.count,likedByMe:stats.likedByMe
       };
-    });
+    }));
     renderStories();
   }catch(error){
     console.error("Stories:",error);
