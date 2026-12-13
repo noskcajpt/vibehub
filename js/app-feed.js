@@ -1170,13 +1170,12 @@ function createPostHTML(mode=null){
       </div>
       <form class="create-composer-form" onsubmit="createPost(event)">
         <textarea id="postTitle" maxlength="2000" rows="7" placeholder="O que queres partilhar? Escreve ou cola aqui a tua publicação…" aria-label="Texto da publicação"></textarea>
-        <div class="form-group create-access-group">
+        <div class="form-group create-access-group" id="postAccessGroup" hidden>
           <label for="postAccess">Tipo de publicação</label>
           <select id="postAccess" class="form-control" onchange="togglePostAccessFields()">
-            <option value="free" selected>🌍 Pública — todos podem ver</option>
-            <option value="premium">🔒 Premium — só após desbloquear</option>
+            <option value="free" selected>Público</option>
+            <option value="premium">Premium</option>
           </select>
-          <small class="create-access-hint">Podes alterar esta opção antes de publicar.</small>
         </div>
         <div id="postPremiumFields" class="form-group" hidden>
           <label for="postPrice">Preço para desbloquear (€)</label>
@@ -1197,9 +1196,12 @@ function createPostHTML(mode=null){
 }
 
 function togglePostAccessFields(){
+  const file=document.getElementById("postMediaFile")?.files?.[0];
   const access=document.getElementById("postAccess")?.value||"free";
+  const group=document.getElementById("postAccessGroup");
   const fields=document.getElementById("postPremiumFields");
-  if(fields)fields.hidden=access!=="premium";
+  if(group)group.hidden=!file;
+  if(fields)fields.hidden=!file||access!=="premium";
 }
 
 function mediaViewerHTML(post){
@@ -1885,8 +1887,12 @@ function renderMediaReady(file,targetId){
 function showSelectedMedia(input){
   const name=document.getElementById("postMediaName");
   const file=input?.files?.[0];
-  if(!name)return;
-  name.textContent=file ? mediaSelectionLabel(file) : "Nenhum ficheiro selecionado";
+  if(name)name.textContent=file ? mediaSelectionLabel(file) : "Nenhum ficheiro selecionado";
+  if(!file){
+    const type=document.getElementById("postAccess");
+    if(type)type.value="free";
+  }
+  togglePostAccessFields();
   renderMediaReady(file,"postMediaPreview");
 }
 
