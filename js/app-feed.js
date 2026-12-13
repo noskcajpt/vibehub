@@ -1078,7 +1078,7 @@ function getRememberedAccounts(){
     return Array.isArray(saved)?saved.filter(x=>typeof x==="string"?x.includes("@"):x&&typeof x.email==="string"&&x.email.includes("@")).slice(0,5):[];
   }catch(e){return [];}
 }
-function userNameFromEmail(email){return String(email||"").split("@")[0].replace(/[._-]+/g," ").replace(/\b\w/g,c=>c.toUpperCase())||"Utilizador";}
+function userNameFromEmail(){return "Conta";}
 function rememberAccountEmail(email){
   const clean=String(email||"").trim().toLowerCase();
   if(!clean||!clean.includes("@"))return;
