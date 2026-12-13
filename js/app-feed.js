@@ -1170,6 +1170,19 @@ function createPostHTML(mode=null){
       </div>
       <form class="create-composer-form" onsubmit="createPost(event)">
         <textarea id="postTitle" maxlength="2000" rows="7" placeholder="O que queres partilhar? Escreve ou cola aqui a tua publicação…" aria-label="Texto da publicação"></textarea>
+        <div class="form-group create-access-group">
+          <label for="postAccess">Tipo de publicação</label>
+          <select id="postAccess" class="form-control" onchange="togglePostAccessFields()">
+            <option value="free" selected>🌍 Pública — todos podem ver</option>
+            <option value="premium">🔒 Premium — só após desbloquear</option>
+          </select>
+          <small class="create-access-hint">Podes alterar esta opção antes de publicar.</small>
+        </div>
+        <div id="postPremiumFields" class="form-group" hidden>
+          <label for="postPrice">Preço para desbloquear (€)</label>
+          <input id="postPrice" type="number" min="0.50" max="500" step="0.01" value="1.00" placeholder="Ex.: 2,00">
+          <small>O conteúdo original fica reservado a quem desbloquear.</small>
+        </div>
         <div class="create-composer-bottom">
           <label class="create-upload" for="postMediaFile" role="button">
             <span class="create-upload-icon">＋</span><span>Adicionar foto ou vídeo</span>
@@ -1181,6 +1194,12 @@ function createPostHTML(mode=null){
         <div id="postMsg" class="msg" role="status"></div>
       </form>
     </div>`;
+}
+
+function togglePostAccessFields(){
+  const access=document.getElementById("postAccess")?.value||"free";
+  const fields=document.getElementById("postPremiumFields");
+  if(fields)fields.hidden=access!=="premium";
 }
 
 function mediaViewerHTML(post){
