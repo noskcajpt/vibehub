@@ -27,7 +27,7 @@ async function load(){
   if(!targetId){container.innerHTML='<div class="vh-profile-empty">Perfil não encontrado.</div>';return;}
   profileOnly=params.get("source")==="comment";
   own=!!user&&String(targetId)===String(user.id);
-  let result=await db.from("profiles").select("id,display_name,name,username,bio,avatar_url,created_at,verification_badge").eq("id",targetId).maybeSingle();
+  let result=await db.from("profiles").select("id,display_name,name,username,bio,avatar_url,created_at,verification_badge,cover_url,website_url").eq("id",targetId).maybeSingle();
   if(result.error)throw result.error;
   if(!result.data&&String(targetId)!==String(user?.id||"")){
    const usernameTarget=String(targetId).replace(/^@/,"");
@@ -59,10 +59,13 @@ function render(stats){
  const name=displayName(profile),username=profile.username?"@"+String(profile.username).replace(/^@/,""):"";
  const postsHtml=profilePosts.length?profilePosts.map(postCard).join(""):'<div class="vh-profile-empty vh-profile-no-posts">Ainda não existem publicações.</div>';
  $("profileContent").innerHTML=
+  (profile.cover_url?'<div class="vh-profile-cover"><img src="'+esc(profile.cover_url)+'" alt=""></div>':'')+
   '<div class="vh-profile-hero"><div class="vh-profile-avatar">'+avatarMarkup(profile)+vhBadgeMarkup(profile.verification_badge,true)+'</div><div class="vh-profile-identity"><h1>'+esc(name)+vhBadgeMarkup(profile.verification_badge)+'</h1><p>'+esc(username)+'</p></div></div>'+
   (profile.bio?'<p class="vh-profile-bio">'+esc(profile.bio)+'</p>':'')+
+  (profile.website_url?'<p class="vh-profile-website"><a href="'+esc(/^https?:\/\//i.test(profile.website_url)?profile.website_url:'https://'+profile.website_url)+'" target="_blank" rel="noopener noreferrer">'+esc(profile.website_url)+'</a></p>':'')+
+  (profile.created_at?'<p class="vh-profile-joined">No VibeHub desde '+new Date(profile.created_at).toLocaleDateString("pt-PT",{month:"long",year:"numeric"})+'</p>':'')+
   '<div class="vh-profile-stats"><div><strong>'+stats.followers+'</strong><span>Seguidores</span></div><div><strong>'+stats.following+'</strong><span>A seguir</span></div>'+(profileOnly?'':'<div><strong>'+stats.likes+'</strong><span>Curtidas</span></div>')+'</div>'+
-  (!own?'<div class="vh-profile-actions"><button id="profileFollowBtn" class="vh-profile-primary" type="button">'+(following?"A seguir":followPending?"Pedido enviado":"Seguir")+'</button><button class="vh-profile-secondary" type="button" onclick="location.href=\'conversa.html?id='+encodeURIComponent(profile.id)+'\'">Mensagem</button></div>':'<div class="vh-profile-actions"><button class="vh-profile-secondary" type="button" onclick="location.href=\'editar-perfil.html\'">Editar perfil</button></div>')+
+  (!own?'<div class="vh-profile-actions"><button id="profileFollowBtn" class="vh-profile-primary" type="button">'+(following?"A seguir":followPending?"Pedido enviado":"Seguir")+'</button><button class="vh-profile-secondary" type="button" onclick="location.href=\'conversa.html?id='+encodeURIComponent(profile.id)+'\'">Mensagem</button><button class="vh-profile-secondary" type="button" data-profile-action="mute">Silenciar</button><button class="vh-profile-secondary" type="button" data-profile-action="block">Bloquear</button><button class="vh-profile-secondary" type="button" data-profile-action="report">Denunciar</button></div>':'<div class="vh-profile-actions"><button class="vh-profile-secondary" type="button" onclick="location.href=\'editar-perfil.html\'">Editar perfil</button></div>')+
   (profileOnly?'':'<div class="vh-profile-posts-head"><h2>Publicações</h2><span>'+stats.posts+'</span></div><div class="vh-profile-post-grid">'+postsHtml+'</div>');
  $("profileFollowBtn")?.addEventListener("click",toggleFollow);
 
@@ -89,6 +92,32 @@ async function toggleFollow(){
  }finally{button.disabled=false;}
 }
 document.addEventListener("click",async event=>{
+ const social=event.target.closest("[data-profile-action]");
+ if(social&&profile&&!own&&user){
+  const action=social.dataset.profileAction;
+  social.disabled=true;
+  try{
+   if(action==="block"){
+    if(!confirm("Bloquear esta conta? Deixará de poder interagir contigo.")){social.disabled=false;return;}
+    const r=await db.from("user_blocks").insert({blocker_id:user.id,blocked_id:profile.id});
+    if(r.error&&r.error.code!=="23505")throw r.error;
+    alert("Conta bloqueada.");
+   }else if(action==="mute"){
+    const r=await db.from("user_mutes").insert({muter_id:user.id,muted_id:profile.id});
+    if(r.error&&r.error.code!=="23505")throw r.error;
+    alert("Conta silenciada. As publicações deixam de aparecer no teu feed.");
+   }else if(action==="report"){
+    const reason=prompt("Indica o motivo: spam, assédio, discurso de ódio, fraude ou outro.");
+    if(!reason){social.disabled=false;return;}
+    const map={"spam":"spam","assédio":"harassment","assedio":"harassment","discurso de ódio":"hate","fraude":"fraud","outro":"other"};
+    const value=map[reason.trim().toLowerCase()]||"other";
+    const r=await db.from("content_reports").insert({reporter_id:user.id,target_type:"profile",target_id:profile.id,reason:value,details:reason.trim()});
+    if(r.error)throw r.error;
+    alert("Denúncia enviada à moderação.");
+   }
+  }catch(error){alert(error.message||"Não foi possível concluir esta ação.");social.disabled=false;}
+  return;
+ }
  const dots=event.target.closest("[data-profile-menu]");
  if(dots){
   event.preventDefault();event.stopPropagation();
