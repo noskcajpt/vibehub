@@ -1000,6 +1000,7 @@ let vhModalBodyLocked=false;
 function lockVhModalBackground(){
   if(vhModalBodyLocked)return;
   vhModalScrollY=window.scrollY||window.pageYOffset||0;
+  document.body.classList.add("vh-modal-open");
   document.body.style.position="fixed";
   document.body.style.top=`-${vhModalScrollY}px`;
   document.body.style.left="0";
@@ -1011,6 +1012,7 @@ function lockVhModalBackground(){
 
 function unlockVhModalBackground(){
   if(!vhModalBodyLocked)return;
+  document.body.classList.remove("vh-modal-open");
   document.body.style.position="";
   document.body.style.top="";
   document.body.style.left="";
