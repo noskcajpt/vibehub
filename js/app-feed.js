@@ -204,6 +204,9 @@ function setTab(tab){
 }
 
 function showHome(updateTab=true){
+  // O botão Início abre diretamente o feed, sem voltar a mostrar o ecrã de carregamento.
+  document.getElementById("vhBootScreen")?.remove();
+  document.documentElement.classList.remove("vh-booting");
   if(!currentUser){
     document.querySelectorAll(".home-only").forEach(x=>x.style.display="none");
     document.getElementById("managePanel").classList.remove("show");
