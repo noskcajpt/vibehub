@@ -21,14 +21,15 @@ async function load(){
  const container=$("profileContent");
  if(!db){container.textContent="Não foi possível ligar ao serviço.";return;}
  try{
-  const session=await window.vibeSession?.();user=session?.user||null;
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();if(sessionError)throw sessionError;user=sessionData?.session?.user||null;
   if(!user){container.innerHTML='<div class="vh-profile-empty">Inicia sessão para consultar perfis.<a href="index.html">Entrar</a></div>';return;}
   const params=new URLSearchParams(location.search);
   const targetId=params.get("id")||user.id;
   profileOnly=params.get("source")==="comment";
   own=String(targetId)===String(user.id);
   const result=await db.from("profiles").select("id,display_name,name,username,bio,avatar_url,created_at,verification_badge").eq("id",targetId).maybeSingle();
-  if(result.error||!result.data){container.innerHTML='<div class="vh-profile-empty">Este perfil não está disponível.</div>';return;}
+  if(result.error)throw result.error;
+  if(!result.data){container.innerHTML='<div class="vh-profile-empty">Este perfil não está disponível.</div>';return;}
   profile=result.data;
   const [followersRes,followingRes,postsRes,followState]=await Promise.all([
    db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",targetId),
