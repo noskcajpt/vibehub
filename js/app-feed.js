@@ -1071,7 +1071,34 @@ function modalBackdrop(event){
   if(event.target.id==="modal")closeModal();
 }
 
+function getRememberedAccounts(){
+  try{
+    const saved=JSON.parse(localStorage.getItem("vh_recent_accounts")||"[]");
+    return Array.isArray(saved)?saved.filter(x=>typeof x==="string"&&x.includes("@")).slice(0,5):[];
+  }catch(e){return [];}
+}
+function rememberAccountEmail(email){
+  const clean=String(email||"").trim().toLowerCase();
+  if(!clean||!clean.includes("@"))return;
+  try{
+    const accounts=getRememberedAccounts().filter(x=>x.toLowerCase()!==clean);
+    accounts.unshift(clean);
+    localStorage.setItem("vh_recent_accounts",JSON.stringify(accounts.slice(0,5)));
+  }catch(e){console.warn("Não foi possível guardar a lista de contas.");}
+}
+function selectRememberedAccount(button){
+  const email=button?.dataset?.email||"";
+  const input=document.getElementById("loginEmail");
+  if(input)input.value=email;
+  document.getElementById("loginPassword")?.focus();
+}
 function loginHTML(){
+  const remembered=getRememberedAccounts();
+  const accountsHTML=remembered.length?`
+    <div class="vh-login-accounts">
+      <p style="margin:0 0 8px;color:#a9a2b5;font-size:12px">Contas usadas neste dispositivo</p>
+      ${remembered.map(email=>`<button type="button" class="btn" style="width:100%;margin:4px 0;text-align:left" data-email="${esc(email)}" onclick="selectRememberedAccount(this)">${esc(email)}</button>`).join("")}
+    </div>`:"";
   return `
     <div class="vh-login">
       <div class="vh-login-brand"><span class="vh-login-mark">✦</span><span>VibeHub</span></div>
@@ -1079,6 +1106,7 @@ function loginHTML(){
         <h2>Bem-vindo de volta</h2>
         <p>Entra na tua conta para continuares a acompanhar a comunidade.</p>
       </div>
+      ${accountsHTML}
       <form class="vh-login-form" onsubmit="login(event)">
         <div class="form-group">
           <label for="loginEmail">Email</label>
@@ -2920,6 +2948,7 @@ async function completeLogin(user){
  creators=[];
  currentProfile=null;
  currentUser=user;
+ rememberAccountEmail(user?.email);
  try{await supabaseClient.rpc("vh_log_security_event",{p_event_type:"login"});}catch(e){}
  await carregarPerfil(currentUser);
  mostrarUtilizador(currentUser);
