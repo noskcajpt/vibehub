@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0d10"><title>Mudar de conta · VibeHub</title>
-<link rel="stylesheet" href="css/app.css?v=20261213-account-badge1">
+<link rel="stylesheet" href="css/app.css?v=20261213-account-badge2">
 <link rel="stylesheet" href="css/redesign.css?v=20261213-account-switch">
 <style>
 html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden}
@@ -16,6 +16,9 @@ body{background:#0b0d10;color:#f5f4f7;display:grid;place-items:center;padding:16
 .vh-account-row:focus-visible,.vh-switch-actions a:focus-visible,.vh-switch-actions button:focus-visible{outline:2px solid #a995ff;outline-offset:3px}
 .vh-account-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#7c5cff;color:white;font-weight:700;flex:none}
 .vh-account-email{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}
+.vh-account-email{display:inline-flex;align-items:center;gap:0;flex-wrap:wrap}
+.vh-account-email .vh-verification-badge{align-self:center!important;vertical-align:middle!important;position:relative!important;top:0!important;transform:none!important;margin-top:0!important;margin-bottom:0!important}
+.vh-account-email .vh-verification-badge::after{inset:0!important;width:100%!important;height:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;transform:none!important}
 .vh-account-remove{border:0;background:transparent;color:#a9a2b5;padding:8px;cursor:pointer;font-size:18px}
 .vh-switch-actions{display:grid;gap:10px;margin-top:18px}
 .vh-switch-actions a,.vh-switch-actions button{display:block;width:100%;text-align:center;text-decoration:none;padding:13px;border-radius:12px;background:#7c5cff;color:white;font-weight:650;border:0;cursor:pointer}
