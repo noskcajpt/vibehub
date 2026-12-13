@@ -36,7 +36,7 @@ $("passwordForm").addEventListener("submit",async e=>{
 });
 $("emailForm").addEventListener("submit",async e=>{
  e.preventDefault();const email=$("newEmail").value.trim();msg("emailMessage","A enviar pedido…");
- const r=await db.auth.updateUser({email});
+ const r=await db.auth.updateUser({email},{emailRedirectTo:window.location.origin+"/editar-definicoes.html"});
  if(r.error){msg("emailMessage","Não foi possível pedir a alteração de email. Verifica o endereço e tenta novamente.");return;}
  await logEvent("email_change_requested");msg("emailMessage","Pedido enviado. Confirma a alteração através dos emails de confirmação enviados pelo Supabase.");$("emailForm").reset();
 });
