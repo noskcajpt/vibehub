@@ -81,7 +81,7 @@ function safePublicPostURL(value){
  try{
   const url=new URL(String(value||""));
   if(url.protocol!=="https:"||url.hostname!=="nxurfosepxatjsbfqnks.supabase.co")return "";
-  if(!url.pathname.startsWith("/storage/v1/object/public/media/"))return "";
+  if(!url.pathname.startsWith("/storage/v1/object/public/media/")&&!url.pathname.startsWith("/storage/v1/object/sign/private-media/"))return "";
   return url.href;
  }catch{return "";}
 }
@@ -145,7 +145,13 @@ async function loadChat(){
  if(sharedIds.length){
   const sharedResult=await db.from("posts").select("id,creator_id,title,description,media_url,preview_url,media_type,access_type").in("id",sharedIds);
   if(!sharedResult.error){
-   for(const post of (sharedResult.data||[]))sharedPosts.set(String(post.id),post);
+   for(const post of (sharedResult.data||[])){
+    if(String(post.media_url||"").startsWith("private:")){
+     const signed=await db.storage.from("private-media").createSignedUrl(String(post.media_url).slice(8),300);
+     post.media_url=!signed.error?signed.data?.signedUrl||null:null;
+    }
+    sharedPosts.set(String(post.id),post);
+   }
    const creatorIds=[...new Set((sharedResult.data||[]).map(post=>post.creator_id).filter(Boolean).map(String))];
    if(creatorIds.length){
     const creatorResult=await db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").in("id",creatorIds);
