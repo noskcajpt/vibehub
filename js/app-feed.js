@@ -2261,11 +2261,23 @@ async function openComments(postId){
       const avatar=author.avatar_url?'<img src="'+esc(author.avatar_url)+'" alt="">':initials(authorName);
       const time=item.created_at?new Date(item.created_at).toLocaleString("pt-PT",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";
       const replies=children.get(String(item.id))||[];
-      return '<article class="comment-item '+(isReply?'vh-comment-reply':'')+'"><div class="comment-avatar comment-author-avatar" onclick="location.href=\'perfil.html?id='+encodeURIComponent(item.user_id)+'&source=comment\'">'+avatar+vhBadgeMarkup(author.verification_badge,true)+'</div><div class="comment-body"><div class="comment-bubble"><div class="comment-author-line" onclick="location.href=\'perfil.html?id='+encodeURIComponent(item.user_id)+'&source=comment\'"><strong>'+esc(authorName)+vhBadgeMarkup(author.verification_badge)+'</strong>'+(username?'<span>'+esc(username)+'</span>':'')+'</div><p>'+commentTextHTML(item.content||"")+'</p></div><div class="comment-meta">'+esc(time)+' · <button type="button" class="vh-comment-reply-button" onclick="replyToComment(\''+esc(item.id)+'\',\''+esc(authorName.replace(/'/g,"\\'"))+'\')">Responder</button></div>'+(replies.length?'<div class="vh-comment-replies">'+replies.map(x=>renderOne(x,true)).join("")+'</div>':'')+'</div></article>';
+      return '<article class="comment-item '+(isReply?'vh-comment-reply':'')+'"><div class="comment-avatar comment-author-avatar" onclick="location.href=\'perfil.html?id='+encodeURIComponent(item.user_id)+'&source=comment\'">'+avatar+vhBadgeMarkup(author.verification_badge,true)+'</div><div class="comment-body"><div class="comment-bubble"><div class="comment-author-line" onclick="location.href=\'perfil.html?id='+encodeURIComponent(item.user_id)+'&source=comment\'"><strong>'+esc(authorName)+vhBadgeMarkup(author.verification_badge)+'</strong>'+(username?'<span>'+esc(username)+'</span>':'')+'</div><p>'+commentTextHTML(item.content||"")+'</p></div><div class="comment-meta">'+esc(time)+' · <button type="button" class="vh-comment-reply-button" onclick="replyToComment(\''+esc(item.id)+'\',\''+esc(authorName.replace(/'/g,"\\'"))+'\')">Responder</button>'+(currentUser&&String(currentUser.id)!==String(item.user_id)?' · <button type="button" class="vh-comment-reply-button" onclick="reportComment(\\''+esc(item.id)+'\\')">Denunciar</button>':'')+'</div>'+(replies.length?'<div class="vh-comment-replies">'+replies.map(x=>renderOne(x,true)).join("")+'</div>':'')+'</div></article>';
     };
     list.innerHTML=(children.get("root")||[]).map(x=>renderOne(x)).join("")||'<div class="comments-empty"><strong>Não há comentários principais.</strong></div>';
   }catch(error){console.error("Comentários:",error);list.innerHTML='<div class="comments-empty"><strong>Não foi possível carregar os comentários.</strong><small>Tenta novamente.</small></div>';}
 }
+async function reportComment(commentId){
+  if(!currentUser){openModal("login");return;}
+  const reason=prompt("Motivo da denúncia: spam, assédio, discurso de ódio, conteúdo sexual, violência, fraude, menor em risco ou outro.");
+  if(!reason)return;
+  const map={"spam":"spam","assédio":"harassment","assedio":"harassment","discurso de ódio":"hate","conteúdo sexual":"nudity","violência":"violence","fraude":"fraud","menor em risco":"underage","outro":"other"};
+  const value=map[reason.trim().toLowerCase()]||reason.trim().toLowerCase();
+  if(!["spam","harassment","hate","nudity","violence","fraud","underage","other"].includes(value)){showToast("Escolhe um dos motivos indicados.");return;}
+  const {error}=await supabaseClient.from("content_reports").insert({reporter_id:currentUser.id,target_type:"comment",target_id:commentId,reason:value});
+  if(error){showToast("Não foi possível enviar a denúncia.");return;}
+  showToast("Denúncia enviada à moderação.");
+}
+
 async function addComment(event,postId){
   event.preventDefault();
   if(!currentUser||!supabaseClient)return;
