@@ -27,10 +27,18 @@ async function load(){
   const targetId=params.get("id")||user.id;
   profileOnly=params.get("source")==="comment";
   own=String(targetId)===String(user.id);
-  const result=await db.from("profiles").select("id,display_name,name,username,bio,avatar_url,created_at,verification_badge").eq("id",targetId).maybeSingle();
+  let result=await db.from("profiles").select("id,display_name,name,username,bio,avatar_url,created_at,verification_badge").eq("id",targetId).maybeSingle();
   if(result.error)throw result.error;
+  if(!result.data&&targetId!==user.id){
+   const usernameTarget=String(targetId).replace(/^@/,"");
+   if(usernameTarget){
+    result=await db.from("profiles").select("id,display_name,name,username,bio,avatar_url,created_at,verification_badge").eq("username",usernameTarget).maybeSingle();
+    if(result.error)throw result.error;
+   }
+  }
   if(!result.data){container.innerHTML='<div class="vh-profile-empty">Este perfil não está disponível.</div>';return;}
   profile=result.data;
+  own=String(profile.id)===String(user.id);
   const [followersRes,followingRes,postsRes,followState]=await Promise.all([
    db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",targetId),
    db.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",targetId),
