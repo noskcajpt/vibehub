@@ -32,7 +32,7 @@ function render(profiles,posts,likes,follows){
   (follows||[]).forEach(row=>{const id=String(row.following_id||"");if(id)followerCounts[id]=(followerCounts[id]||0)+1;});
   const byId=new Map((profiles||[]).map(p=>[String(p.id),p]));
   const topProfiles=[...(profiles||[])].filter(p=>!query||`${profileName(p)} ${p.username||""}`.toLocaleLowerCase("pt-PT").includes(query)).sort((a,b)=>(followerCounts[String(b.id)]||0)-(followerCounts[String(a.id)]||0)).slice(0,query?30:3);
-  const topPosts=[...(posts||[])].filter(p=>p.access_type!=="premium"&&p.access_type!=="exclusive")
+  const topPosts=[...(posts||[])]
     .map(p=>({...p,_likes:counts[String(p.id)]||0,_profile:byId.get(String(p.creator_id))||{}}))
     .filter(p=>!query||(p.access_type==="premium"||p.access_type==="exclusive"?`${p._profile.display_name||""} ${p._profile.name||""} ${p._profile.username||""}`:`${p.title||""} ${p.description||""} ${p._profile.display_name||""} ${p._profile.name||""} ${p._profile.username||""}`).toLocaleLowerCase("pt-PT").includes(query))
     .sort((a,b)=>b._likes-a._likes||new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,query?30:5);
