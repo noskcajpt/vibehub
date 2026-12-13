@@ -79,11 +79,11 @@ $("notificationsList").addEventListener("click",async event=>{
    ?await db.from("follows").update({status:"accepted"}).eq("follower_id",actorId).eq("following_id",user.id).eq("status","pending")
    :await db.from("follows").delete().eq("follower_id",actorId).eq("following_id",user.id).eq("status","pending");
   if(result.error)throw result.error;
-  const notice=await db.from("notifications").update({is_read:true}).eq("id",notificationId).eq("user_id",user.id);
-  if(notice.error)throw notice.error;
   items=items.filter(n=>n.id!==notificationId);
   render();
+  const notice=await db.from("notifications").update({is_read:true}).eq("id",notificationId).eq("user_id",user.id);
   $("notificationsMessage").textContent=accept?"Pedido aceite. Agora essa conta pode ver as tuas publicações.":"Pedido recusado.";
+  if(notice.error) $("notificationsMessage").textContent+=" (A notificação poderá continuar por marcar como lida.)";
  }catch(error){
   button.disabled=false;
   $("notificationsMessage").textContent="Não foi possível atualizar o pedido: "+(error.message||"erro desconhecido");
