@@ -1006,7 +1006,7 @@ function renderExplore(){
   }).join("");
 
   const postCards=topPosts.map((p,index)=>{
-    const mediaUrl=(p.access_type==="premium"||p.access_type==="exclusive") ? "" : safeVibeStorageUrl(p.displayMediaUrl||p.media_url,"public");
+    const mediaUrl=(p.access_type==="premium"||p.access_type==="exclusive") ? "" : String(p.media_url||"").startsWith("private:") ? safeVibeStorageUrl(p.displayMediaUrl,"private") : safeVibeStorageUrl(p.displayMediaUrl||p.media_url,"public");
     const isVideo=p.media_type==="video" || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(mediaUrl||"");
     const media=mediaUrl
       ? (isVideo ? `<video src="${esc(mediaUrl)}" muted playsinline preload="metadata"></video>` : `<img src="${esc(mediaUrl)}" alt="${esc(p.title||"Publicação")}" loading="lazy">`)
@@ -1820,7 +1820,7 @@ function renderManagePosts(){
   const mine=posts.filter(p=>String(p.creator_id||"")===String(currentUser?.id||""));
   if(!mine.length){grid.innerHTML=`<div class="empty" style="grid-column:1/-1">Ainda não tens publicações.</div>`;return;}
   grid.innerHTML=mine.map(p=>{
-    const url=(p.access_type==="premium"||p.access_type==="exclusive")?p.displayMediaUrl:p.media_url;
+    const url=(p.access_type==="premium"||p.access_type==="exclusive"||String(p.media_url||"").startsWith("private:"))?p.displayMediaUrl:p.media_url;
     const isVideo=p.media_type==="video"||/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url||"");
     const media=url?(isVideo?`<video src="${esc(url)}" muted preload="metadata"></video>`:`<img src="${esc(url)}" alt="">`):`<div style="padding:25px;text-align:center">🔒 Premium</div>`;
     const type=(p.access_type==="premium"||p.access_type==="exclusive")?"Premium":"Público";
@@ -3153,17 +3153,22 @@ async function createStory(event){
     const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-80)||"story";
     const path=currentUser.id+"/stories/"+Date.now()+"-"+safeName;
     uploadedPath=path;
-    const {error:uploadError}=await supabaseClient.storage.from("media").upload(path,file,{
+    const privacy=await supabaseClient.from("account_settings").select("is_private").eq("user_id",currentUser.id).maybeSingle();
+    if(privacy.error)throw privacy.error;
+    const privateStory=!!privacy.data?.is_private;
+    const storyBucket=privateStory?"private-media":"media";
+    const {error:uploadError}=await supabaseClient.storage.from(storyBucket).upload(path,file,{
       cacheControl:"3600",upsert:false,contentType:file.type
     });
     if(uploadError)throw uploadError;
-    const {data:publicData}=supabaseClient.storage.from("media").getPublicUrl(path);
-    if(!publicData?.publicUrl)throw new Error("Não foi possível obter o endereço da mídia.");
+    const {data:publicData}=privateStory?{data:null}:supabaseClient.storage.from("media").getPublicUrl(path);
+    const storyUrl=privateStory?"private:"+path:publicData?.publicUrl;
+    if(!storyUrl)throw new Error("Não foi possível obter o endereço da mídia.");
     const storyLifetimeMs=30*60*60*1000;
     const expiresAt=new Date(Date.now()+storyLifetimeMs).toISOString();
     const {error:insertError}=await supabaseClient.from("stories").insert({
       user_id:currentUser.id,
-      media_url:publicData.publicUrl,
+      media_url:storyUrl,
       media_type:file.type.startsWith("video/")?"video":"image",
       caption,
       expires_at:expiresAt
@@ -3174,7 +3179,7 @@ async function createStory(event){
     showToast("Story publicado!");
   }catch(error){
     console.error("Publicar Story:",error);
-    if(uploadedPath){try{await supabaseClient.storage.from("media").remove([uploadedPath]);}catch(cleanupError){console.warn("Limpeza da mídia Story:",cleanupError);}}
+    if(uploadedPath){try{await supabaseClient.storage.from(storyBucket||"media").remove([uploadedPath]);}catch(cleanupError){console.warn("Limpeza da mídia Story:",cleanupError);}}
     if(msg){msg.textContent=error.message||"Não foi possível publicar o Story.";msg.className="msg error";}
     if(submit)submit.disabled=false;
   }
@@ -3323,16 +3328,13 @@ async function deleteOwnStory(storyId){
     stories=stories.filter(item=>String(item.id)!==String(storyId));
     const mediaUrl=String(story.media_url||"");
     try{
-      const parsed=new URL(mediaUrl);
-      const marker="/object/public/media/";
-      const position=parsed.pathname.indexOf(marker);
-      if(position>=0){
-        const storagePath=decodeURIComponent(parsed.pathname.slice(position+marker.length));
-        if(storagePath)await supabaseClient.storage.from("media").remove([storagePath]);
+      if(mediaUrl.startsWith("private:")){
+        await supabaseClient.storage.from("private-media").remove([mediaUrl.slice(8)]);
+      }else{
+        const parsed=new URL(mediaUrl),marker="/object/public/media/",position=parsed.pathname.indexOf(marker);
+        if(position>=0){const storagePath=decodeURIComponent(parsed.pathname.slice(position+marker.length));if(storagePath)await supabaseClient.storage.from("media").remove([storagePath]);}
       }
-    }catch(storageError){
-      console.warn("Não foi possível remover o ficheiro do Story:",storageError);
-    }
+    }catch(storageError){console.warn("Não foi possível remover o ficheiro do Story:",storageError);}
     const group=getStoryGroup(story.user_id);
     if(!group.length){
       closeModal();
