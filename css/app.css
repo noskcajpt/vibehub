@@ -2847,3 +2847,10 @@ body[data-page="home"] #feed .post-card-head .creator-handle{font-size:12px!impo
   body[data-page]:not([data-page="home"]) nav.vibe-bottom-nav{display:none!important}
   body[data-page]:not([data-page="home"]) .footer{padding-bottom:100px!important}
 }
+
+/* Selos de verificação públicos */
+.vh-verification-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 15px;width:15px;height:15px;margin-left:5px;border-radius:50%;font:800 10px/1 system-ui,sans-serif;color:#fff;vertical-align:middle;box-shadow:0 0 0 2px rgba(11,13,16,.85)}
+.vh-verification-badge.vh-badge-blue{background:#2388f5}.vh-verification-badge.vh-badge-purple{background:#9b4dff}
+.vh-verification-badge-avatar{position:absolute;right:-2px;bottom:-2px;margin:0;width:15px;height:15px}
+.vh-profile-avatar,.vh-single-avatar,.vh-liked-avatar,.vh-explore-profile-avatar,.comment-avatar,.avatar,.online-avatar-wrap{position:relative}
+.vh-profile-identity h1,.creator-name,.share-user-name,.vh-explore-profile-name,.vh-liked-name,.vh-single-creator-meta strong,.vh-single-comment-name,.chat-person-name,.person-meta strong,.online-name{display:inline-flex;align-items:center;flex-wrap:wrap}
