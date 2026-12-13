@@ -29,7 +29,7 @@ async function load(){
   own=!!user&&String(targetId)===String(user.id);
   let result=await db.from("profiles").select("id,display_name,name,username,bio,avatar_url,created_at,verification_badge").eq("id",targetId).maybeSingle();
   if(result.error)throw result.error;
-  if(!result.data&&targetId!==user.id){
+  if(!result.data&&String(targetId)!==String(user?.id||"")){
    const usernameTarget=String(targetId).replace(/^@/,"");
    if(usernameTarget){
     result=await db.from("profiles").select("id,display_name,name,username,bio,avatar_url,created_at,verification_badge").eq("username",usernameTarget).maybeSingle();
