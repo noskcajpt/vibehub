@@ -33,7 +33,7 @@ const stamp=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTim
 function notice(message,isError=false){const el=$("chatNotice");if(el){el.textContent=message;el.style.color=isError?"#ff8c97":"";}}
 function renderPeople(){
  const box=$("peopleList");
- box.innerHTML=people.length?people.map(p=>'<button type="button" class="person-row '+(selected?.id===p.id?"active":"")+'" data-person="'+esc(p.id)+'"><span class="avatar">'+avatar(p)+'</span><span class="person-meta"><strong>'+esc(name(p))+'</strong><small>'+(p.username?"@"+esc(p.username.replace(/^@/,"")):"Abrir conversa")+'</small></span></button>').join(""):'<div class="chat-empty">Ainda não tens pessoas para mostrar. Segue alguém na página Explorar.</div>';
+ box.innerHTML=people.length?people.map(p=>'<button type="button" class="person-row '+(selected?.id===p.id?"active":"")+'" data-person="'+esc(p.id)+'"><span class="avatar">'+avatar(p)+vhBadgeMarkup(p.verification_badge,true)+'</span><span class="person-meta"><strong>'+esc(name(p))+vhBadgeMarkup(p.verification_badge)+'</strong><small>'+(p.username?"@"+esc(p.username.replace(/^@/,"")):"Abrir conversa")+'</small></span></button>').join(""):'<div class="chat-empty">Ainda não tens pessoas para mostrar. Segue alguém na página Explorar.</div>';
 }
 async function loadPeople(){
  $("peopleList").innerHTML='<div class="chat-empty">A carregar conversas…</div>';
@@ -100,7 +100,7 @@ function sharedPostCard(post,creator,fallbackMessage){
   : premium?'<div class="shared-post-premium">🔒 Conteúdo Premium</div>':'';
  const creatorName=creator?(creator.display_name||creator.name||creator.username||"Criador"):"VibeHub";
  const creatorHandle=creator?.username?"@"+String(creator.username).replace(/^@/,""):"";
- return '<div class="shared-post-card" data-open-post="'+esc(post.id)+'" role="link" tabindex="0" aria-label="Abrir publicação original"><div class="shared-post-label">PUBLICAÇÃO PARTILHADA · ABRIR</div><div class="shared-post-author">'+esc(creatorName)+(creatorHandle?' <span>'+esc(creatorHandle)+'</span>':'')+'</div>'+(post.title?'<strong class="shared-post-title">'+esc(post.title)+'</strong>':'')+(post.description?'<div class="shared-post-description">'+linkifyText(post.description)+'</div>':'')+media+(premium?'<div class="shared-post-premium-note">Conteúdo exclusivo do criador</div>':'')+'</div>';
+ return '<div class="shared-post-card" data-open-post="'+esc(post.id)+'" role="link" tabindex="0" aria-label="Abrir publicação original"><div class="shared-post-label">PUBLICAÇÃO PARTILHADA · ABRIR</div><div class="shared-post-author">'+esc(creatorName)+(creator?vhBadgeMarkup(creator.verification_badge):'')+(creatorHandle?' <span>'+esc(creatorHandle)+'</span>':'')+'</div>'+(post.title?'<strong class="shared-post-title">'+esc(post.title)+'</strong>':'')+(post.description?'<div class="shared-post-description">'+linkifyText(post.description)+'</div>':'')+media+(premium?'<div class="shared-post-premium-note">Conteúdo exclusivo do criador</div>':'')+'</div>';
 }
 function displayMessage(m,sharedPosts,sharedCreators){
  const mine=String(m.sender_id)===String(user.id);
