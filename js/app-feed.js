@@ -445,7 +445,7 @@ async function shareHTML(post){
   let people=[];
   try{
     const [a,b]=await Promise.all([
-      supabaseClient.from("follows").select("following_id").eq("follower_id",currentUser.id),
+      supabaseClient.from("follows").select("following_id,follower_id,status").eq("status","accepted").eq("follower_id",currentUser.id),
       supabaseClient.from("follows").select("follower_id").eq("following_id",currentUser.id)
     ]);
     if(a.error)throw a.error;
@@ -957,9 +957,11 @@ async function carregarCriadores(){
       const id=String(row.following_id||"");
       if(id)followerCounts[id]=(followerCounts[id]||0)+1;
     });
+    const followedIds=new Set((followsRes.data||[]).filter(row=>String(row.follower_id)===String(currentUser?.id)).map(row=>String(row.following_id)));
     creators=(profilesRes.data||[]).map(profile=>({
       ...profile,
-      followerCount:followerCounts[String(profile.id)]||0
+      followerCount:followerCounts[String(profile.id)]||0,
+      isFollowed:followedIds.has(String(profile.id))
     }));
   }catch(e){
     console.warn("Perfis/ranking de seguidores não carregados:",e?.message||e);
@@ -978,6 +980,8 @@ function renderExplore(){
     .sort((a,b)=>Number(b.likeCount||0)-Number(a.likeCount||0) || new Date(b.created_at||0)-new Date(a.created_at||0))
     .slice(0,5);
   const topCreators=[...creators]
+    .filter(c=>!currentUser||String(c.id)!==String(currentUser.id))
+    .filter(c=>!c.isFollowed)
     .filter(c=>!query || `${c.display_name||c.name||""} ${c.username||""}`.toLowerCase().includes(query))
     .sort((a,b)=>Number(b.followerCount||0)-Number(a.followerCount||0))
     .slice(0,3);
@@ -1006,7 +1010,7 @@ function renderExplore(){
 
   grid.innerHTML=`
     <section class="vh-explore-section vh-explore-people">
-      <div class="vh-explore-heading"><h2>Perfis em destaque</h2><span>Top 3</span></div>
+      <div class="vh-explore-heading"><h2>Sugestões para seguir</h2><span>Top 3</span></div>
       <div class="vh-explore-profile-row">${profileCards||'<div class="vh-explore-empty">Ainda não há perfis suficientes.</div>'}</div>
     </section>
     <section class="vh-explore-section vh-explore-popular">
