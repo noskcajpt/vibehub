@@ -2268,13 +2268,12 @@ async function openComments(postId){
 }
 async function reportComment(commentId){
   if(!currentUser){openModal("login");return;}
-  const reason=prompt("Motivo da denúncia: spam, assédio, discurso de ódio, conteúdo sexual, violência, fraude, menor em risco ou outro.");
-  if(!reason)return;
-  const map={"spam":"spam","assédio":"harassment","assedio":"harassment","discurso de ódio":"hate","conteúdo sexual":"nudity","violência":"violence","fraude":"fraud","menor em risco":"underage","outro":"other"};
-  const value=map[reason.trim().toLowerCase()]||reason.trim().toLowerCase();
-  if(!["spam","harassment","hate","nudity","violence","fraud","underage","other"].includes(value)){showToast("Escolhe um dos motivos indicados.");return;}
-  const {error}=await supabaseClient.from("content_reports").insert({reporter_id:currentUser.id,target_type:"comment",target_id:commentId,reason:value});
-  if(error){showToast("Não foi possível enviar a denúncia.");return;}
+  const details=prompt("Descreve o motivo da denúncia:");
+  if(details===null)return;
+  const cleanDetails=details.trim();
+  if(!cleanDetails){showToast("Escreve um motivo para a denúncia.");return;}
+  const {error}=await supabaseClient.from("content_reports").insert({reporter_id:currentUser.id,target_type:"comment",target_id:commentId,reason:"other",details:cleanDetails});
+  if(error){console.error("Erro ao denunciar comentário:",error);showToast("Não foi possível enviar a denúncia.");return;}
   showToast("Denúncia enviada à moderação.");
 }
 
