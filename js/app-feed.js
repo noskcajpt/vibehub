@@ -173,18 +173,16 @@ function esc(value){
 }
 
 function linkifyPostText(value){
- const safe=esc(value);
- return safe.replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi,function(match){
+ let safe=esc(value);
+ safe=safe.replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi,function(match){
   let clean=match;
   while(clean.length && ".,!?;:)}]".includes(clean.slice(-1)))clean=clean.slice(0,-1);
-  const tail=match.slice(clean.length);
-  const href=clean.startsWith("www.")?"https://"+clean:clean;
-  try{
-   const u=new URL(href.replace(/&amp;/g,"&"));
-   if(u.protocol!=="http:"&&u.protocol!=="https:")return match;
-   return '<a class="vh-text-link" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">'+clean+'</a>'+tail;
-  }catch{return match;}
+  const tail=match.slice(clean.length),href=clean.startsWith("www.")?"https://"+clean:clean;
+  try{const u=new URL(href.replace(/&amp;/g,"&"));if(u.protocol!=="http:"&&u.protocol!=="https:")return match;return '<a class="vh-text-link" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">'+clean+'</a>'+tail;}catch{return match;}
  });
+ safe=safe.replace(/(^|\s)@([a-zA-Z0-9_.]{2,30})/g,(all,space,handle)=>space+'<a class="vh-comment-mention" href="perfil.html?username='+encodeURIComponent(handle)+'">@'+esc(handle)+'</a>');
+ safe=safe.replace(/(^|\s)#([\p{L}0-9_]{2,40})/gu,(all,space,tag)=>space+'<a class="vh-comment-hashtag" href="index.html?tag='+encodeURIComponent(tag)+'">#'+esc(tag)+'</a>');
+ return safe;
 }
 
 
@@ -2173,12 +2171,9 @@ async function toggleLike(button,postId){
   }
 }
 
-function commentTextHTML(value,profilesById){
+function commentTextHTML(value){
   let safe=esc(value);
-  safe=safe.replace(/(^|\s)@([a-zA-Z0-9_.]{2,30})/g,(all,space,handle)=>{
-    const profile=Object.values(profilesById||{}).find(p=>String(p.username||"").replace(/^@/,"").toLowerCase()===handle.toLowerCase());
-    return space+(profile?'<a class="vh-comment-mention" href="perfil.html?id='+encodeURIComponent(profile.id)+'">@'+esc(handle)+'</a>':'<span class="vh-comment-mention">@'+esc(handle)+'</span>');
-  });
+  safe=safe.replace(/(^|\s)@([a-zA-Z0-9_.]{2,30})/g,(all,space,handle)=>space+'<a class="vh-comment-mention" href="perfil.html?username='+encodeURIComponent(handle)+'">@'+esc(handle)+'</a>');
   safe=safe.replace(/(^|\s)#([\p{L}0-9_]{2,40})/gu,(all,space,tag)=>space+'<a class="vh-comment-hashtag" href="index.html?tag='+encodeURIComponent(tag)+'">#'+esc(tag)+'</a>');
   return safe;
 }
@@ -2222,7 +2217,7 @@ async function openComments(postId){
       const avatar=author.avatar_url?'<img src="'+esc(author.avatar_url)+'" alt="">':initials(authorName);
       const time=item.created_at?new Date(item.created_at).toLocaleString("pt-PT",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";
       const replies=children.get(String(item.id))||[];
-      return '<article class="comment-item '+(isReply?'vh-comment-reply':'')+'"><div class="comment-avatar comment-author-avatar" onclick="location.href=\'perfil.html?id='+encodeURIComponent(item.user_id)+'&source=comment\'">'+avatar+vhBadgeMarkup(author.verification_badge,true)+'</div><div class="comment-body"><div class="comment-bubble"><div class="comment-author-line" onclick="location.href=\'perfil.html?id='+encodeURIComponent(item.user_id)+'&source=comment\'"><strong>'+esc(authorName)+vhBadgeMarkup(author.verification_badge)+'</strong>'+(username?'<span>'+esc(username)+'</span>':'')+'</div><p>'+commentTextHTML(item.content||"",profilesById)+'</p></div><div class="comment-meta">'+esc(time)+' · <button type="button" class="vh-comment-reply-button" onclick="replyToComment(\''+esc(item.id)+'\',\''+esc(authorName.replace(/'/g,"\\'"))+'\')">Responder</button></div>'+(replies.length?'<div class="vh-comment-replies">'+replies.map(x=>renderOne(x,true)).join("")+'</div>':'')+'</div></article>';
+      return '<article class="comment-item '+(isReply?'vh-comment-reply':'')+'"><div class="comment-avatar comment-author-avatar" onclick="location.href=\'perfil.html?id='+encodeURIComponent(item.user_id)+'&source=comment\'">'+avatar+vhBadgeMarkup(author.verification_badge,true)+'</div><div class="comment-body"><div class="comment-bubble"><div class="comment-author-line" onclick="location.href=\'perfil.html?id='+encodeURIComponent(item.user_id)+'&source=comment\'"><strong>'+esc(authorName)+vhBadgeMarkup(author.verification_badge)+'</strong>'+(username?'<span>'+esc(username)+'</span>':'')+'</div><p>'+commentTextHTML(item.content||"")+'</p></div><div class="comment-meta">'+esc(time)+' · <button type="button" class="vh-comment-reply-button" onclick="replyToComment(\''+esc(item.id)+'\',\''+esc(authorName.replace(/'/g,"\\'"))+'\')">Responder</button></div>'+(replies.length?'<div class="vh-comment-replies">'+replies.map(x=>renderOne(x,true)).join("")+'</div>':'')+'</div></article>';
     };
     list.innerHTML=(children.get("root")||[]).map(x=>renderOne(x)).join("")||'<div class="comments-empty"><strong>Não há comentários principais.</strong></div>';
   }catch(error){console.error("Comentários:",error);list.innerHTML='<div class="comments-empty"><strong>Não foi possível carregar os comentários.</strong><small>Tenta novamente.</small></div>';}
