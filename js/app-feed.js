@@ -3164,7 +3164,7 @@ async function createStory(event){
     const {data:publicData}=privateStory?{data:null}:supabaseClient.storage.from("media").getPublicUrl(path);
     const storyUrl=privateStory?"private:"+path:publicData?.publicUrl;
     if(!storyUrl)throw new Error("Não foi possível obter o endereço da mídia.");
-    const storyLifetimeMs=30*60*60*1000;
+    const storyLifetimeMs=30*24*60*60*1000;
     const expiresAt=new Date(Date.now()+storyLifetimeMs).toISOString();
     const {error:insertError}=await supabaseClient.from("stories").insert({
       user_id:currentUser.id,
