@@ -638,7 +638,7 @@ function renderPost(post){
 
   if(access && !mediaUrl){
     media=previewUrl
-      ? `<div class="post-media premium-preview"><img src="${esc(previewUrl)}" alt="Pré-visualização desfocada de conteúdo Premium"><div class="premium-preview-overlay"><div class="premium-preview-lock">🔒</div><strong>Conteúdo Premium</strong><span>Desbloqueia para ver esta publicação</span></div>${titleOverlay}</div>`
+      ? `<div class="post-media premium-preview"><img src="${esc(previewUrl)}" alt="Pré-visualização desfocada de conteúdo Premium" style="filter:blur(30px)!important;-webkit-filter:blur(30px)!important;transform:scale(1.12)!important;"><div class="premium-preview-overlay"><div class="premium-preview-lock">🔒</div><strong>Conteúdo Premium</strong><span>Desbloqueia para ver esta publicação</span></div>${titleOverlay}</div>`
       : `<div class="post-media premium-media" style="display:grid;place-items:center;min-height:180px;background:#171321;color:#d9c8ff"><div style="text-align:center;padding:24px"><div style="font-size:30px">🔒</div><strong>Conteúdo Premium</strong><div style="font-size:13px;margin-top:6px;color:#b9abc9">Desbloqueia para ver esta publicação</div></div>${titleOverlay}</div>`;
   }else if(mediaUrl){
     media=isVideo
