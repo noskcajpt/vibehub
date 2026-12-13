@@ -456,7 +456,7 @@ async function shareHTML(post){
     const name=p.display_name||p.name||p.username||"Utilizador";
     const avatar=p.avatar_url?`<img src="${esc(p.avatar_url)}" alt="">`:initials(name);
     const username=p.username?"@"+p.username.replace(/^@/,""):"";
-    return `<div class="share-user" data-share-search="${esc((name+" "+username).toLowerCase())}"><div class="avatar">${avatar}${vhBadgeMarkup(p.verification_badge,true)}</div><div class="share-user-meta"><div class="share-user-name">${esc(name)}${vhBadgeMarkup(p.verification_badge)}</div><div class="share-user-handle">${esc(username)}${vhBadgeMarkup(p.verification_badge)}</div></div><button class="btn primary share-send" onclick="sendPostToUser('${esc(post.id)}','${esc(p.id)}',this)">Enviar</button></div>`;
+    return `<div class="share-user" data-share-search="${esc((name+" "+username).toLowerCase())}"><div class="avatar">${avatar}${vhBadgeMarkup(p.verification_badge,true)}</div><div class="share-user-meta"><div class="share-user-name">${esc(name)}${vhBadgeMarkup(p.verification_badge)}</div><div class="share-user-handle">${esc(username)}</div></div><button class="btn primary share-send" onclick="sendPostToUser('${esc(post.id)}','${esc(p.id)}',this)">Enviar</button></div>`;
   }).join("") : `<div class="empty">Ainda não tens pessoas seguidas ou seguidores para enviar.</div>`;
   return `
     <div class="share-dialog">
@@ -640,7 +640,7 @@ function renderPost(post){
   const age=createdAt && !Number.isNaN(createdAt.getTime()) ? Math.max(0,Date.now()-createdAt.getTime()) : 0;
   const timeLabel=!createdAt || Number.isNaN(createdAt.getTime()) ? "" : age<60000 ? "agora" : age<3600000 ? Math.floor(age/60000)+" min" : age<86400000 ? Math.floor(age/3600000)+" h" : Math.floor(age/86400000)+" d";
   const isOwnPost=!!currentUser&&String(post.creator_id)===String(currentUser.id);
-  const creatorHead=`<div class="post-head creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')"><div class="avatar">${avatar}${vhBadgeMarkup(post.verification_badge,true)}</div><div class="creator-meta"><div class="creator-name">${esc(post.creatorName||"Criador")}${vhBadgeMarkup(post.verification_badge)}</div><div class="creator-handle">${esc(post.creatorUsername?"@"+post.creatorUsername.replace(/^@/,""):"")}${post.verification_badge&&post.verification_badge!=="none"?vhBadgeMarkup(post.verification_badge):""}${timeLabel ? " · "+timeLabel : ""}</div></div></div>${isOwnPost?'<button class="manage-dots post-owner-dots" type="button" onclick="event.stopPropagation();toggleManageMenu(this);return false;" aria-label="Opções da publicação" title="Opções">⋯</button><div class="manage-menu post-owner-menu"><button type="button" onclick="event.stopPropagation();editPost(\''+esc(post.id)+'\')">Editar</button><button type="button" class="danger" onclick="event.stopPropagation();deletePost(\''+esc(post.id)+'\')">Eliminar</button></div>':''}`;
+  const creatorHead=`<div class="post-head creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')"><div class="avatar">${avatar}${vhBadgeMarkup(post.verification_badge,true)}</div><div class="creator-meta"><div class="creator-name">${esc(post.creatorName||"Criador")}${vhBadgeMarkup(post.verification_badge)}</div><div class="creator-handle">${esc(post.creatorUsername?"@"+post.creatorUsername.replace(/^@/,""):"")}${timeLabel ? " · "+timeLabel : ""}</div></div></div>${isOwnPost?'<button class="manage-dots post-owner-dots" type="button" onclick="event.stopPropagation();toggleManageMenu(this);return false;" aria-label="Opções da publicação" title="Opções">⋯</button><div class="manage-menu post-owner-menu"><button type="button" onclick="event.stopPropagation();editPost(\''+esc(post.id)+'\')">Editar</button><button type="button" class="danger" onclick="event.stopPropagation();deletePost(\''+esc(post.id)+'\')">Eliminar</button></div>':''}`;
   let media="";
   const titleOverlay = post.title ? `<div class="post-title-overlay">${linkifyPostText(post.title)}</div>` : "";
 
@@ -1213,7 +1213,7 @@ function profileHTML(){
           <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
         </button>
       </div>
-      <p>${username ? "@"+esc(username.replace(/^@/,""))+vhBadgeMarkup(p.verification_badge) : ""}</p>
+      <p>${username ? "@"+esc(username.replace(/^@/,"")) : ""}</p>
     </div>
     <div class="profile-stats">
       <div class="stat"><strong>${stats.likes}</strong><span>Curtidas</span></div>
@@ -1350,7 +1350,7 @@ function creatorHTML(profile){
     <div class="modal-head"><h2>Perfil</h2><button class="close" onclick="closeModal()">×</button></div>
     <div class="creator-profile-head">
       <div class="avatar">${avatar}${vhBadgeMarkup(profile.verification_badge,true)}</div>
-      <div style="min-width:0"><h3>${esc(name)}${vhBadgeMarkup(profile.verification_badge)}</h3><p>${esc(username)}${vhBadgeMarkup(profile.verification_badge)}</p></div>
+      <div style="min-width:0"><h3>${esc(name)}${vhBadgeMarkup(profile.verification_badge)}</h3><p>${esc(username)}</p></div>
     </div>
     <div class="creator-profile-description">${esc(profile.bio||"")}</div>
     <div class="profile-stats">
@@ -2416,7 +2416,7 @@ function creatorHTML(profile){
     <div class="modal-head"><h2>Perfil</h2><button class="close" onclick="closeModal()">×</button></div>
     <div class="creator-profile-head">
       <div class="avatar">${avatar}${vhBadgeMarkup(profile.verification_badge,true)}</div>
-      <div style="min-width:0"><h3>${esc(name)}${vhBadgeMarkup(profile.verification_badge)}</h3><p>${esc(username)}${vhBadgeMarkup(profile.verification_badge)}</p></div>
+      <div style="min-width:0"><h3>${esc(name)}${vhBadgeMarkup(profile.verification_badge)}</h3><p>${esc(username)}</p></div>
     </div>
     <div class="creator-profile-description">${esc(profile.bio||"")}</div>
     <div class="profile-stats">
