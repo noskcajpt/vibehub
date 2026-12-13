@@ -34,8 +34,13 @@
     document.documentElement.classList.remove("vh-booting");
     setTimeout(() => screen.remove(), 320);
   };
-  document.documentElement.classList.add("vh-booting");
   window.addEventListener("vh:app-ready", finish, { once: true });
+  window.addEventListener("vh:show-boot", () => {
+    if (!closed) {
+      document.documentElement.classList.add("vh-booting");
+      screen.classList.add("vh-boot-visible");
+    }
+  }, { once: true });
   window.addEventListener("load", () => {
     const status = document.getElementById("vhBootStatus");
     if (status && !closed) status.textContent = "A finalizar...";
