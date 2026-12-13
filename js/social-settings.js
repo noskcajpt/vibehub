@@ -11,21 +11,6 @@ async function load(){try{if(!db)throw new Error("Serviço indisponível.");awai
 $("socialSettingsForm").addEventListener("submit",async e=>{e.preventDefault();try{await session();const current={};prefs.forEach(k=>current[k]=checked("notify_"+k));const payload={user_id:user.id,is_private:checked("privacyMode"),dm_permission:$("dmPermission").value,comment_permission:$("commentPermission").value,notification_preferences:current,updated_at:new Date().toISOString()};const {error}=await db.from("account_settings").upsert(payload,{onConflict:"user_id"});if(error)throw error;say("Preferências guardadas.");}catch(e){say(e.message||"Não foi possível guardar.",true);}});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-remove][data-table]");if(!b)return;try{const table=b.dataset.table,owner=table==="user_blocks"?"blocker_id":"muter_id",target=table==="user_blocks"?"blocked_id":"muted_id";const {error}=await db.from(table).delete().eq(owner,user.id).eq(target,b.dataset.remove);if(error)throw error;await loadLists(table,owner,table==="user_blocks"?"blockedList":"mutedList",table==="user_blocks"?"bloqueadas":"silenciadas");say("Lista atualizada.");}catch(err){say(err.message||"Não foi possível atualizar a lista.",true);}});
 
-const emailForm=$("emailForm");
-emailForm?.addEventListener("submit",async e=>{
- e.preventDefault();
- const msg=$("emailMessage"),button=emailForm.querySelector("button[type=submit]");
- try{
-  await session();
-  const email=$("newEmail").value.trim();
-  if(!email)throw new Error("Introduz um endereço de email válido.");
-  button.disabled=true;msg.textContent="A enviar pedido de confirmação…";
-  const {error}=await db.auth.updateUser({email},{emailRedirectTo:window.location.origin+"/editar-definicoes.html"});
-  if(error)throw error;
-  msg.textContent="Pedido enviado. Confirma a alteração através do email que o Supabase te enviar.";
- }catch(err){msg.textContent=err.message||"Não foi possível pedir a alteração.";msg.style.color="#ff8c97";}
- finally{button.disabled=false;}
-});
 $("usernameForm")?.addEventListener("submit",async e=>{
  e.preventDefault();
  const msg=$("usernameMessage"),button=$("usernameForm").querySelector("button[type=submit]");
