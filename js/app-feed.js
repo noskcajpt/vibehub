@@ -656,7 +656,7 @@ function renderPost(post){
   const mediaActions='<div class="vh-media-actions">'+likeButton+commentButton+(!access?shareButton:"")+'</div>';
   return '<article id="post-'+esc(post.id)+'" class="post-card x-style-post '+(access?"premium-post ":"")+(mediaUrl?"media-post ":"")+(!mediaUrl&&captionText?"text-only-post":"")+'">'+
     (media ? media.replace(/(<div class="post-media[^"]*"[^>]*>)/,'$1<div class="vh-media-creator">'+creatorHead+'</div>'+(mediaUrl?mediaActions:"")) : '<div class="post-card-head">'+creatorHead+'</div>')+
-    '<div class="post-content">'+caption+'<div class="post-caption-footer">'+price+(access&&!mediaUrl?'<button class="btn primary access-action" onclick="event.stopPropagation();postAction(\'premium\',\''+esc(post.id)+'\\')">Obter acesso</button>':"")+'</div>'+(media?"":textActions)+'</div></article>';
+    '<div class="post-content">'+caption+'<div class="post-caption-footer">'+price+(access&&!mediaUrl?'<button class="btn primary access-action" onclick="event.stopPropagation();postAction(\'premium\',\''+esc(post.id)+'\')">Obter acesso</button>':"")+'</div>'+(media?"":textActions)+'</div></article>';
 }
 function openPost(postId){
   const url=new URL(window.location.href);
