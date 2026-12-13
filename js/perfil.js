@@ -23,21 +23,22 @@ async function load(){
  try{
   const {data:sessionData,error:sessionError}=await db.auth.getSession();if(sessionError)throw sessionError;user=sessionData?.session?.user||null;
   const params=new URLSearchParams(location.search);
-  const targetId=params.get("id")||(user?.id||"");
-  if(!targetId){container.innerHTML='<div class="vh-profile-empty">Perfil não encontrado.</div>';return;}
+  let targetId=params.get("id")||(params.get("username")?null:(user?.id||""));
+  if(!targetId&&!params.get("username")){container.innerHTML='<div class="vh-profile-empty">Perfil não encontrado.</div>';return;}
   profileOnly=params.get("source")==="comment";
   own=!!user&&String(targetId)===String(user.id);
-  let result=await db.from("profiles").select("id,display_name,name,username,bio,avatar_url,created_at,verification_badge,cover_url,website_url").eq("id",targetId).maybeSingle();
+  const profileSelect="id,display_name,name,username,bio,avatar_url,created_at,verification_badge,cover_url,website_url";
+  let result=params.get("username")
+    ?await db.from("profiles").select(profileSelect).eq("username",String(params.get("username")).replace(/^@/,"")).maybeSingle()
+    :await db.from("profiles").select(profileSelect).eq("id",targetId).maybeSingle();
   if(result.error)throw result.error;
-  if(!result.data&&String(targetId)!==String(user?.id||"")){
+  if(!result.data&&targetId&&String(targetId)!==String(user?.id||"")){
    const usernameTarget=String(targetId).replace(/^@/,"");
-   if(usernameTarget){
-    result=await db.from("profiles").select("id,display_name,name,username,bio,avatar_url,created_at,verification_badge").eq("username",usernameTarget).maybeSingle();
-    if(result.error)throw result.error;
-   }
+   if(usernameTarget){result=await db.from("profiles").select(profileSelect).eq("username",usernameTarget).maybeSingle();if(result.error)throw result.error;}
   }
   if(!result.data){container.innerHTML='<div class="vh-profile-empty">Este perfil não está disponível.</div>';return;}
   profile=result.data;
+  targetId=profile.id;
   own=!!user&&String(profile.id)===String(user.id);
   const [followersRes,followingRes,postsRes,followState,repostsRes]=await Promise.all([
    db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",targetId).eq("status","accepted"),
