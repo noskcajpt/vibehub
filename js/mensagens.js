@@ -35,8 +35,8 @@ function renderPeople(){
 async function loadPeople(){
  $("peopleList").innerHTML='<div class="chat-empty">A carregar conversas…</div>';
  const [outgoing,incoming,chats]=await Promise.all([
-  db.from("follows").select("following_id").eq("follower_id",user.id),
-  db.from("follows").select("follower_id").eq("following_id",user.id),
+  db.from("follows").select("following_id").eq("follower_id",user.id).eq("status","accepted"),
+  db.from("follows").select("follower_id").eq("following_id",user.id).eq("status","accepted"),
   db.from("messages").select("sender_id,receiver_id,created_at").or("sender_id.eq."+user.id+",receiver_id.eq."+user.id).order("created_at",{ascending:false}).limit(1000)
  ]);
  const errors=[outgoing.error,incoming.error,chats.error].filter(Boolean);
