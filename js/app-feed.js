@@ -3148,7 +3148,7 @@ async function createStory(event){
   const submit=document.querySelector("#modalCard form button[type='submit']");
   if(submit)submit.disabled=true;
   if(msg){msg.textContent="A carregar Story...";msg.className="msg";}
-  let uploadedPath=null;
+  let uploadedPath=null,storyBucket="media";
   try{
     const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-80)||"story";
     const path=currentUser.id+"/stories/"+Date.now()+"-"+safeName;
@@ -3156,7 +3156,7 @@ async function createStory(event){
     const privacy=await supabaseClient.from("account_settings").select("is_private").eq("user_id",currentUser.id).maybeSingle();
     if(privacy.error)throw privacy.error;
     const privateStory=!!privacy.data?.is_private;
-    const storyBucket=privateStory?"private-media":"media";
+    storyBucket=privateStory?"private-media":"media";
     const {error:uploadError}=await supabaseClient.storage.from(storyBucket).upload(path,file,{
       cacheControl:"3600",upsert:false,contentType:file.type
     });
