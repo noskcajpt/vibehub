@@ -73,7 +73,7 @@ async function loadPostsAndComments(){
  for(const comment of commentResult.data||[]){if(!commentsByPost.has(comment.post_id))commentsByPost.set(comment.post_id,[]);commentsByPost.get(comment.post_id).push(comment);}
  const ids=[...new Set([...postsCache.map(p=>p.creator_id),...(commentResult.data||[]).map(c=>c.user_id)].filter(Boolean))];
  if(ids.length){
-  const people=await db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge,verification_badge").in("id",ids);
+  const people=await db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").in("id",ids);
   if(!people.error)for(const person of people.data||[])profilesById.set(person.id,person);
  }
  renderPosts();
@@ -97,7 +97,7 @@ async function searchAll(value){
   if(!related.error)for(const post of related.data||[])if(!postsCache.some(p=>p.id===post.id))postsCache.push(post);
  }
  if(relatedUserIds.length){
-  const people=await db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge,verification_badge").in("id",relatedUserIds);
+  const people=await db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").in("id",relatedUserIds);
   if(!people.error)for(const person of people.data||[])profilesById.set(person.id,person);
  }
  const sections=[];
