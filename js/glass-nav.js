@@ -1,7 +1,7 @@
 (async () => {
   const requestedView = new URLSearchParams(location.search).get("view");
   const page = requestedView === "criar" ? "criar" : (document.body.dataset.page || (location.pathname.endsWith("/") || location.pathname.endsWith("index.html") ? "home" : ""));
-  const supported = ["home","explorar","criar","mensagens","notificacoes","curtidas","perfil","monetizacao","definicoes","admin","premium","privacidade","termos","redefinir"];
+  const supported = ["home","explorar","criar","mensagens","notificacoes","curtidas","perfil","monetizacao","definicoes","admin","premium","privacidade","termos","redefinir","contas"];
   const authClient = window.vibeSupabase;
   if (authClient?.auth?.onAuthStateChange) {
     authClient.auth.onAuthStateChange((event, session) => {
@@ -395,8 +395,8 @@
     el.addEventListener("mouseenter",()=>{if(!bar.classList.contains("mini"))return;const r=el.getBoundingClientRect();tip.textContent=el.dataset.tip;tip.style.left=(r.right+12)+"px";tip.style.top=(r.top+r.height/2)+"px";tip.style.opacity="1";});
     el.addEventListener("mouseleave",()=>tip.style.opacity="0");
   });
-  bar.querySelector(".vh-logout").addEventListener("click",async()=>{
-    if(!db)return;const result=await db.auth.signOut({scope:"local"});if(!result.error)location.href="contas.html";
+  bar.querySelector(".vh-logout").addEventListener("click",()=>{
+    location.href="contas.html";
   });
   document.addEventListener("keydown",e=>{
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){
