@@ -2364,3 +2364,28 @@ html body[data-page="home"] #feed.feed article.post-card > .post-media.premium-p
   -webkit-filter:blur(30px)!important;
   transform:scale(1.12)!important;
 }
+
+
+/* VibeHub — fundo de menus e janelas desfocado, fixo e imóvel */
+html body.vh-modal-open{
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+}
+html body.vh-modal-open #modal,
+html body #modal.show{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  height:100dvh!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-backdrop-filter:blur(20px) saturate(135%)!important;
+  backdrop-filter:blur(20px) saturate(135%)!important;
+  background:rgba(5,5,11,.58)!important;
+  z-index:999!important;
+}
+html body #modal.show #modalCard{
+  position:relative!important;
+  z-index:1!important;
+}
