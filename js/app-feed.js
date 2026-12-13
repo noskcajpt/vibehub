@@ -421,6 +421,7 @@ async function openShareModal(post){
   const modal=document.getElementById("modal"),card=document.getElementById("modalCard");
   if(!modal||!card)return;
   card.innerHTML=`<div class="modal-head"><h2>Partilhar publicação</h2><button class="close" onclick="closeModal()">×</button></div><div class="empty">A carregar pessoas...</div>`;
+  lockVhModalBackground();
   modal.classList.add("show");
   card.innerHTML=await shareHTML(post);
 }
@@ -993,6 +994,33 @@ function renderExplore(){
    MODAIS
 ========================= */
 
+let vhModalScrollY=0;
+let vhModalBodyLocked=false;
+
+function lockVhModalBackground(){
+  if(vhModalBodyLocked)return;
+  vhModalScrollY=window.scrollY||window.pageYOffset||0;
+  document.body.style.position="fixed";
+  document.body.style.top=`-${vhModalScrollY}px`;
+  document.body.style.left="0";
+  document.body.style.right="0";
+  document.body.style.width="100%";
+  document.body.style.overflow="hidden";
+  vhModalBodyLocked=true;
+}
+
+function unlockVhModalBackground(){
+  if(!vhModalBodyLocked)return;
+  document.body.style.position="";
+  document.body.style.top="";
+  document.body.style.left="";
+  document.body.style.right="";
+  document.body.style.width="";
+  document.body.style.overflow="";
+  window.scrollTo(0,vhModalScrollY);
+  vhModalBodyLocked=false;
+}
+
 function openModal(type,data=null){
   const modal=document.getElementById("modal");
   const card=document.getElementById("modalCard");
@@ -1027,6 +1055,7 @@ function openModal(type,data=null){
 
 function closeModal(){
   document.getElementById("modal")?.classList.remove("show");
+  unlockVhModalBackground();
   if(currentModal.type==="storyCreate" && storyPreviewObjectUrl){
     URL.revokeObjectURL(storyPreviewObjectUrl);
     storyPreviewObjectUrl=null;
