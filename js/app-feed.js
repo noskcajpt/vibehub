@@ -2912,6 +2912,13 @@ async function verifyLoginMfa(event){
 }
 async function completeLogin(user){
  loginAttemptInProgress=false;
+ // Limpa os canais e dados da conta anterior antes de trocar de utilizador.
+ removeRealtimeChannels();
+ pararPresenca();
+ posts=[];
+ stories=[];
+ creators=[];
+ currentProfile=null;
  currentUser=user;
  try{await supabaseClient.rpc("vh_log_security_event",{p_event_type:"login"});}catch(e){}
  await carregarPerfil(currentUser);
@@ -2922,7 +2929,7 @@ async function completeLogin(user){
  setupFeedRealtime();
  setupMessagesRealtime();
  render();
- showToast("Login efetuado!");
+ showToast("Conta alterada com sucesso!");
 }
 
 function showLoginMfaPrompt(factorId,challengeId,user){
