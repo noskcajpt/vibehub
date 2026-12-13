@@ -102,7 +102,7 @@ async function searchAll(value){
  }
  const sections=[];
  if(foundProfiles.length){
-  const profileItems=foundProfiles.map(person=>'<div class="staff-row" id="search-profile-'+esc(person.id)+'"><div class="staff-profile">'+(person.avatar_url?'<img class="staff-avatar" src="'+esc(person.avatar_url)+'" alt="">':'<span class="staff-avatar"></span>')+'<div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+badgeMarkup(person.verification_badge)+'</strong><small>@'+esc(person.username||"sem-username")+' · '+esc(shortId(person.id))+'</small></div></div><button class="btn" data-action="focus-profile" data-id="'+esc(person.id)+'">Localizar</button></div>').join("");
+  const profileItems=foundProfiles.map(person=>'<div class="staff-row" id="search-profile-'+esc(person.id)+'"><div class="staff-profile">'+(person.avatar_url?'<img class="staff-avatar" src="'+esc(person.avatar_url)+'" alt="">':'<span class="staff-avatar"></span>')+'<div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+badgeMarkup(person.verification_badge)+'</strong><small>@'+esc(person.username||"sem-username")+' · '+esc(shortId(person.id))+'</small></div></div><div class="staff-actions"><button class="btn" data-action="focus-profile" data-id="'+esc(person.id)+'">Localizar</button><button class="btn danger" data-action="delete-profile" data-id="'+esc(person.id)+'">Eliminar perfil</button></div></div>').join("");
   sections.push('<section class="staff-search-section"><h3>Perfis encontrados</h3>'+profileItems+'</section>');
  }
  if(foundPosts.length){
@@ -122,7 +122,7 @@ async function loadUsers(){
  const box=$("staffUsers"),result=await db.rpc("vh_admin_list_profiles");
  if(result.error){box.textContent="Não foi possível carregar utilizadores: "+result.error.message;return;}
  window.__vhAdminPeople=result.data||[];
- box.innerHTML=(result.data||[]).map(person=>'<div class="staff-row" id="user-'+esc(person.id)+'"><div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+badgeMarkup(person.verification_badge)+'</strong><small>'+esc(person.username||"")+' · '+esc(person.id)+'</small></div><div class="staff-actions"><select class="field" data-role-user="'+esc(person.id)+'"><option value="user" '+(person.role==="user"?"selected":"")+' >Utilizador</option><option value="moderator" '+(person.role==="moderator"?"selected":"")+' >Moderador</option><option value="admin" '+(person.role==="admin"?"selected":"")+' >Administrador</option></select><select class="field" data-badge-user="'+esc(person.id)+'"><option value="none" '+(person.verification_badge==="none"||!person.verification_badge?"selected":"")+'>Sem selo</option><option value="blue" '+(person.verification_badge==="blue"?"selected":"")+'>Azul</option><option value="purple" '+(person.verification_badge==="purple"?"selected":"")+'>Roxo</option></select><button class="btn" data-action="assign-badge" data-id="'+esc(person.id)+'">Aplicar selo</button><button class="btn" data-action="save-role" data-id="'+esc(person.id)+'">Guardar</button></div></div>').join("")||"Sem utilizadores.";
+ box.innerHTML=(result.data||[]).map(person=>'<div class="staff-row" id="user-'+esc(person.id)+'"><div class="staff-meta"><strong>'+esc(person.display_name||person.name||person.username||"Utilizador")+badgeMarkup(person.verification_badge)+'</strong><small>'+esc(person.username||"")+' · '+esc(person.id)+'</small></div><div class="staff-actions"><select class="field" data-role-user="'+esc(person.id)+'"><option value="user" '+(person.role==="user"?"selected":"")+' >Utilizador</option><option value="moderator" '+(person.role==="moderator"?"selected":"")+' >Moderador</option><option value="admin" '+(person.role==="admin"?"selected":"")+' >Administrador</option></select><select class="field" data-badge-user="'+esc(person.id)+'"><option value="none" '+(person.verification_badge==="none"||!person.verification_badge?"selected":"")+'>Sem selo</option><option value="blue" '+(person.verification_badge==="blue"?"selected":"")+'>Azul</option><option value="purple" '+(person.verification_badge==="purple"?"selected":"")+'>Roxo</option></select><button class="btn" data-action="assign-badge" data-id="'+esc(person.id)+'">Aplicar selo</button><button class="btn" data-action="save-role" data-id="'+esc(person.id)+'">Guardar</button><button class="btn danger" data-action="delete-profile" data-id="'+esc(person.id)+'">Eliminar perfil</button></div></div>').join("")||"Sem utilizadores.";
 }
 function openBadgeDialog(id,badge){
  if(role!=="admin")return;
@@ -208,6 +208,25 @@ document.addEventListener("click",async event=>{
  if(action==="focus-post"){const node=document.querySelector('.staff-post[data-post-id="'+CSS.escape(id)+'"]')||$("search-post-"+id);flashLocated(node);return;}
  if(action==="focus-profile"){const node=document.getElementById("user-"+id)||$("search-profile-"+id);flashLocated(node);return;}
  if(action==="focus-comment"){const node=document.querySelector('.staff-comment[data-comment-id="'+CSS.escape(id)+'"]')||$("search-comment-"+id);flashLocated(node);return;}
+ if(action==="delete-profile"){
+  if(role!=="admin"&&role!=="moderator")return;
+  const person=(window.__vhAdminPeople||[]).find(p=>String(p.id)===String(id));
+  const label=person?.display_name||person?.name||person?.username||shortId(id);
+  if(!confirm("ATENÇÃO: queres eliminar permanentemente a conta de "+label+"? Esta ação não pode ser anulada e remove também os dados associados pela eliminação da conta."))return;
+  button.disabled=true;button.textContent="A eliminar…";
+  try{
+   const session=await db.auth.getSession();
+   const token=session.data?.session?.access_token;
+   if(!token)throw new Error("A sessão expirou. Inicia sessão novamente.");
+   const response=await fetch("/.netlify/functions/moderation-delete-user",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({userId:id})});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(result.error||"Não foi possível eliminar a conta.");
+   alert("Conta eliminada com sucesso.");
+   await searchAll($("staffSearch").value);
+   if(role==="admin")await loadUsers();
+  }catch(error){alert(error.message||"Erro ao eliminar a conta.");button.disabled=false;button.textContent="Eliminar perfil";}
+  return;
+ }
  if(action==="delete-post"||action==="delete-comment"){
   if(role!=="admin"&&role!=="moderator")return;
   const isPost=action==="delete-post";
