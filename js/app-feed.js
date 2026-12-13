@@ -1382,7 +1382,8 @@ async function signup(event){
     return;
   }
 
-  if(!document.getElementById("signupConsent")?.checked){msg.textContent="Tens de aceitar os Termos, a Política de Privacidade e as Regras da Comunidade.";msg.className="msg error";return;}\n  if(!document.getElementById("signupAge")?.checked){msg.textContent="O VibeHub exige idade mínima de 16 anos.";msg.className="msg error";return;}
+  if(!document.getElementById("signupConsent")?.checked){msg.textContent="Tens de aceitar os Termos, a Política de Privacidade e as Regras da Comunidade.";msg.className="msg error";return;}
+  if(!document.getElementById("signupAge")?.checked){msg.textContent="O VibeHub exige idade mínima de 16 anos.";msg.className="msg error";return;}
   if(!passwordStrongEnough(password)){msg.textContent="Escolhe uma palavra-passe com pelo menos 8 caracteres, letras e números.";msg.className="msg error";return;}
   const captchaToken=getAuthCaptchaToken(msg);
   if(!captchaToken)return;
