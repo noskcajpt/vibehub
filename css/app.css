@@ -2849,9 +2849,10 @@ body[data-page="home"] #feed .post-card-head .creator-handle{font-size:12px!impo
 }
 
 /* Selos de verificação públicos */
-.vh-verification-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 15px;width:15px;height:15px;margin-left:5px;border-radius:50%;font:800 10px/1 system-ui,sans-serif;color:#fff;vertical-align:middle;box-shadow:0 0 0 2px rgba(11,13,16,.85)}
-.vh-verification-badge.vh-badge-blue{background:#2388f5}.vh-verification-badge.vh-badge-purple{background:#9b4dff}
-.vh-verification-badge-avatar{position:absolute;right:-2px;bottom:-2px;margin:0;width:15px;height:15px}
+.vh-verification-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 18px;width:18px;height:18px;margin-left:6px;border:1.5px solid rgba(255,255,255,.92);border-radius:50%;font:900 11px/1 system-ui,sans-serif;color:#fff;vertical-align:middle;box-shadow:0 2px 7px rgba(0,0,0,.32),0 0 0 2px rgba(11,13,16,.9);position:relative;transform:translateY(-1px)}
+.vh-verification-badge.vh-badge-blue{background:linear-gradient(145deg,#65c8ff 0%,#2388f5 48%,#1553d7 100%);text-shadow:0 1px 2px rgba(0,35,100,.5)}
+.vh-verification-badge.vh-badge-purple{background:linear-gradient(145deg,#e0a4ff 0%,#a855f7 48%,#7026d9 100%);text-shadow:0 1px 2px rgba(65,0,110,.55);box-shadow:0 2px 8px rgba(0,0,0,.32),0 0 9px rgba(168,85,247,.35),0 0 0 2px rgba(11,13,16,.9)}
+.vh-verification-badge-avatar{position:absolute;right:-2px;bottom:-2px;margin:0;width:18px;height:18px;transform:none}
 .vh-profile-avatar,.vh-single-avatar,.vh-liked-avatar,.vh-explore-profile-avatar,.comment-avatar,.avatar,.online-avatar-wrap{position:relative}
 .vh-profile-identity h1,.creator-name,.share-user-name,.vh-explore-profile-name,.vh-liked-name,.vh-single-creator-meta strong,.vh-single-comment-name,.chat-person-name,.person-meta strong,.online-name{display:inline-flex;align-items:center;flex-wrap:wrap}
 
