@@ -1155,7 +1155,7 @@ function signupHTML(){
         <div class="password-field"><input id="signupPassword" type="password" minlength="8" required autocomplete="new-password" oninput="updateSignupPasswordStrength(this.value)"><button type="button" class="password-toggle" onclick="toggleAuthPassword('signupPassword',this)">Mostrar</button></div><div class="password-strength"><div class="password-strength-track"><span id="signupStrengthBar"></span></div><small id="signupStrengthText">Usa pelo menos 8 caracteres.</small></div>
       </div>
       <div class="form-group"><label>Verificação de segurança</label><div id="signupCaptcha" style="min-height:65px;display:flex;align-items:center;justify-content:center;overflow:hidden"></div></div>
-      <label class="auth-consent"><input id="signupConsent" type="checkbox" required><span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de Serviço</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label><div id="signupMsg" class="msg"></div>
+      <label class="auth-consent"><input id="signupConsent" type="checkbox" required><span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos</a>, a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> e as <a href="regras.html" target="_blank" rel="noopener">Regras da Comunidade</a>.</span></label><label class="auth-consent"><input id="signupAge" type="checkbox" required><span>Confirmo que tenho pelo menos 16 anos.</span></label><div id="signupMsg" class="msg"></div>
       <div class="form-actions">
         <button type="button" class="btn ghost" onclick="openModal('login')">Já tenho conta</button>
         <button type="submit" class="btn primary">Criar conta</button>
@@ -1382,7 +1382,7 @@ async function signup(event){
     return;
   }
 
-  if(!document.getElementById("signupConsent")?.checked){msg.textContent="Tens de aceitar os Termos e a Política de Privacidade.";msg.className="msg error";return;}
+  if(!document.getElementById("signupConsent")?.checked){msg.textContent="Tens de aceitar os Termos, a Política de Privacidade e as Regras da Comunidade.";msg.className="msg error";return;}\n  if(!document.getElementById("signupAge")?.checked){msg.textContent="O VibeHub exige idade mínima de 16 anos.";msg.className="msg error";return;}
   if(!passwordStrongEnough(password)){msg.textContent="Escolhe uma palavra-passe com pelo menos 8 caracteres, letras e números.";msg.className="msg error";return;}
   const captchaToken=getAuthCaptchaToken(msg);
   if(!captchaToken)return;
@@ -1396,7 +1396,7 @@ async function signup(event){
       password,
       options:{
         captchaToken,
-        data:{name,username},
+        data:{name,username,age_confirmed:true,age_minimum:16,accepted_terms_version:"2026-12",accepted_privacy_version:"2026-12",accepted_community_rules_version:"2026-12"},
         emailRedirectTo:window.location.origin + window.location.pathname
       }
     });
