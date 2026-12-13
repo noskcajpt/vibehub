@@ -45,7 +45,7 @@ function render(profiles,posts,likes,follows){
     const video=p.media_type==="video"||/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url);
     const media=url?(video?'<video src="'+esc(url)+'" muted playsinline preload="none"></video>':'<img src="'+esc(url)+'" alt="" loading="lazy" decoding="async">'):'<span class="vh-explore-post-placeholder">'+esc((p.title||p.description||"VibeHub").slice(0,55))+'</span>';
     const creator=profileName(p._profile);
-    return '<a class="vh-explore-post vh-explore-post-'+(i+1)+'" href="index.html?post='+encodeURIComponent(p.id)+'" aria-label="Ver publicação de '+esc(creator)+'">'+media+'<span class="vh-explore-post-shade"></span><span class="vh-explore-post-meta"><strong>'+esc(creator)+'</strong><span>♥ '+p._likes.toLocaleString("pt-PT")+'</span></span></a>';
+    return '<a class="vh-explore-post vh-explore-post-'+(i+1)+'" href="index.html?post='+encodeURIComponent(p.id)+'" aria-label="Ver publicação de '+esc(creator)+'">'+media+'<span class="vh-explore-post-shade"></span><span class="vh-explore-post-meta"><strong>'+esc(creator)+vhBadgeMarkup(p._profile.verification_badge)+'</strong><span>♥ '+p._likes.toLocaleString("pt-PT")+'</span></span></a>';
   }).join(""):'<div class="vh-explore-empty">Ainda não existem publicações populares.</div>';
   $("exploreNotice").textContent=query?`Resultados da pesquisa para: ${query}`:"";
 }
