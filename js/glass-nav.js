@@ -92,7 +92,7 @@
     '<div class="vh-scroll"><nav class="vh-nav" aria-label="Páginas"><h6>PRINCIPAL</h6>'+main.map(link).join("")+
     '<div class="vh-nav-divider"></div><h6>ATALHOS</h6>'+shortcuts.map(link).join("")+
     '<div class="vh-pill" aria-hidden="true"></div></nav></div>'+
-    '<button class="row vh-account" type="button" data-tip="Perfil" aria-label="Abrir perfil"><span class="ic"><span class="vh-avatar">V</span></span></button>'+
+    '<button class="row vh-account" type="button" data-tip="Perfil" aria-label="Abrir perfil"><span class="ic"><span class="vh-avatar">V</span></span><span class="txt">Perfil</span></button>'+
     '<button class="row vh-logout" type="button" data-tip="Mudar de conta"><span class="ic">'+svg("logout")+'</span><span class="txt">Mudar de conta</span></button>';
 
   // Na página inicial, remover por completo a seta antiga de recolher/expandir.
