@@ -218,9 +218,14 @@ document.addEventListener("click",async event=>{
    const session=await db.auth.getSession();
    const token=session.data?.session?.access_token;
    if(!token)throw new Error("A sessão expirou. Inicia sessão novamente.");
-   const response=await fetch("/.netlify/functions/moderation-delete-user",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({userId:id})});
-   const result=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(result.error||"Não foi possível eliminar a conta.");
+   const {data:result,error:functionError}=await db.functions.invoke("moderation-delete-user",{body:{userId:id}});
+   if(functionError){
+    let detail=functionError.message||"Não foi possível eliminar a conta.";
+    try{const payload=await functionError.context?.json();if(payload?.error)detail=payload.error;}catch(_){}
+    throw new Error(detail);
+   }
+   if(result?.error)throw new Error(result.error);
+   if(!result?.success)throw new Error("Não foi possível confirmar a eliminação da conta.");
    alert("Conta eliminada com sucesso.");
    await searchAll($("staffSearch").value);
    if(role==="admin")await loadUsers();
