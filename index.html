@@ -14,42 +14,6 @@
 
 <body data-page="home">
 
-<div id="vhBootScreen" class="vh-boot-screen" role="status" aria-live="polite">
-  <div class="vh-boot-content">
-    <div class="vh-boot-mark">V</div>
-    <div class="vh-boot-brand">Vibe<span>Hub</span></div>
-    <div class="vh-boot-track"><span></span></div>
-    <p id="vhBootStatus">A preparar o teu espaço...</p>
-  </div>
-</div>
-<script>
-(() => {
-  const screen = document.getElementById("vhBootScreen");
-  if (!screen) return;
-  let closed = false;
-  const finish = () => {
-    if (closed) return;
-    closed = true;
-    screen.classList.add("is-ready");
-    document.documentElement.classList.remove("vh-booting");
-    setTimeout(() => screen.remove(), 320);
-  };
-  window.addEventListener("vh:app-ready", finish, { once: true });
-  window.addEventListener("vh:show-boot", () => {
-    if (!closed) {
-      document.documentElement.classList.add("vh-booting");
-      screen.classList.add("vh-boot-visible");
-    }
-  }, { once: true });
-  window.addEventListener("load", () => {
-    const status = document.getElementById("vhBootStatus");
-    if (status && !closed) status.textContent = "A finalizar...";
-  }, { once: true });
-  // Evita que uma falha de rede deixe o ecrã preso indefinidamente.
-  setTimeout(finish, 15000);
-})();
-</script>
-
 <main>
   <section id="guestGate" class="guest-gate">
     <div class="guest-gate-icon">✦</div>
