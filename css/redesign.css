@@ -6,7 +6,7 @@
  --shadow:0 18px 55px rgba(0,0,0,.32);--radius:20px;
 }
 html{background:var(--bg);scroll-behavior:smooth}
-body{background:#0b0d10!important;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;line-height:1.5}
+body{background:radial-gradient(ellipse at 75% -15%,rgba(124,92,255,.13),transparent 42%),var(--bg)!important;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;line-height:1.5}
 button,input,textarea,select{font:inherit}
 button,a{-webkit-tap-highlight-color:transparent}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent-2)!important;outline-offset:3px}
