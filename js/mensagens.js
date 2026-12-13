@@ -4,6 +4,12 @@ const db=window.vibeSupabase;
 let user=null,selected=null,people=[],sending=false,lastMessageAt=new Map();
 let realtimeChannel=null;
 const $=id=>document.getElementById(id);
+function vhBadgeMarkup(value,avatar=false){
+ const badge=value==="blue"||value==="purple"?value:"";
+ if(!badge)return "";
+ const label=badge==="blue"?"Conta verificada":"Conta com distinção especial";
+ return '<span class="vh-verification-badge vh-badge-'+badge+(avatar?' vh-verification-badge-avatar':'')+'" role="img" aria-label="'+label+'" title="'+label+'">✓</span>';
+}
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function linkifyText(value){
@@ -50,7 +56,7 @@ async function loadPeople(){
   ...(chats.data||[]).map(x=>String(x.sender_id)===String(user.id)?x.receiver_id:x.sender_id)
  ].filter(id=>id&&String(id)!==String(user.id)).map(String));
  if(ids.size){
-  const r=await db.from("profiles").select("id,display_name,name,username,avatar_url").in("id",[...ids]);
+  const r=await db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").in("id",[...ids]);
   if(r.error){notice("Não foi possível carregar os perfis: "+r.error.message,true);people=[];}
   else people=r.data||[];
  }else people=[];
@@ -135,7 +141,7 @@ async function loadChat(){
    for(const post of (sharedResult.data||[]))sharedPosts.set(String(post.id),post);
    const creatorIds=[...new Set((sharedResult.data||[]).map(post=>post.creator_id).filter(Boolean).map(String))];
    if(creatorIds.length){
-    const creatorResult=await db.from("profiles").select("id,display_name,name,username,avatar_url").in("id",creatorIds);
+    const creatorResult=await db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").in("id",creatorIds);
     if(!creatorResult.error)for(const creator of (creatorResult.data||[]))sharedCreators.set(String(creator.id),creator);
    }
   }else console.warn("Não foi possível carregar as publicações partilhadas:",sharedResult.error.message);
@@ -271,7 +277,7 @@ async function init(){
  const conversationId=new URLSearchParams(window.location.search).get("id");
  if(!conversationId&&document.body.dataset.page==="conversa"){location.replace("mensagens.html");return;}
  if(conversationId){
-  const profile=await db.from("profiles").select("id,display_name,name,username,avatar_url").eq("id",conversationId).maybeSingle();
+  const profile=await db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").eq("id",conversationId).maybeSingle();
   if(profile.error||!profile.data){
    $("peopleList").innerHTML="";
    $("chatWindow").hidden=false;
