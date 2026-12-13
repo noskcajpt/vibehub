@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-PT" translate="no">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0d10"><title>Mudar de conta · VibeHub</title>
+<link rel="stylesheet" href="css/app.css?v=20261213-account-switch">
+<link rel="stylesheet" href="css/redesign.css?v=20261213-account-switch">
+<style>
+body{min-height:100vh;background:#0b0d10;color:#f5f4f7;display:grid;place-items:center;padding:24px}
+.vh-switch{width:min(100%,460px);background:#15181d;border:1px solid #ffffff16;border-radius:22px;padding:26px;box-shadow:0 20px 70px #0008}
+.vh-switch-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.vh-switch h1{font-size:25px;margin:12px 0 6px}.vh-switch p{color:#aaaeb8;font-size:14px;line-height:1.5;margin:0 0 22px}
+.vh-account-list{display:grid;gap:10px}
+.vh-account-row{display:flex;align-items:center;gap:12px;width:100%;padding:13px;border:1px solid #ffffff18;border-radius:14px;background:#1c2027;color:#fff;text-align:left;cursor:pointer}
+.vh-account-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#7c5cff;color:white;font-weight:700;flex:none}
+.vh-account-email{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}
+.vh-account-remove{border:0;background:transparent;color:#a9a2b5;padding:8px;cursor:pointer;font-size:18px}
+.vh-switch-actions{display:grid;gap:10px;margin-top:18px}
+.vh-switch-actions a{display:block;text-align:center;text-decoration:none;padding:13px;border-radius:12px;background:#7c5cff;color:white;font-weight:650}
+.vh-switch-back{color:#b6b0c2;text-decoration:none;font-size:14px}
+.vh-switch-empty{padding:18px;border:1px dashed #ffffff30;border-radius:14px;color:#b6b0c2;text-align:center;font-size:14px}
+</style></head>
+<body>
+<main class="vh-switch">
+ <div class="vh-switch-head"><a class="vh-switch-back" href="index.html">‹ Voltar</a><span aria-hidden="true">✦ VibeHub</span></div>
+ <h1>Mudar de conta</h1>
+ <p>Escolhe uma conta utilizada anteriormente neste dispositivo. Por segurança, terás de confirmar a palavra-passe para entrar.</p>
+ <div id="vhAccountList" class="vh-account-list"></div>
+ <div class="vh-switch-actions"><a href="index.html?view=login">+ Adicionar outra conta</a></div>
+</main>
+<script>
+(function(){
+ const key="vh_recent_accounts";
+ const list=document.getElementById("vhAccountList");
+ function read(){try{const v=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(v)?v.filter(x=>typeof x==="string"&&x.includes("@")).slice(0,5):[]}catch(_){return[]}}
+ function render(){
+  const accounts=read();list.replaceChildren();
+  if(!accounts.length){const empty=document.createElement("div");empty.className="vh-switch-empty";empty.textContent="Ainda não há contas guardadas neste dispositivo.";list.appendChild(empty);return}
+  accounts.forEach(email=>{
+   const row=document.createElement("div");row.className="vh-account-row";
+   const choose=document.createElement("button");choose.type="button";choose.className="vh-account-row";choose.style.cssText="border:0;padding:0;background:transparent;flex:1;min-width:0";
+   const avatar=document.createElement("span");avatar.className="vh-account-avatar";avatar.textContent=email.trim().charAt(0).toUpperCase();
+   const label=document.createElement("span");label.className="vh-account-email";label.textContent=email;
+   choose.append(avatar,label);choose.addEventListener("click",()=>{location.href="index.html?view=login&email="+encodeURIComponent(email)});
+   const remove=document.createElement("button");remove.type="button";remove.className="vh-account-remove";remove.textContent="×";remove.setAttribute("aria-label","Remover "+email);
+   remove.addEventListener("click",()=>{try{localStorage.setItem(key,JSON.stringify(read().filter(x=>x!==email)))}catch(_){}render()});
+   row.append(choose,remove);list.appendChild(row);
+  });
+ }
+ render();
+})();
+</script></body></html>
