@@ -9,7 +9,15 @@
 <link rel="stylesheet" href="css/app.css?v=20261213-verification-shine">
 <link rel="stylesheet" href="css/redesign.css?v=20261213-fixed-glass-modal">
 <style>html.vh-auth-pending #guestGate{display:none!important}</style>
-<script>document.documentElement.classList.add("vh-auth-pending");</script>
+<script>
+document.documentElement.classList.add("vh-auth-pending");
+window.setTimeout(() => {
+  if (document.documentElement.classList.contains("vh-auth-pending")) {
+    document.documentElement.classList.remove("vh-auth-pending");
+    console.error("VibeHub: o carregamento demorou demasiado; a entrada foi desbloqueada.");
+  }
+}, 10000);
+</script>
 </head>
 
 <body data-page="home">
