@@ -94,6 +94,7 @@ window.addEventListener("DOMContentLoaded", async ()=>{
   }
 
   abrirVistaPedida();
+  window.dispatchEvent(new Event("vh:app-ready"));
 });
 
 function abrirVistaPedida(){
