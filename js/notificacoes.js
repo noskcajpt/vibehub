@@ -34,7 +34,8 @@ function render(){
  $("notificationsList").innerHTML=items.map(n=>{
   const message=n.message||n.content||n.title||"Nova atividade";
   const type=notificationKind(message),isUnread=!n.is_read;
-  return '<article class="notification-card '+(isUnread?"is-unread":"")+'">'+
+  const isFollowRequest=n.type==="follow"&&String(message).toLowerCase().includes("pedido para seguir");
+  return '<article class="notification-card '+(isUnread?"is-unread":"")+(isFollowRequest?" is-actionable":"")+'" '+(isFollowRequest?'data-follow-request="true"':'')+' role="'+(isFollowRequest?'button':'article')+'" '+(isFollowRequest?'tabindex="0"':'')+' data-notification-id="'+esc(n.id)+'">'+
    '<span class="notification-card-icon '+type.kind+'">'+type.icon+'</span>'+
    '<div class="notification-card-body"><div class="notification-card-text">'+esc(message)+'</div><time>'+esc(notificationDate(n.created_at))+'</time></div>'+
    (isUnread?'<span class="notification-unread-dot" aria-label="Não lida"></span>':'')+
@@ -61,6 +62,13 @@ $("markAllRead").addEventListener("click",async()=>{
  }finally{
   button.textContent="Marcar todas como lidas";
  }
+});
+$("notificationsList").addEventListener("click",async event=>{
+ const card=event.target.closest('[data-follow-request="true"]');
+ if(!card)return;
+ const item=items.find(n=>n.id===card.dataset.notificationId)||items.find(n=>n.type==="follow"&&String(n.message||n.content||n.title||"").toLowerCase().includes("pedido para seguir"));
+ if(item&&!item.is_read){const result=await db.from("notifications").update({is_read:true}).eq("id",item.id).eq("user_id",user.id);if(!result.error){item.is_read=true;render();}}
+ window.location.href="perfil.html";
 });
 init();
 })();
