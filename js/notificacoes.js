@@ -328,6 +328,12 @@ window.addEventListener("online",()=>{
 
 document.addEventListener("visibilitychange",()=>{
  if(document.visibilityState!=="visible"||!user||!navigator.onLine)return;
+ // Se o canal continua ligado, basta atualizar o que possa ter chegado em segundo plano.
+ if(notificationsChannel?.state==="joined"){
+  refreshNotificationsAfterReconnect();
+  return;
+ }
+ // Se o canal ficou suspenso, força uma nova subscrição.
  notificationReconnectInProgress=false;
  setupNotificationsRealtime();
 });
