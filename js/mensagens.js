@@ -277,11 +277,25 @@ $("chatMessages").addEventListener("click",async e=>{
  if(copy){
   const value=copy.getAttribute("data-copy-message")||"";
   try{
-   await navigator.clipboard.writeText(value);
+   if(navigator.clipboard&&typeof navigator.clipboard.writeText==="function"){
+    await navigator.clipboard.writeText(value);
+   }else{
+    const fallback=document.createElement("textarea");
+    fallback.value=value;
+    fallback.setAttribute("readonly","");
+    fallback.style.position="fixed";
+    fallback.style.opacity="0";
+    fallback.style.pointerEvents="none";
+    document.body.appendChild(fallback);
+    fallback.select();
+    const copied=document.execCommand("copy");
+    fallback.remove();
+    if(!copied)throw new Error("Clipboard indisponível");
+   }
    copy.textContent="Copiada";
    copy.disabled=true;
    setTimeout(()=>{if(copy.isConnected){copy.textContent="Copiar";copy.disabled=false;}},1400);
-  }catch(error){notice("Não foi possível copiar esta mensagem.");}
+  }catch(error){notice("Não foi possível copiar esta mensagem neste dispositivo.");}
   return;
  }
  const older=e.target.closest("[data-load-older]");
