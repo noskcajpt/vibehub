@@ -61,11 +61,15 @@ async function loadNotificationPage(initial=false){
  if(!user||loadingMoreNotifications)return;
  loadingMoreNotifications=true;render();
  try{
-  let query=db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50);
-  if(!initial&&notificationCursor){query=query.lt("created_at",notificationCursor);}
+  let query=db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(50);
+  if(!initial&&notificationCursor){
+   const timestamp=notificationCursor.created_at;
+   const id=String(notificationCursor.id).replace(/[(),]/g,"");
+   query=query.or("created_at.lt."+timestamp+",and(created_at.eq."+timestamp+",id.lt."+id+")");
+  }
   const result=await query;
   if(result.error)throw result.error;
-  const rows=result.data||[];hasMoreNotifications=rows.length===50;if(rows.length)notificationCursor=rows[rows.length-1].created_at;
+  const rows=result.data||[];hasMoreNotifications=rows.length===50;if(rows.length)notificationCursor={created_at:rows[rows.length-1].created_at,id:rows[rows.length-1].id};
   const known=new Set(items.map(n=>String(n.id)));
   items.push(...rows.filter(n=>!known.has(String(n.id))&&notificationEnabled(n)));
   items.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
