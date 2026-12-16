@@ -357,11 +357,12 @@ let selectedFile=null,selectedPreviewUrl=null;
 function updateSendButtonState(){
  const button=$("sendButton"),input=$("messageInput");
  if(!button)return;
- button.disabled=!selected||sending||(!String(input?.value||"").trim()&&!selectedFile);
+ button.disabled=!selected||sending||navigator.onLine===false||(!String(input?.value||"").trim()&&!selectedFile);
 }
 function clearAttachmentPreview(){if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null;}}
 
 function setAttachmentControlsDisabled(disabled){
+ disabled=Boolean(disabled)||navigator.onLine===false;
  const legacy=$("attachButton");
  if(legacy){
   legacy.setAttribute("aria-disabled",String(disabled));
@@ -528,8 +529,9 @@ document.addEventListener("visibilitychange",()=>{
  if(document.hidden)stopTypingPresence();
  else if(selected)loadChat();
 });
-window.addEventListener("offline",()=>{notice("Ficaste sem ligação à internet. As mensagens podem não ser atualizadas.",true);});
+window.addEventListener("offline",()=>{updateSendButtonState();setAttachmentControlsDisabled(true);notice("Ficaste sem ligação à internet. As mensagens podem não ser atualizadas.",true);});
 window.addEventListener("online",async()=>{
+ updateSendButtonState();setAttachmentControlsDisabled(!selected);
  if(!user)return;
  notice("Ligação restabelecida. A atualizar mensagens…");
  try{
