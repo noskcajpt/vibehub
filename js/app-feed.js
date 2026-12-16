@@ -1421,6 +1421,7 @@ function creatorHTML(profile){
 
 async function signup(event){
   event.preventDefault();
+  if(loginAttemptInProgress)return;
 
   const msg=document.getElementById("signupMsg");
   const name=document.getElementById("signupName").value.trim();
@@ -1485,6 +1486,7 @@ async function signup(event){
 
 async function login(event){
   event.preventDefault();
+  if(loginAttemptInProgress)return;
 
   const msg=document.getElementById("loginMsg");
   const email=document.getElementById("loginEmail").value.trim();
@@ -3049,9 +3051,23 @@ async function sendPasswordRecovery(event){
   msg.className="msg "+(error?"error":"success");
 }
 async function loginWithGoogle(){
-  if(!supabaseClient)return;
-  const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/"}});
-  if(error)showToast("Login Google ainda não está configurado.");
+  if(!supabaseClient||loginAttemptInProgress)return;
+  loginAttemptInProgress=true;
+  try{
+    const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/"}});
+    if(error){
+      loginAttemptInProgress=false;
+      console.error("Login Google:",error);
+      const message=String(error.message||"");
+      showToast(/provider.*not.*enabled|unsupported provider/i.test(message)
+        ?"Login Google indisponível: é necessário ativar o fornecedor Google nas definições de Auth do Supabase."
+        :"Não foi possível iniciar o login Google. Confirma a configuração OAuth no Supabase.");
+    }
+  }catch(error){
+    loginAttemptInProgress=false;
+    console.error("Login Google:",error);
+    showToast("Não foi possível iniciar o login Google. Tenta novamente.");
+  }
 }
 
 async function verifyLoginMfa(event){
