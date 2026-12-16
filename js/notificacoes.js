@@ -200,7 +200,17 @@ function setupNotificationsRealtime(){
     items=items.filter(n=>String(n.id)!==String(payload.old.id));
    }
    render();
-  }).subscribe();
+  }).subscribe(status=>{
+   const connectionStatus=$("notificationsRealtimeStatus");
+   if(!connectionStatus)return;
+   if(status==="SUBSCRIBED"){
+    connectionStatus.textContent="";
+    connectionStatus.hidden=true;
+   }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+    connectionStatus.textContent="A ligação em tempo real foi interrompida. As notificações carregadas continuam disponíveis, mas as novidades podem demorar a aparecer.";
+    connectionStatus.hidden=false;
+   }
+  });
 }
 $("notificationsList").addEventListener("click",async event=>{
  const retry=event.target.closest("[data-retry-notifications]");
