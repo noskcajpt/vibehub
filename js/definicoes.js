@@ -27,18 +27,26 @@ async function init(){
 if($("logoutBtn"))$("logoutBtn").addEventListener("click",async()=>{if(!user)return;await logEvent("logout");const r=await db.auth.signOut({scope:"local"});if(r.error){msg("settingsMessage","Não foi possível terminar sessão.");return;}location.href="index.html";});
 if($("logoutAllBtn"))$("logoutAllBtn").addEventListener("click",async()=>{if(!user)return;if(!confirm("Queres terminar todas as sessões desta conta em todos os dispositivos?"))return;const r=await db.auth.signOut({scope:"global"});if(r.error){msg("settingsMessage","Não foi possível terminar todas as sessões.");return;}location.href="index.html";});
 $("passwordForm").addEventListener("submit",async e=>{
- e.preventDefault();const p=$("newPassword").value,c=$("confirmPassword").value;
+ e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]');if(button.disabled)return;
+ const p=$("newPassword").value,c=$("confirmPassword").value;
  if(p.length<12||!/[a-z]/.test(p)||!/[A-Z]/.test(p)||!/[0-9]/.test(p)||!/[^A-Za-z0-9]/.test(p)){msg("settingsMessage","Usa 12 ou mais caracteres, incluindo maiúsculas, minúsculas, números e símbolos.");return;}
  if(p!==c){msg("settingsMessage","As palavras-passe não coincidem.");return;}
- msg("settingsMessage","A atualizar…");const r=await db.auth.updateUser({password:p});
- if(r.error){msg("settingsMessage","Não foi possível atualizar a palavra-passe. Tenta novamente.");return;}
- await logEvent("password_changed");msg("settingsMessage","Palavra-passe atualizada com sucesso.");$("passwordForm").reset();
+ button.disabled=true;const original=button.textContent;button.textContent="A atualizar…";msg("settingsMessage","A atualizar…");
+ try{
+  const r=await db.auth.updateUser({password:p});if(r.error)throw r.error;
+  await logEvent("password_changed");msg("settingsMessage","Palavra-passe atualizada com sucesso.");form.reset();
+ }catch(error){console.warn("Alteração de palavra-passe:",error);msg("settingsMessage","Não foi possível atualizar a palavra-passe. Tenta novamente.");}
+ finally{button.disabled=false;button.textContent=original;}
 });
 $("emailForm").addEventListener("submit",async e=>{
- e.preventDefault();const email=$("newEmail").value.trim();msg("emailMessage","A enviar pedido…");
- const r=await db.auth.updateUser({email},{emailRedirectTo:window.location.origin+"/editar-definicoes.html"});
- if(r.error){msg("emailMessage","Não foi possível pedir a alteração de email. Verifica o endereço e tenta novamente.");return;}
- await logEvent("email_change_requested");msg("emailMessage","Pedido enviado. Confirma a alteração através dos emails de confirmação enviados pelo Supabase.");$("emailForm").reset();
+ e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]');if(button.disabled)return;
+ const email=$("newEmail").value.trim();if(!email||!$("newEmail").checkValidity()){$("newEmail").reportValidity();return;}
+ button.disabled=true;const original=button.textContent;button.textContent="A enviar…";msg("emailMessage","A enviar pedido…");
+ try{
+  const r=await db.auth.updateUser({email},{emailRedirectTo:window.location.origin+"/editar-definicoes.html"});if(r.error)throw r.error;
+  await logEvent("email_change_requested");msg("emailMessage","Pedido enviado. Confirma a alteração através dos emails de confirmação enviados pelo Supabase.");form.reset();
+ }catch(error){console.warn("Alteração de email:",error);msg("emailMessage","Não foi possível pedir a alteração de email. Verifica o endereço e tenta novamente.");}
+ finally{button.disabled=false;button.textContent=original;}
 });
 async function loadMfa(){
  if(!user){msg("mfaStatus","Inicia sessão para gerir a proteção da conta.");$("mfaEnableBtn").hidden=true;return;}
