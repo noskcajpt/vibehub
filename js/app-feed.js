@@ -2289,20 +2289,30 @@ async function reportComment(commentId){
 async function addComment(event,postId){
   event.preventDefault();
   if(!currentUser||!supabaseClient)return;
+  const form=event.currentTarget;
+  const button=form?.querySelector('button[type="submit"]');
+  if(button?.disabled)return;
   const input=document.getElementById("commentInput");
   const content=input?.value.trim();
   if(!content)return;
   const parentId=document.getElementById("commentParentId")?.value||null;
+  const originalText=button?.textContent||"";
+  if(button){button.disabled=true;button.textContent="A enviar…";}
   try{
     const payload={post_id:postId,user_id:currentUser.id,content,parent_id:parentId};
     const {error}=await supabaseClient.from("comments").insert(payload);
-    if(error){showToast(error.message);return;}
+    if(error)throw error;
     input.value="";
     cancelCommentReply();
     await carregarPosts();
     render();
     await openComments(postId);
-  }catch(error){showToast("Não foi possível comentar.");}
+  }catch(error){
+    console.error("Comentar:",error);
+    showToast(error.message||"Não foi possível comentar.");
+  }finally{
+    if(button){button.disabled=false;button.textContent=originalText;}
+  }
 }
 
 async function postAction(type,postId){
