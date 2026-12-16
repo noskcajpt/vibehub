@@ -1,5 +1,5 @@
 (()=>{
-const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationFilter="all",notificationLoadError=false,notificationRequestVersion=0,notificationBulkUpdating=false,notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
+const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationFilter="all",notificationLoadError=false,notificationRequestVersion=0,notificationBulkUpdating=false,notificationReloadPending=false,notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notificationKind(text){
  const value=String(text||"").toLowerCase();
@@ -80,7 +80,8 @@ function render(){
  }
 }
 async function loadNotificationPage(initial=false){
- if(!user||loadingMoreNotifications||notificationBulkUpdating)return;
+ if(!user||loadingMoreNotifications)return;
+ if(notificationBulkUpdating){notificationReloadPending=true;return;}
  loadingMoreNotifications=true;const requestVersion=notificationRequestVersion;render();
  try{
   let query=db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(50);
@@ -133,7 +134,7 @@ $("markAllRead").addEventListener("click",async()=>{
   notificationBulkUpdating=false;
   button.textContent="Marcar todas como lidas";
   button.disabled=false;
-  if(resumePendingLoad&&!loadingMoreNotifications)loadNotificationPage(!notificationCursor);
+  if((notificationReloadPending||resumePendingLoad)&&!loadingMoreNotifications){notificationReloadPending=false;loadNotificationPage(!notificationCursor);}
  }
 });
 async function toggleNotificationRead(id,nextRead,button){
