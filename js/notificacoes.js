@@ -75,6 +75,9 @@ function render(){
    '</div>'+(isUnread?'<span class="notification-unread-dot" aria-label="Não lida"></span>':'')+
   '</article>';
  }).join("");
+ if(notificationLoadError){
+  $("notificationsList").innerHTML+='<div class="notifications-empty"><span>Não foi possível carregar mais notificações.</span><button type="button" class="notifications-read-all" data-retry-notifications>Tentar novamente</button></div>';
+ }
 }
 async function loadNotificationPage(initial=false){
  if(!user||loadingMoreNotifications||notificationBulkUpdating)return;
