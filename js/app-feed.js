@@ -3040,15 +3040,33 @@ function openForgotPassword(){
   modal.classList.add("show");
   mountAuthCaptcha("recoveryCaptcha");
 }
+let recoveryRequestInProgress=false;
 async function sendPasswordRecovery(event){
-  event.preventDefault();const msg=document.getElementById("recoveryMsg"),email=document.getElementById("recoveryEmail").value.trim();
+  event.preventDefault();
+  if(recoveryRequestInProgress)return;
+  const msg=document.getElementById("recoveryMsg"),email=document.getElementById("recoveryEmail")?.value.trim();
+  const form=event.currentTarget,button=event.submitter||form.querySelector('button[type="submit"]');
+  if(!supabaseClient||!msg||!email)return;
   const captchaToken=getAuthCaptchaToken(msg);
   if(!captchaToken)return;
+  recoveryRequestInProgress=true;
+  if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent="A enviar…";}
   msg.textContent="A enviar…";
-  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/vibehub/redefinir-palavra-passe.html",captchaToken});
-  resetAuthCaptcha();
-  msg.textContent=error?"Não foi possível enviar o email. Tenta novamente mais tarde.":"Se existir uma conta associada, receberás um email com as instruções.";
-  msg.className="msg "+(error?"error":"success");
+  msg.className="msg";
+  try{
+    const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/vibehub/redefinir-palavra-passe.html",captchaToken});
+    if(error)throw error;
+    msg.textContent="Se existir uma conta associada, receberás um email com as instruções.";
+    msg.className="msg success";
+  }catch(error){
+    console.error("Recuperação de palavra-passe:",error);
+    msg.textContent="Não foi possível enviar o email. Tenta novamente mais tarde.";
+    msg.className="msg error";
+  }finally{
+    recoveryRequestInProgress=false;
+    resetAuthCaptcha();
+    if(button?.isConnected){button.disabled=false;button.textContent=button.dataset.originalText||"Enviar link";delete button.dataset.originalText;}
+  }
 }
 async function loginWithGoogle(){
   if(!supabaseClient||loginAttemptInProgress)return;
