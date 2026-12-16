@@ -56,7 +56,7 @@ function render(){
  const moreButton=$("loadMoreNotifications");
  if(moreButton){moreButton.hidden=!hasMoreNotifications;moreButton.disabled=loadingMoreNotifications||notificationBulkUpdating;moreButton.textContent=loadingMoreNotifications?"A carregar…":notificationBulkUpdating?"A atualizar…":"Carregar mais";}
  $("markAllRead").hidden=!user||notificationFilter==="read"||(!unread&&!hasMoreNotifications);
- $("markAllRead").disabled=!user||notificationBulkUpdating||pendingNotificationReads.size>0||(!unread&&!hasMoreNotifications);
+ $("markAllRead").disabled=!user||notificationBulkUpdating||pendingNotificationReads.size>0||pendingFollowRequests.size>0||(!unread&&!hasMoreNotifications);
  $("markAllRead").textContent=notificationBulkUpdating?"A atualizar…":"Marcar todas como lidas";
  if(notificationLoadError&&!visibleItems.length){
   $("notificationsList").innerHTML='<div class="notifications-empty"><strong>Não foi possível carregar as notificações.</strong><button type="button" class="notifications-read-all" data-retry-notifications>Tentar novamente</button></div>';
@@ -115,7 +115,7 @@ async function init(){if(!db){$("notificationsList").textContent="Sem ligação 
 $("loadMoreNotifications")?.addEventListener("click",()=>loadNotificationPage(false));
 document.querySelectorAll("[data-notification-filter]").forEach(button=>button.addEventListener("click",()=>{const next=["all","unread","read"].includes(button.dataset.notificationFilter)?button.dataset.notificationFilter:"all";if(next===notificationFilter)return;notificationFilter=next;notificationRequestVersion++;items=[];notificationCursor=null;hasMoreNotifications=false;$("notificationsMessage").textContent="";loadNotificationPage(true);}));
 $("markAllRead").addEventListener("click",async()=>{
- if(!user||notificationBulkUpdating||pendingNotificationReads.size>0)return;
+ if(!user||notificationBulkUpdating||pendingNotificationReads.size>0||pendingFollowRequests.size>0)return;
  const button=$("markAllRead");
  const resumePendingLoad=loadingMoreNotifications;
  button.disabled=true;
@@ -228,7 +228,7 @@ $("notificationsList").addEventListener("click",async event=>{
  const actorId=button.dataset.followAccept||button.dataset.followReject;
  const notificationId=button.dataset.notification;
  const requestKey=String(notificationId||"");
- if(!user||!actorId||!requestKey||pendingFollowRequests.has(requestKey))return;
+ if(!user||!actorId||!requestKey||notificationBulkUpdating||pendingNotificationReads.has(requestKey)||pendingFollowRequests.has(requestKey))return;
  pendingFollowRequests.add(requestKey);
  render();
  try{
