@@ -532,15 +532,19 @@ function setupRealtime(){
    const row=payload.new||{};
    if(String(row.sender_id)!==userId&&String(row.receiver_id)!==userId)return;
    const otherId=String(row.sender_id)===userId?String(row.receiver_id):String(row.sender_id);
-   if(String(row.receiver_id)===userId){
-    const announcement=$("messageAnnouncement");
-    const sender=people.find(person=>String(person.id)===otherId);
-    if(announcement)announcement.textContent="Nova mensagem recebida de "+(sender?name(sender):"uma pessoa");
-   }
    const isOpenConversation=selected&&String(selected.id)===otherId;
    const history=$("chatMessages");
    const distance=history?history.scrollHeight-history.scrollTop-history.clientHeight:0;
-   if(isOpenConversation&&String(row.sender_id)!==userId&&distance>=180)newMessagesWhileAway++;
+   const incoming=String(row.receiver_id)===userId;
+   const awayFromLatest=isOpenConversation&&String(row.sender_id)!==userId&&distance>=180;
+   if(awayFromLatest)newMessagesWhileAway++;
+   if(incoming){
+    const announcement=$("messageAnnouncement");
+    const sender=people.find(person=>String(person.id)===otherId);
+    if(announcement)announcement.textContent=awayFromLatest
+     ?newMessagesWhileAway+" nova"+(newMessagesWhileAway===1?" mensagem recebida":"s mensagens recebidas")+". Usa o botão Mensagens recentes para as consultar."
+     :"Nova mensagem recebida de "+(sender?name(sender):"uma pessoa");
+   }
    await loadPeople({silent:true});
    if(isOpenConversation)await loadChat();
   })
