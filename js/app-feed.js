@@ -2379,12 +2379,20 @@ async function carregarNotificacoes(){
   const dot=document.getElementById("notificationCount");
   if(!dot||!currentUser||!supabaseClient)return;
   try{
-    const [result,prefs]=await Promise.all([
-      supabaseClient.from("notifications").select("*").eq("user_id",currentUser.id).eq("is_read",false).limit(200),
-      getNotificationPreferences()
-    ]);
-    if(result.error)throw result.error;
-    const unread=(result.data||[]).filter(n=>notificationIsEnabled(n,prefs)).length;
+    const prefs=await getNotificationPreferences();
+    let unread=0,offset=0,batchSize=500;
+    while(true){
+      const result=await supabaseClient.from("notifications")
+        .select("id,message,content,title,type")
+        .eq("user_id",currentUser.id)
+        .eq("is_read",false)
+        .range(offset,offset+batchSize-1);
+      if(result.error)throw result.error;
+      const batch=result.data||[];
+      unread+=batch.filter(n=>notificationIsEnabled(n,prefs)).length;
+      if(batch.length<batchSize)break;
+      offset+=batchSize;
+    }
     dot.textContent=unread>99?"99+":String(unread);
     dot.style.display=unread>0?"block":"none";
   }catch(error){
