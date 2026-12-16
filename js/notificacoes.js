@@ -50,10 +50,11 @@ function notificationDate(value){
 }
 function render(){
  const unread=items.some(n=>!n.is_read);
+ $("notificationsList").setAttribute("aria-busy",String(loadingMoreNotifications||notificationBulkUpdating));
  document.querySelectorAll("[data-notification-filter]").forEach(button=>{const active=button.dataset.notificationFilter===notificationFilter;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
  const visibleItems=notificationFilter==="unread"?items.filter(n=>!n.is_read):notificationFilter==="read"?items.filter(n=>n.is_read):items;
  const moreButton=$("loadMoreNotifications");
- if(moreButton){moreButton.hidden=!hasMoreNotifications;moreButton.disabled=loadingMoreNotifications;moreButton.textContent=loadingMoreNotifications?"A carregar…":"Carregar mais";}
+ if(moreButton){moreButton.hidden=!hasMoreNotifications;moreButton.disabled=loadingMoreNotifications||notificationBulkUpdating;moreButton.textContent=loadingMoreNotifications?"A carregar…":notificationBulkUpdating?"A atualizar…":"Carregar mais";}
  $("markAllRead").hidden=!user||notificationFilter==="read"||(!unread&&!hasMoreNotifications);
  $("markAllRead").disabled=!user||notificationBulkUpdating||pendingNotificationReads.size>0||(!unread&&!hasMoreNotifications);
  $("markAllRead").textContent=notificationBulkUpdating?"A atualizar…":"Marcar todas como lidas";
