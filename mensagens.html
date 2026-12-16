@@ -78,6 +78,7 @@
 .conversation-search-wrap{display:block;padding:10px 12px 4px}.conversation-search{width:100%;min-width:0;font-size:13px!important}.conversation-search::placeholder{color:var(--muted)}
 .chat-presence{display:block;color:var(--muted);font-size:11px;font-weight:500;line-height:1.35}.chat-profile-meta{min-width:0;display:flex;flex-direction:column}
 .chat-date-separator{display:flex;justify-content:center;align-items:center;margin:10px 0 5px;flex:0 0 auto}.chat-date-separator span{padding:5px 11px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.02em}
+.message-footer{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin-top:3px}.message-copy{border:0;background:transparent;color:var(--muted);font:inherit;font-size:10px;padding:2px 0;cursor:pointer}.message-copy:disabled{opacity:.7;cursor:default}
 </style><link rel="stylesheet" href="css/redesign.css?v=20261211-link-styling">
 </head>
 <body data-page="mensagens">
@@ -85,6 +86,6 @@
 <main class="content">
 <div id="chatLayout" class="chat-layout"><section class="chat-list"><div class="messages-list-head"><span class="messages-kicker">VIBEHUB</span><h1>Mensagens</h1><p>As tuas conversas</p></div><label class="conversation-search-wrap"><input id="conversationSearch" class="field conversation-search" type="search" placeholder="Pesquisar conversas…" autocomplete="off" aria-label="Pesquisar conversas"></label><div id="peopleList" class="people"><div class="chat-empty">A carregar…</div></div></section><section id="chatWindow" class="chat-window" hidden><div id="chatHeader" class="chat-head">Seleciona uma pessoa</div><div id="chatMessages" class="chat-messages"><div class="chat-empty">Escolhe alguém na lista para abrir a conversa.</div></div><div id="selectedAttachment" class="selected-attachment" hidden></div><form id="messageForm" class="chat-compose"><label id="attachButton" class="attach-button" for="attachmentInput" role="button" tabindex="-1" aria-label="Adicionar fotografia ou vídeo" title="Adicionar fotografia ou vídeo" aria-disabled="true">＋</label><input id="attachmentInput" type="file" accept="image/*,video/*" hidden><input id="messageInput" class="field" placeholder="Escreve uma mensagem…" maxlength="2000" autocomplete="off" disabled><button id="sendButton" class="btn primary" disabled>Enviar</button></form></section></div><p id="chatNotice" class="notice" hidden></p></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase.js"></script><script src="js/navigation.js"></script>
-<script src="js/glass-nav.js?v=20261211-liked-nav"></script><script src="js/mensagens.js?v=20261216-message-date-separators1"></script>
+<script src="js/glass-nav.js?v=20261211-liked-nav"></script><script src="js/mensagens.js?v=20261216-copy-message1"></script>
 <script src="js/scroll-boundary.js?v=20261211-conditional-scroll"></script>
 </body></html>
