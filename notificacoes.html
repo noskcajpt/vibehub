@@ -12,11 +12,12 @@
 <div class="notifications-filters" role="group" aria-label="Filtrar notificações"><button type="button" class="notifications-read-all is-active" data-notification-filter="all" aria-pressed="true">Todas</button><button type="button" class="notifications-read-all" data-notification-filter="unread" aria-pressed="false">Por ler</button><button type="button" class="notifications-read-all" data-notification-filter="read" aria-pressed="false">Lidas</button></div>
 <div id="notificationsList" class="notifications-list" aria-live="polite"><div class="notifications-loading"><span class="notifications-loader"></span></div></div>
 <button id="loadMoreNotifications" class="notifications-read-all" type="button" hidden>Carregar mais</button>
+<div id="notificationsRealtimeStatus" class="notifications-message" role="status" aria-live="polite" hidden></div>
 <div id="notificationsMessage" class="notifications-message" role="status"></div>
 </section></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase.js"></script><script src="js/navigation.js"></script>
 <script src="js/glass-nav.js?v=20261216-notification-count-all1"></script>
-<script src="js/notificacoes.js?v=20261216-notification-actions-queue1"></script>
+<script src="js/notificacoes.js?v=20261216-realtime-status1"></script>
 <script src="js/scroll-boundary.js?v=20261211-conditional-scroll"></script>
 </body></html>
