@@ -27,6 +27,12 @@ function notificationEnabled(notification){
  else if(text.includes("gosto")||text.includes("like")||text.includes("curti"))key="likes";
  return notificationPreferences[key]!==false;
 }
+function sortNotifications(){
+ items.sort((a,b)=>{
+  const timeDifference=new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime();
+  return timeDifference||String(b.id||"").localeCompare(String(a.id||""));
+ });
+}
 function notificationDate(value){
  if(!value)return "";
  const date=new Date(value);
@@ -82,7 +88,7 @@ async function loadNotificationPage(initial=false){
   const rows=result.data||[];hasMoreNotifications=rows.length===50;if(rows.length)notificationCursor={created_at:rows[rows.length-1].created_at,id:rows[rows.length-1].id};
   const known=new Set(items.map(n=>String(n.id)));
   items.push(...rows.filter(n=>!known.has(String(n.id))&&notificationEnabled(n)));
-  items.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  sortNotifications();
  }catch(error){if(requestVersion===notificationRequestVersion){notificationLoadError=true;$("notificationsMessage").textContent="Não foi possível carregar mais notificações: "+(error.message||"erro desconhecido");}}
  finally{loadingMoreNotifications=false;render();if(requestVersion!==notificationRequestVersion)loadNotificationPage(true);}
 }
@@ -143,8 +149,10 @@ function setupNotificationsRealtime(){
    if(payload.eventType==="INSERT"){
     if(notificationEnabled(payload.new)&&!items.some(n=>String(n.id)===String(payload.new.id)))items.unshift(payload.new);
     items=items.slice(0,100);
+    sortNotifications();
    }else if(payload.eventType==="UPDATE"){
     items=items.map(n=>String(n.id)===String(payload.new.id)?{...n,...payload.new}:n).filter(notificationEnabled);
+    sortNotifications();
    }else if(payload.eventType==="DELETE"){
     items=items.filter(n=>String(n.id)!==String(payload.old.id));
    }
