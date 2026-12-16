@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 const db=window.vibeSupabase;
-let user=null,selected=null,people=[],sending=false,lastMessageAt=new Map(),lastMessagePreview=new Map(),unreadMessageCount=new Map();
+let user=null,selected=null,people=[],sending=false,newMessagesWhileAway=0,lastMessageAt=new Map(),lastMessagePreview=new Map(),unreadMessageCount=new Map();
 let messageLimit=100,preserveChatScroll=false,loadingOlder=false,chatLoadVersion=0,peopleLoadVersion=0;
 let realtimeChannel=null,typingChannel=null,typingTarget=null,typingTimer=null;
 const $=id=>document.getElementById(id);
@@ -264,7 +264,9 @@ function updateScrollToBottomButton(){
  const history=$("chatMessages"),button=$("scrollToLatestMessage");
  if(!history||!button)return;
  const distance=history.scrollHeight-history.scrollTop-history.clientHeight;
+ if(distance<180)newMessagesWhileAway=0;
  button.hidden=distance<180;
+ button.textContent=newMessagesWhileAway?"↓ "+newMessagesWhileAway+" novas mensagens":"↓ Mensagens recentes";
 }
 $("chatMessages").addEventListener("scroll",updateScrollToBottomButton,{passive:true});
 $("scrollToLatestMessage")?.addEventListener("click",()=>{$("chatMessages").scrollTo({top:$("chatMessages").scrollHeight,behavior:"smooth"});});
@@ -464,8 +466,12 @@ function setupRealtime(){
    const row=payload.new||{};
    if(String(row.sender_id)!==userId&&String(row.receiver_id)!==userId)return;
    const otherId=String(row.sender_id)===userId?String(row.receiver_id):String(row.sender_id);
+   const isOpenConversation=selected&&String(selected.id)===otherId;
+   const history=$("chatMessages");
+   const distance=history?history.scrollHeight-history.scrollTop-history.clientHeight:0;
+   if(isOpenConversation&&String(row.sender_id)!==userId&&distance>=180)newMessagesWhileAway++;
    await loadPeople({silent:true});
-   if(selected&&String(selected.id)===otherId)await loadChat();
+   if(isOpenConversation)await loadChat();
   })
   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"messages"},async(payload)=>{
    const row=payload.new||{};
