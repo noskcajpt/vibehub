@@ -1,5 +1,5 @@
 (()=>{
-const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationFilter="all",notificationLoadError=false,notificationRequestVersion=0,notificationBulkUpdating=false,notificationReloadPending=false,notificationReconnectInProgress=false,pendingNotificationReads=new Set(),pendingFollowRequests=new Set(),notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
+const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationFilter="all",notificationLoadError=false,notificationRequestVersion=0,notificationBulkUpdating=false,notificationReloadPending=false,notificationRealtimeSyncPending=false,notificationReconnectInProgress=false,pendingNotificationReads=new Set(),pendingFollowRequests=new Set(),notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notificationKind(text){
  const value=String(text||"").toLowerCase();
@@ -103,7 +103,7 @@ async function loadNotificationPage(initial=false){
   items.push(...rows.filter(n=>!known.has(String(n.id))&&notificationEnabled(n)));
   sortNotifications();
  }catch(error){if(requestVersion===notificationRequestVersion){notificationLoadError=true;$("notificationsMessage").textContent="Não foi possível carregar mais notificações: "+(error.message||"erro desconhecido");}}
- finally{loadingMoreNotifications=false;render();if(!notificationBulkUpdating&&notificationReloadPending){notificationReloadPending=false;loadNotificationPage(!notificationCursor);}else if(requestVersion!==notificationRequestVersion&&!notificationBulkUpdating)loadNotificationPage(!notificationCursor);}
+ finally{loadingMoreNotifications=false;render();if(notificationRealtimeSyncPending&&!notificationBulkUpdating)refreshNotificationsAfterReconnect();if(!notificationBulkUpdating&&notificationReloadPending){notificationReloadPending=false;loadNotificationPage(!notificationCursor);}else if(requestVersion!==notificationRequestVersion&&!notificationBulkUpdating)loadNotificationPage(!notificationCursor);}
 }
 async function init(){if(!db){$("notificationsList").textContent="Sem ligação ao Supabase.";return;}const s=await window.vibeSession();user=s?.user;if(user)$("markAllRead").hidden=false;if(!user){$("markAllRead").hidden=true;$("markAllRead").disabled=true;$("notificationsList").innerHTML='Inicia sessão para consultar notificações. <a class="btn primary" href="index.html">Abrir VibeHub</a>';return;}const settings=await db.from("account_settings").select("notification_preferences").eq("user_id",user.id).maybeSingle();
  if(settings.error){
@@ -135,6 +135,7 @@ $("markAllRead").addEventListener("click",async()=>{
  }finally{
   notificationBulkUpdating=false;
   button.textContent="Marcar todas como lidas";
+  if(notificationRealtimeSyncPending)refreshNotificationsAfterReconnect();
   button.disabled=false;
   if((notificationReloadPending||resumePendingLoad)&&!loadingMoreNotifications){notificationReloadPending=false;loadNotificationPage(!notificationCursor);}
  }
@@ -158,6 +159,7 @@ async function toggleNotificationRead(id,nextRead,button){
  }finally{
   pendingNotificationReads.delete(key);
   render();
+  if(notificationRealtimeSyncPending&&!pendingNotificationReads.size&&!pendingFollowRequests.size&&!notificationBulkUpdating&&!loadingMoreNotifications)refreshNotificationsAfterReconnect();
  }
 }
 async function markNotificationRead(id){
@@ -179,7 +181,9 @@ async function markNotificationRead(id){
  }
 }
 async function refreshNotificationsAfterReconnect(){
- if(!user||notificationBulkUpdating)return;
+ if(!user)return;
+ if(notificationBulkUpdating||loadingMoreNotifications||pendingNotificationReads.size||pendingFollowRequests.size){notificationRealtimeSyncPending=true;return;}
+ notificationRealtimeSyncPending=false;
  const requestVersion=notificationRequestVersion;
  try{
   let query=db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(50);
@@ -291,6 +295,7 @@ $("notificationsList").addEventListener("click",async event=>{
  }finally{
   pendingFollowRequests.delete(requestKey);
   render();
+  if(notificationRealtimeSyncPending&&!pendingNotificationReads.size&&!pendingFollowRequests.size&&!notificationBulkUpdating&&!loadingMoreNotifications)refreshNotificationsAfterReconnect();
  }
 });
 $("notificationsRealtimeReconnect")?.addEventListener("click",()=>{if(user)setupNotificationsRealtime();});
