@@ -82,15 +82,14 @@ async function init(){if(!db){$("notificationsList").textContent="Sem ligação 
  await loadNotificationPage(true);setupNotificationsRealtime();}
 $("loadMoreNotifications")?.addEventListener("click",()=>loadNotificationPage(false));
 $("markAllRead").addEventListener("click",async()=>{
- const ids=items.filter(n=>!n.is_read).map(n=>n.id);
- if(!user||!ids.length)return;
+ if(!user)return;
  const button=$("markAllRead");
  button.disabled=true;
  button.textContent="A atualizar…";
  $("notificationsMessage").textContent="";
  try{
-  const r=await db.from("notifications").update({is_read:true}).eq("user_id",user.id).in("id",ids);
-  if(r.error)throw r.error;
+  const result=await db.from("notifications").update({is_read:true}).eq("user_id",user.id).eq("is_read",false);
+  if(result.error)throw result.error;
   items=items.map(n=>({...n,is_read:true}));
   $("notificationsMessage").textContent="Todas as notificações foram marcadas como lidas.";
   render();
