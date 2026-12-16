@@ -86,7 +86,7 @@
     document.body.style.width = "";
     window.scrollTo(0, homeScrollY);
   };
-  const link=p=>'<a class="row vh-item'+(p[0]==="premium"?" vh-coming-soon":"") +'" data-page-link="'+p[0]+'" data-tip="'+p[3]+'" href="'+p[1]+'" '+(p[0]==="premium"?'aria-disabled="true" tabindex="0" title="Em desenvolvimento"':'')+'><span class="ic">'+svg(p[2])+'</span><span class="txt">'+p[3]+'</span>'+(p[0]==="notificacoes"?'<span class="vh-notification-count" id="vhNotificationCount" hidden aria-label="Notificações não lidas"></span>':'')+'</a>';
+  const link=p=>'<a class="row vh-item'+(p[0]==="premium"?" vh-coming-soon":"") +'" data-page-link="'+p[0]+'" data-tip="'+p[3]+'" href="'+p[1]+'" '+(p[0]==="premium"?'aria-disabled="true" tabindex="0" title="Em desenvolvimento" style="opacity:.45;filter:grayscale(1);cursor:default"':'')+'><span class="ic">'+svg(p[2])+'</span><span class="txt">'+p[3]+'</span>'+(p[0]==="notificacoes"?'<span class="vh-notification-count" id="vhNotificationCount" hidden aria-label="Notificações não lidas"></span>':'')+'</a>';
 
   bar.innerHTML=
     '<div class="vh-brand row"><span class="ic"><span class="vh-mark">V</span></span><span class="txt"><b>VibeHub</b><small>A tua comunidade</small></span></div>'+
