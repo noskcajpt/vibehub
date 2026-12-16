@@ -274,7 +274,6 @@ async function loadChat(){
    const creatorTask=creatorIds.length?db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").in("id",creatorIds):Promise.resolve({data:[],error:null});
    const [,_creatorResult]=await Promise.all([signingTask,creatorTask]);
    if(!_creatorResult.error)for(const creator of (_creatorResult.data||[]))sharedCreators.set(String(creator.id),creator);
-  }
   }else{
    console.warn("Não foi possível carregar as publicações partilhadas:",sharedResult.error.message);
    sharedIds.forEach(id=>sharedPosts.set(String(id),{lookupFailed:true}));
