@@ -313,6 +313,8 @@ function setupRealtime(){
   });
 }
 window.addEventListener("pagehide",()=>{
+ if(typingTimer){clearTimeout(typingTimer);typingTimer=null;}
+ if(db&&typingChannel){db.removeChannel(typingChannel);typingChannel=null;typingTarget=null;}
  if(db&&realtimeChannel){db.removeChannel(realtimeChannel);realtimeChannel=null;}
 });
 async function init(){
