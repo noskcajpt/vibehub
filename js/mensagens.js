@@ -587,9 +587,9 @@ window.addEventListener("offline",()=>{updateSendButtonState();setAttachmentCont
 window.addEventListener("online",async()=>{
  updateSendButtonState();setAttachmentControlsDisabled(!selected);
  if(!user)return;
- await reconnectRealtime();
  notice("Ligação restabelecida. A atualizar mensagens…");
  try{
+  await reconnectRealtime();
   if(selected)await loadChat();
   await loadPeople({silent:Boolean(selected)});
   notice("Ligação restabelecida.");
