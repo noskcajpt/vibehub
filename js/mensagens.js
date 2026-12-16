@@ -224,7 +224,7 @@ async function loadChat(){
  $("chatMessages").innerHTML='<div class="chat-empty">A carregar mensagens…</div>';
  const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:false}).limit(messageLimit);
  if(!isCurrent())return;
- if(error){$("chatMessages").innerHTML='<div class="chat-empty">Não foi possível abrir esta conversa. '+esc(error.message)+'</div>';return;}
+ if(error){console.warn("Falha ao carregar mensagens:",error);$("chatMessages").innerHTML='<div class="chat-empty"><p>Não foi possível carregar as mensagens.</p><button type="button" class="btn" data-retry-chat>Tentar novamente</button></div>';const announcement=$("messageAnnouncement");if(announcement)announcement.textContent="Não foi possível carregar as mensagens. Podes tentar novamente.";return;}
  const incomingUnread=(data||[]).filter(m=>String(m.sender_id)===String(selected.id)&&String(m.receiver_id)===String(user.id)&&!m.read_at);
  if(incomingUnread.length&&!document.hidden){
   const readAt=new Date().toISOString();
@@ -279,6 +279,8 @@ function updateScrollToBottomButton(){
 $("chatMessages").addEventListener("scroll",updateScrollToBottomButton,{passive:true});
 $("scrollToLatestMessage")?.addEventListener("click",()=>{$("chatMessages").scrollTo({top:$("chatMessages").scrollHeight,behavior:"smooth"});});
 $("chatMessages").addEventListener("click",async e=>{
+ const retry=e.target.closest("[data-retry-chat]");
+ if(retry){retry.disabled=true;retry.textContent="A tentar…";await loadChat();return;}
  const copy=e.target.closest("[data-copy-message]");
  if(copy){
   const value=copy.getAttribute("data-copy-message")||"";
