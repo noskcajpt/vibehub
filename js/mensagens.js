@@ -289,12 +289,13 @@ $("peopleList").addEventListener("click",async e=>{
 $("chatMessages").addEventListener("error",e=>{
  const media=e.target;
  if(!(media instanceof HTMLImageElement||media instanceof HTMLVideoElement))return;
- const wrapper=media.closest(".message-attachment");
+ const wrapper=media.closest(".message-attachment,.shared-post-media");
  if(!wrapper||wrapper.dataset.failed==="true")return;
  wrapper.dataset.failed="true";
- wrapper.innerHTML='<div class="chat-empty"><p>Não foi possível carregar este anexo. Pode ter expirado o link temporário.</p><button type="button" class="btn" data-retry-chat>Tentar carregar novamente</button></div>';
+ const shared=Boolean(media.closest(".shared-post-card"));
+ wrapper.innerHTML='<div class="chat-empty"><p>'+(shared?'Não foi possível carregar a imagem ou o vídeo da publicação.':'Não foi possível carregar este anexo. Pode ter expirado o link temporário.')+'</p><button type="button" class="btn" data-retry-chat>Tentar carregar novamente</button></div>';
  const announcement=$("messageAnnouncement");
- if(announcement)announcement.textContent="Um anexo desta conversa já não está disponível.";
+ if(announcement)announcement.textContent=shared?"Não foi possível carregar a multimédia da publicação partilhada. Podes tentar novamente.":"Um anexo desta conversa não foi carregado. Podes tentar novamente.";
 },true);
 $("chatMessages").addEventListener("scroll",updateScrollToBottomButton,{passive:true});
 $("scrollToLatestMessage")?.addEventListener("click",()=>{$("chatMessages").scrollTo({top:$("chatMessages").scrollHeight,behavior:"smooth"});});
