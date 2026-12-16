@@ -95,6 +95,7 @@ $("markAllRead").addEventListener("click",async()=>{
   const result=await db.from("notifications").update({is_read:true}).eq("user_id",user.id).eq("is_read",false);
   if(result.error)throw result.error;
   items=items.map(n=>({...n,is_read:true}));
+  if(notificationFilter==="unread"){items=[];hasMoreNotifications=false;notificationCursor=null;}
   $("notificationsMessage").textContent="Todas as notificações foram marcadas como lidas.";
   render();
  }catch(error){
