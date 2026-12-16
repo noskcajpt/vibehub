@@ -179,7 +179,8 @@ function displayMessage(m,sharedPosts,sharedCreators){
   else if(url&&m.media_type==="image")media='<a href="'+esc(url)+'" target="_blank" rel="noopener"><img src="'+esc(url)+'" alt="Imagem anexada" loading="lazy"></a>';
   else media='<span class="muted">Anexo indisponível.</span>';
  }
- return '<article class="bubble '+(mine?"me":"")+'">'+(body?'<div class="message-text">'+linkifyText(body)+'</div>':"")+(media?'<div class="message-attachment">'+media+'</div>':"")+'<div class="message-footer"><time>'+esc(stamp(m.created_at))+(mine&&m.read_at?' · Lida':'')+'</time>'+(body?'<button type="button" class="message-copy" data-copy-message="'+esc(body)+'" aria-label="Copiar mensagem">Copiar</button>':'')+'</div></article>';
+ const deliveryStatus=mine?(m.read_at?' · Lida':' · Enviada'):'';
+ return '<article class="bubble '+(mine?"me":"")+'">'+(body?'<div class="message-text">'+linkifyText(body)+'</div>':"")+(media?'<div class="message-attachment">'+media+'</div>':"")+'<div class="message-footer"><time>'+esc(stamp(m.created_at))+deliveryStatus+'</time>'+(body?'<button type="button" class="message-copy" data-copy-message="'+esc(body)+'" aria-label="Copiar mensagem">Copiar</button>':'')+'</div></article>';
 }
 function renderMessagesWithDates(messages,sharedPosts,sharedCreators){
  let previousDay="";
