@@ -451,28 +451,33 @@ async function setupTyping(){
  if(!target||!user||!db)return;
  if(typingTarget===target&&typingChannel)return;
  if(typingTimer){clearTimeout(typingTimer);typingTimer=null;}
- if(typingChannel){await db.removeChannel(typingChannel);typingChannel=null;}
+ const previousChannel=typingChannel;
+ typingChannel=null;
+ if(previousChannel)await db.removeChannel(previousChannel);
+ if(!selected||String(selected.id)!==target)return;
  typingTarget=target;
  const pair=[String(user.id),target].sort().join("-");
- typingChannel=db.channel("vh-typing-"+pair,{config:{presence:{key:String(user.id)}}})
-  .on("presence",{event:"sync"},()=>{
-   if(!typingChannel||!selected||String(selected.id)!==target)return;
-   const state=typingChannel.presenceState();
-   const peerEntries=Object.entries(state).filter(([key,values])=>key!==String(user.id)&&(values||[]).length);
-   const otherTyping=peerEntries.some(([,values])=>values.some(v=>v.typing===true));
+ const channel=db.channel("vh-typing-"+pair,{config:{presence:{key:String(user.id)}}});
+ typingChannel=channel;
+ channel.on("presence",{event:"sync"},()=>{
+  if(typingChannel!==channel||!selected||String(selected.id)!==target)return;
+  const state=channel.presenceState();
+  const peerEntries=Object.entries(state).filter(([key,values])=>key!==String(user.id)&&(values||[]).length);
+  const otherTyping=peerEntries.some(([,values])=>values.some(v=>v.typing===true));
+  const presence=$("chatHeader")?.querySelector(".chat-presence");
+  if(presence)presence.textContent=otherTyping?"A escrever…":peerEntries.length?"Online":"Offline";
+ }).subscribe(async status=>{
+  if(typingChannel!==channel||!selected||String(selected.id)!==target)return;
+  if(status==="SUBSCRIBED"){
+   await channel.track({typing:false});
+   if(typingChannel!==channel)return;
    const presence=$("chatHeader")?.querySelector(".chat-presence");
-   if(presence)presence.textContent=otherTyping?"A escrever…":peerEntries.length?"Online":"Offline";
-  })
-  .subscribe(async status=>{
-   if(status==="SUBSCRIBED"&&typingChannel){
-    await typingChannel.track({typing:false});
-    const presence=$("chatHeader")?.querySelector(".chat-presence");
-    if(presence)presence.textContent="Offline";
-   }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
-    const presence=$("chatHeader")?.querySelector(".chat-presence");
-    if(presence)presence.textContent="Estado indisponível";
-   }
-  });
+   if(presence)presence.textContent="Offline";
+  }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+   const presence=$("chatHeader")?.querySelector(".chat-presence");
+   if(presence)presence.textContent="Estado indisponível";
+  }
+ });
 }
 function stopTypingPresence(){
  clearTimeout(typingTimer);
