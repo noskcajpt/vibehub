@@ -215,7 +215,7 @@ async function loadChat(){
  const wasNearBottom=history.scrollHeight-history.scrollTop-history.clientHeight<120;
  const keepPosition=preserveChatScroll;
  preserveChatScroll=false;
- $("chatHeader").innerHTML='<a class="chat-back-arrow" href="mensagens.html" aria-label="Voltar às mensagens">‹</a><a class="chat-profile-link" href="perfil.html?id='+encodeURIComponent(selected.id)+'" aria-label="Abrir perfil de '+esc(name(selected))+'"><span class="avatar">'+avatar(selected)+vhBadgeMarkup(selected.verification_badge,true)+'</span><span class="chat-profile-meta"><strong class="chat-person-name">'+esc(name(selected))+vhBadgeMarkup(selected.verification_badge)+'</strong><small class="chat-presence">A ligar…</small></span></a>';
+ $("chatHeader").innerHTML='<a class="chat-back-arrow" href="mensagens.html" aria-label="Voltar às mensagens">‹</a><a class="chat-profile-link" href="perfil.html?id='+encodeURIComponent(selected.id)+'" aria-label="Abrir perfil de '+esc(name(selected))+'"><span class="avatar">'+avatar(selected)+vhBadgeMarkup(selected.verification_badge,true)+'</span><span class="chat-profile-meta"><strong class="chat-person-name">'+esc(name(selected))+vhBadgeMarkup(selected.verification_badge)+'</strong><small class="chat-presence" role="status" aria-live="polite" aria-atomic="true">A ligar…</small></span></a>';
  $("messageInput").disabled=false;updateSendButtonState();setAttachmentControlsDisabled(false);
  $("chatMessages").innerHTML='<div class="chat-empty">A carregar mensagens…</div>';
  const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:false}).limit(messageLimit);
