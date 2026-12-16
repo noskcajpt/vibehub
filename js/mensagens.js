@@ -2,6 +2,7 @@
 "use strict";
 const db=window.vibeSupabase;
 let user=null,selected=null,people=[],sending=false,lastMessageAt=new Map();
+let messageLimit=100,preserveChatScroll=false,loadingOlder=false;
 let realtimeChannel=null,typingChannel=null,typingTarget=null,typingTimer=null;
 const $=id=>document.getElementById(id);
 function vhBadgeMarkup(value,avatar=false){
@@ -123,10 +124,15 @@ function displayMessage(m,sharedPosts,sharedCreators){
 }
 async function loadChat(){
  if(!selected)return;
+ const history=$("chatMessages");
+ const previousHeight=history.scrollHeight;
+ const previousTop=history.scrollTop;
+ const keepPosition=preserveChatScroll;
+ preserveChatScroll=false;
  $("chatHeader").innerHTML='<a class="chat-back-arrow" href="mensagens.html" aria-label="Voltar às mensagens">‹</a><a class="chat-profile-link" href="perfil.html?id='+encodeURIComponent(selected.id)+'" aria-label="Abrir perfil de '+esc(name(selected))+'"><span class="avatar">'+avatar(selected)+vhBadgeMarkup(selected.verification_badge,true)+'</span><span class="chat-profile-meta"><strong class="chat-person-name">'+esc(name(selected))+vhBadgeMarkup(selected.verification_badge)+'</strong><small>Ver perfil</small></span></a>';
  $("messageInput").disabled=false;$("sendButton").disabled=false;setAttachmentControlsDisabled(false);
  $("chatMessages").innerHTML='<div class="chat-empty">A carregar mensagens…</div>';
- const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:false}).limit(100);
+ const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:false}).limit(messageLimit);
  if(error){$("chatMessages").innerHTML='<div class="chat-empty">Não foi possível abrir esta conversa. '+esc(error.message)+'</div>';return;}
  const incomingUnread=(data||[]).filter(m=>String(m.sender_id)===String(selected.id)&&String(m.receiver_id)===String(user.id)&&!m.read_at).map(m=>m.id);
  if(incomingUnread.length){
@@ -159,10 +165,22 @@ async function loadChat(){
   }else console.warn("Não foi possível carregar as publicações partilhadas:",sharedResult.error.message);
  }
  for(const message of orderedData){if(String(message.media_url||"").startsWith("private:")){const path=message.media_url.slice(8);const signed=await db.storage.from("private-messages").createSignedUrl(path,3600);message.media_url=signed.data?.signedUrl||null;}}
- $("chatMessages").innerHTML=orderedData.length?orderedData.map(message=>displayMessage(message,sharedPosts,sharedCreators)).join(""):'<div class="chat-empty">Ainda não há mensagens. Envia a primeira!</div>';
- $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+ const olderButton=orderedData.length===messageLimit?'<div class="chat-load-older"><button type="button" class="btn" data-load-older>Carregar mensagens anteriores</button></div>':"";
+ $("chatMessages").innerHTML=(olderButton)+(orderedData.length?orderedData.map(message=>displayMessage(message,sharedPosts,sharedCreators)).join(""):'<div class="chat-empty">Ainda não há mensagens. Envia a primeira!</div>');
+ if(keepPosition)$("chatMessages").scrollTop=Math.max(0,$("chatMessages").scrollHeight-previousHeight+previousTop);
+ else $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
 }
-$("chatMessages").addEventListener("click",e=>{
+$("chatMessages").addEventListener("click",async e=>{
+ const older=e.target.closest("[data-load-older]");
+ if(older){
+  if(loadingOlder)return;
+  loadingOlder=true;
+  older.disabled=true;
+  messageLimit+=100;
+  preserveChatScroll=true;
+  try{await loadChat();}finally{loadingOlder=false;}
+  return;
+ }
  const card=e.target.closest(".shared-post-card[data-open-post]");
  if(!card||e.target.closest("video,button,a"))return;
  const url=new URL("index.html",window.location.href);
