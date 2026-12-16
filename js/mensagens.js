@@ -390,7 +390,7 @@ $("selectedAttachment")?.addEventListener("click",e=>{
  notice("Anexo removido.");
 });
 $("attachButton")?.addEventListener("keydown",e=>{
- if((e.key==="Enter"||e.key===" ")&&!$("attachButton").getAttribute("aria-disabled")==="true"){
+ if((e.key==="Enter"||e.key===" ")&&$("attachButton").getAttribute("aria-disabled")!=="true"){
   e.preventDefault();
   $("attachmentInput")?.click();
  }
