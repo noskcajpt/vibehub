@@ -424,6 +424,7 @@ $("videoButton")?.addEventListener("click",()=>{if(!$("videoButton").disabled)$(
 
 $("messageForm").addEventListener("submit",async e=>{
  e.preventDefault();
+ if(typeof navigator!=="undefined"&&navigator.onLine===false){notice("Sem ligação à internet. A mensagem não foi enviada. Tenta novamente quando estiveres online.",true);return;}
  const content=$("messageInput").value.trim();
  const file=selectedFile;
  if((!content&&!file)||!selected||sending)return;
