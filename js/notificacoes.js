@@ -1,5 +1,5 @@
 (()=>{
-const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationFilter="all",notificationLoadError=false,notificationRequestVersion=0,notificationBulkUpdating=false,notificationReloadPending=false,notificationRealtimeSyncPending=false,notificationRealtimeSyncInProgress=false,notificationChannelVersion=0,notificationReconnectInProgress=false,pendingNotificationReads=new Set(),pendingFollowRequests=new Set(),notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
+const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationFilter="all",notificationLoadError=false,notificationRequestVersion=0,notificationBulkUpdating=false,notificationReloadPending=false,notificationRealtimeSyncPending=false,notificationRealtimeSyncInProgress=false,notificationChannelVersion=0,notificationReconnectInProgress=false,notificationLastForegroundSyncAt=0,pendingNotificationReads=new Set(),pendingFollowRequests=new Set(),notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notificationKind(text){
  const value=String(text||"").toLowerCase();
@@ -338,6 +338,9 @@ document.addEventListener("visibilitychange",()=>{
  if(document.visibilityState!=="visible"||!user||!navigator.onLine)return;
  // Se o canal continua ligado, basta atualizar o que possa ter chegado em segundo plano.
  if(notificationsChannel?.state==="joined"){
+  const now=Date.now();
+  if(now-notificationLastForegroundSyncAt<15000)return;
+  notificationLastForegroundSyncAt=now;
   refreshNotificationsAfterReconnect();
   return;
  }
