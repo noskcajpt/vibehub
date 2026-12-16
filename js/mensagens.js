@@ -151,7 +151,7 @@ async function loadChat(){
  const previousTop=history.scrollTop;
  const keepPosition=preserveChatScroll;
  preserveChatScroll=false;
- $("chatHeader").innerHTML='<a class="chat-back-arrow" href="mensagens.html" aria-label="Voltar às mensagens">‹</a><a class="chat-profile-link" href="perfil.html?id='+encodeURIComponent(selected.id)+'" aria-label="Abrir perfil de '+esc(name(selected))+'"><span class="avatar">'+avatar(selected)+vhBadgeMarkup(selected.verification_badge,true)+'</span><span class="chat-profile-meta"><strong class="chat-person-name">'+esc(name(selected))+vhBadgeMarkup(selected.verification_badge)+'</strong><small>Ver perfil</small></span></a>';
+ $("chatHeader").innerHTML='<a class="chat-back-arrow" href="mensagens.html" aria-label="Voltar às mensagens">‹</a><a class="chat-profile-link" href="perfil.html?id='+encodeURIComponent(selected.id)+'" aria-label="Abrir perfil de '+esc(name(selected))+'"><span class="avatar">'+avatar(selected)+vhBadgeMarkup(selected.verification_badge,true)+'</span><span class="chat-profile-meta"><strong class="chat-person-name">'+esc(name(selected))+vhBadgeMarkup(selected.verification_badge)+'</strong><small class="chat-presence">A ligar…</small></span></a>';
  $("messageInput").disabled=false;$("sendButton").disabled=false;setAttachmentControlsDisabled(false);
  $("chatMessages").innerHTML='<div class="chat-empty">A carregar mensagens…</div>';
  const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:false}).limit(messageLimit);
@@ -319,11 +319,21 @@ async function setupTyping(){
   .on("presence",{event:"sync"},()=>{
    if(!typingChannel||!selected||String(selected.id)!==target)return;
    const state=typingChannel.presenceState();
-   const otherTyping=Object.entries(state).some(([key,values])=>key!==String(user.id)&&(values||[]).some(v=>v.typing===true));
+   const peerEntries=Object.entries(state).filter(([key,values])=>key!==String(user.id)&&(values||[]).length);
+   const otherTyping=peerEntries.some(([,values])=>values.some(v=>v.typing===true));
+   const presence=$("chatHeader")?.querySelector(".chat-presence");
+   if(presence)presence.textContent=otherTyping?"A escrever…":peerEntries.length?"Online":"Offline";
    notice(otherTyping?name(selected)+" está a escrever…":"");
   })
   .subscribe(async status=>{
-   if(status==="SUBSCRIBED"&&typingChannel)await typingChannel.track({typing:false});
+   if(status==="SUBSCRIBED"&&typingChannel){
+    await typingChannel.track({typing:false});
+    const presence=$("chatHeader")?.querySelector(".chat-presence");
+    if(presence)presence.textContent="Offline";
+   }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+    const presence=$("chatHeader")?.querySelector(".chat-presence");
+    if(presence)presence.textContent="Estado indisponível";
+   }
   });
 }
 function sendTypingPresence(){
