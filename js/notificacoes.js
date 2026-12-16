@@ -350,5 +350,15 @@ document.addEventListener("visibilitychange",()=>{
 });
 
 window.addEventListener("pagehide",()=>{if(notificationsChannel)db?.removeChannel(notificationsChannel);});
+
+window.addEventListener("pageshow",event=>{
+ if(!event.persisted||!user||!navigator.onLine)return;
+ const staleChannel=notificationsChannel;
+ notificationsChannel=null;
+ notificationReconnectInProgress=false;
+ if(staleChannel)db?.removeChannel(staleChannel);
+ setupNotificationsRealtime();
+});
+
 init();
 })();
