@@ -119,6 +119,7 @@ $("markAllRead").addEventListener("click",async()=>{
  }finally{
   notificationBulkUpdating=false;
   button.textContent="Marcar todas como lidas";
+  if(notificationRequestVersion>0)loadNotificationPage(!notificationCursor);
  }
 });
 async function toggleNotificationRead(id,nextRead,button){
