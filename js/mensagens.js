@@ -2,7 +2,7 @@
 "use strict";
 const db=window.vibeSupabase;
 let user=null,selected=null,people=[],sending=false,lastMessageAt=new Map(),lastMessagePreview=new Map(),unreadMessageCount=new Map();
-let messageLimit=100,preserveChatScroll=false,loadingOlder=false,chatLoadVersion=0;
+let messageLimit=100,preserveChatScroll=false,loadingOlder=false,chatLoadVersion=0,peopleLoadVersion=0;
 let realtimeChannel=null,typingChannel=null,typingTarget=null,typingTimer=null;
 const $=id=>document.getElementById(id);
 function vhBadgeMarkup(value,avatar=false){
@@ -49,6 +49,8 @@ function renderPeople(){
  }).join(""):(people.length?(unreadOnly&&!filtered.length?'<div class="chat-empty">Não tens conversas por ler.</div>':'<div class="chat-empty">Não foram encontradas conversas.</div>'):'<div class="chat-empty">Ainda não tens pessoas para mostrar. Segue alguém na página Explorar.</div>');
 }
 async function loadPeople(){
+ const requestVersion=++peopleLoadVersion;
+ const isCurrent=()=>requestVersion===peopleLoadVersion;
  $("peopleList").innerHTML='<div class="chat-empty">A carregar conversas…</div>';
  const [outgoing,incoming,chats,blocksOut]=await Promise.all([
   db.from("follows").select("following_id").eq("follower_id",user.id).eq("status","accepted"),
@@ -56,6 +58,7 @@ async function loadPeople(){
   db.from("messages").select("sender_id,receiver_id,created_at,content,media_url,media_type,read_at").or("sender_id.eq."+user.id+",receiver_id.eq."+user.id).order("created_at",{ascending:false}).limit(1000),
   db.from("user_blocks").select("blocked_id").eq("blocker_id",user.id)
  ]);
+ if(!isCurrent())return;
  const errors=[outgoing.error,incoming.error,chats.error,blocksOut.error].filter(Boolean);
  lastMessageAt=new Map();lastMessagePreview=new Map();unreadMessageCount=new Map();
  (chats.data||[]).forEach(message=>{
@@ -81,9 +84,11 @@ async function loadPeople(){
  ].filter(id=>id&&String(id)!==String(user.id)&&!blockedIds.has(String(id))).map(String));
  if(ids.size){
   const r=await db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").in("id",[...ids]);
+  if(!isCurrent())return;
   if(r.error){notice("Não foi possível carregar os perfis: "+r.error.message,true);people=[];}
   else people=r.data||[];
  }else people=[];
+ if(!isCurrent())return;
  people.sort((a,b)=>{
   const recentA=lastMessageAt.get(String(a.id))||0;
   const recentB=lastMessageAt.get(String(b.id))||0;
