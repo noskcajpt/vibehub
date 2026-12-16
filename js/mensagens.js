@@ -429,6 +429,7 @@ $("messageForm").addEventListener("submit",async e=>{
   clearAttachmentPreview();
   $("selectedAttachment").hidden=true;
   $("selectedAttachment").textContent="";
+  stopTypingPresence();
   notice("Mensagem enviada.");
   await loadChat();
  }catch(error){
@@ -471,12 +472,18 @@ async function setupTyping(){
    }
   });
 }
+function stopTypingPresence(){
+ clearTimeout(typingTimer);
+ typingTimer=null;
+ if(typingChannel)typingChannel.track({typing:false}).catch(()=>{});
+}
 function sendTypingPresence(){
  if(!typingChannel||!selected)return;
  typingChannel.track({typing:true}).catch(()=>{});
  clearTimeout(typingTimer);
- typingTimer=setTimeout(()=>{if(typingChannel)typingChannel.track({typing:false}).catch(()=>{});},1600);
+ typingTimer=setTimeout(()=>{if(typingChannel)typingChannel.track({typing:false}).catch(()=>{});typingTimer=null;},1600);
 }
+$("messageInput")?.addEventListener("blur",stopTypingPresence);
 $("messageInput")?.addEventListener("input",()=>{
  saveDraft();
  updateMessageCounter();
