@@ -46,7 +46,9 @@ async function load(){
    db.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",targetId).eq("status","accepted"),
    profileOnly?Promise.resolve({data:[]}):db.from("posts").select("*").eq("creator_id",targetId).order("created_at",{ascending:false}),
    (!user||own)?Promise.resolve({data:null}):db.from("follows").select("id,status").eq("follower_id",user.id).eq("following_id",targetId).maybeSingle(),
-   (profileOnly||!own)?Promise.resolve({data:[]}):db.from("post_reposts").select("post_id,created_at").eq("user_id",targetId).order("created_at",{ascending:false})
+   (profileOnly||!own)?Promise.resolve({data:[]}):db.from("post_reposts").select("post_id,created_at").eq("user_id",targetId).order("created_at",{ascending:false}),
+    (!user||own)?Promise.resolve({data:null}):db.from("user_blocks").select("blocked_id").eq("blocker_id",user.id).eq("blocked_id",targetId).maybeSingle(),
+    (!user||own)?Promise.resolve({data:null}):db.from("user_mutes").select("muted_id").eq("muter_id",user.id).eq("muted_id",targetId).maybeSingle()
   ]);
   profilePosts=postsRes.data||[];
   const ownPostIds=new Set(profilePosts.map(x=>String(x.id)));
@@ -62,6 +64,7 @@ async function load(){
   const postIds=profilePosts.map(p=>p.id).filter(Boolean);let likes=0;
   if(postIds.length){const lr=await db.from("likes").select("id",{count:"exact",head:true}).in("post_id",postIds);likes=lr.count||0;}
   following=followState.data?.status==="accepted";followPending=followState.data?.status==="pending";
+   blocked=!!blockState.data;muted=!!muteState.data;
   render({followers:followersRes.count||0,following:followingRes.count||0,likes,posts:profilePosts.length});
  }catch(error){
   console.error("Perfil:",error);
@@ -78,7 +81,7 @@ function render(stats){
   (profile.website_url?'<p class="vh-profile-website"><a href="'+esc(/^https?:\/\//i.test(profile.website_url)?profile.website_url:'https://'+profile.website_url)+'" target="_blank" rel="noopener noreferrer">'+esc(profile.website_url)+'</a></p>':'')+
   (profile.created_at?'<p class="vh-profile-joined">No VibeHub desde '+new Date(profile.created_at).toLocaleDateString("pt-PT",{month:"long",year:"numeric"})+'</p>':'')+
   '<div class="vh-profile-stats"><a href="conexoes.html?id='+encodeURIComponent(profile.id)+'&type=followers"><strong>'+stats.followers+'</strong><span>Seguidores</span></a><a href="conexoes.html?id='+encodeURIComponent(profile.id)+'&type=following"><strong>'+stats.following+'</strong><span>A seguir</span></a>'+(profileOnly?'':'<div><strong>'+stats.likes+'</strong><span>Curtidas</span></div>')+'</div>'+
-  (!own?'<div class="vh-profile-actions"><button id="profileFollowBtn" class="vh-profile-primary" type="button">'+(following?"A seguir":followPending?"Pedido enviado":"Seguir")+'</button><button class="vh-profile-secondary" type="button" onclick="location.href=\'conversa.html?id='+encodeURIComponent(profile.id)+'\'">Mensagem</button><button class="vh-profile-secondary" type="button" data-profile-action="mute">Silenciar</button><button class="vh-profile-secondary" type="button" data-profile-action="block">Bloquear</button><button class="vh-profile-secondary" type="button" data-profile-action="report">Denunciar</button></div>':'<div class="vh-profile-actions"><button class="vh-profile-secondary" type="button" onclick="location.href=\'editar-perfil.html\'">Editar perfil</button></div>')+
+  (!own?'<div class="vh-profile-actions"><button id="profileFollowBtn" class="vh-profile-primary" type="button">'+(following?"A seguir":followPending?"Pedido enviado":"Seguir")+'</button><button class="vh-profile-secondary" type="button" onclick="location.href=\'conversa.html?id='+encodeURIComponent(profile.id)+'\'">Mensagem</button><button class="vh-profile-secondary" type="button" data-profile-action="mute">'+(muted?"Retirar silêncio":"Silenciar")</button><button class="vh-profile-secondary" type="button" data-profile-action="block">'+(blocked?"Desbloquear":"Bloquear")</button><button class="vh-profile-secondary" type="button" data-profile-action="report">Denunciar</button></div>':'<div class="vh-profile-actions"><button class="vh-profile-secondary" type="button" onclick="location.href=\'editar-perfil.html\'">Editar perfil</button></div>')+
   (profileOnly?'':'<div class="vh-profile-posts-head"><h2>Publicações</h2><span>'+stats.posts+'</span></div><div class="vh-profile-post-grid">'+postsHtml+'</div>');
  $("profileFollowBtn")?.addEventListener("click",toggleFollow);
 
@@ -111,14 +114,11 @@ document.addEventListener("click",async event=>{
   social.disabled=true;
   try{
    if(action==="block"){
-    if(!confirm("Bloquear esta conta? Deixará de poder interagir contigo.")){social.disabled=false;return;}
-    const r=await db.from("user_blocks").insert({blocker_id:user.id,blocked_id:profile.id});
-    if(r.error&&r.error.code!=="23505")throw r.error;
-    alert("Conta bloqueada.");
+    if(blocked){const r=await db.from("user_blocks").delete().eq("blocker_id",user.id).eq("blocked_id",profile.id);if(r.error)throw r.error;blocked=false;social.textContent="Bloquear";alert("Conta desbloqueada.");}
+    else{if(!confirm("Bloquear esta conta? Deixará de poder interagir contigo.")){social.disabled=false;return;}const r=await db.from("user_blocks").insert({blocker_id:user.id,blocked_id:profile.id});if(r.error&&r.error.code!=="23505")throw r.error;blocked=true;social.textContent="Desbloquear";alert("Conta bloqueada.");}
    }else if(action==="mute"){
-    const r=await db.from("user_mutes").insert({muter_id:user.id,muted_id:profile.id});
-    if(r.error&&r.error.code!=="23505")throw r.error;
-    alert("Conta silenciada. As publicações deixam de aparecer no teu feed.");
+    if(muted){const r=await db.from("user_mutes").delete().eq("muter_id",user.id).eq("muted_id",profile.id);if(r.error)throw r.error;muted=false;social.textContent="Silenciar";alert("Silêncio retirado.");}
+    else{const r=await db.from("user_mutes").insert({muter_id:user.id,muted_id:profile.id});if(r.error&&r.error.code!=="23505")throw r.error;muted=true;social.textContent="Retirar silêncio";alert("Conta silenciada. As publicações deixam de aparecer no teu feed.");}
    }else if(action==="report"){
     const reason=prompt("Indica o motivo: spam, assédio, discurso de ódio, fraude ou outro.");
     if(!reason){social.disabled=false;return;}
