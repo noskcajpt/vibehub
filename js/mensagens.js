@@ -382,6 +382,8 @@ function handleAttachmentChange(input){
  const otherId=input.id==="videoInput"?"attachmentInput":"videoInput";
  if($(otherId))$(otherId).value="";
  if(label){const preview=file.type.startsWith("video/")?'<video class="attachment-preview-media" muted playsinline preload="metadata" src="'+esc(selectedPreviewUrl)+'"></video>':'<img class="attachment-preview-media" src="'+esc(selectedPreviewUrl)+'" alt="Pré-visualização do anexo">';label.innerHTML='<span class="attachment-preview">'+preview+'<span class="attachment-preview-name">'+esc((file.type.startsWith("video/")?"Vídeo: ":"Foto: ")+file.name+" · pronto a enviar")+'</span></span><button id="removeSelectedAttachment" type="button" aria-label="Remover anexo" title="Remover anexo">×</button>';label.hidden=false;}
+ const announcement=$("messageAnnouncement");
+ if(announcement)announcement.textContent=(file.type.startsWith("video/")?"Vídeo selecionado: ":"Fotografia selecionada: ")+file.name+". Pronto a enviar.";
  notice("");
 }
 $("selectedAttachment")?.addEventListener("click",e=>{
@@ -393,6 +395,8 @@ $("selectedAttachment")?.addEventListener("click",e=>{
  if($("videoInput"))$("videoInput").value="";
  $("selectedAttachment").hidden=true;
  $("selectedAttachment").textContent="";
+ const announcement=$("messageAnnouncement");
+ if(announcement)announcement.textContent="Anexo removido.";
  notice("Anexo removido.");
 });
 $("attachButton")?.addEventListener("keydown",e=>{
