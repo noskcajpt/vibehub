@@ -285,7 +285,8 @@ $("peopleList").addEventListener("click",e=>{
  if(!personId)return;
  window.location.href="mensagens.html?id="+encodeURIComponent(personId);
 });
-let selectedFile=null;
+let selectedFile=null,selectedPreviewUrl=null;
+function clearAttachmentPreview(){if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null;}}
 
 function setAttachmentControlsDisabled(disabled){
  const legacy=$("attachButton");
@@ -298,7 +299,7 @@ function setAttachmentControlsDisabled(disabled){
 function handleAttachmentChange(input){
  const file=input?.files?.[0]||null;
  const label=$("selectedAttachment");
- if(!file){selectedFile=null;if(label){label.hidden=true;label.textContent="";}return;}
+ if(!file){selectedFile=null;clearAttachmentPreview();if(label){label.hidden=true;label.textContent="";}return;}
  if(!file.type.startsWith("image/")&&!file.type.startsWith("video/")){
   notice("Escolhe uma imagem ou vídeo válido.",true);input.value="";return;
  }
@@ -306,14 +307,17 @@ function handleAttachmentChange(input){
   notice("O ficheiro ultrapassa o limite de 500 MB.",true);input.value="";return;
  }
  selectedFile=file;
+ clearAttachmentPreview();
+ selectedPreviewUrl=URL.createObjectURL(file);
  const otherId=input.id==="videoInput"?"attachmentInput":"videoInput";
  if($(otherId))$(otherId).value="";
- if(label){label.innerHTML='<span>'+esc((file.type.startsWith("video/")?"Vídeo: ":"Foto: ")+file.name+" · pronto a enviar")+'</span><button id="removeSelectedAttachment" type="button" aria-label="Remover anexo" title="Remover anexo">×</button>';label.hidden=false;}
+ if(label){const preview=file.type.startsWith("video/")?'<video class="attachment-preview-media" muted playsinline preload="metadata" src="'+esc(selectedPreviewUrl)+'"></video>':'<img class="attachment-preview-media" src="'+esc(selectedPreviewUrl)+'" alt="Pré-visualização do anexo">';label.innerHTML='<span class="attachment-preview">'+preview+'<span class="attachment-preview-name">'+esc((file.type.startsWith("video/")?"Vídeo: ":"Foto: ")+file.name+" · pronto a enviar")+'</span></span><button id="removeSelectedAttachment" type="button" aria-label="Remover anexo" title="Remover anexo">×</button>';label.hidden=false;}
  notice("");
 }
 $("selectedAttachment")?.addEventListener("click",e=>{
  if(!e.target.closest("#removeSelectedAttachment")||sending)return;
  selectedFile=null;
+ clearAttachmentPreview();
  if($("attachmentInput"))$("attachmentInput").value="";
  if($("videoInput"))$("videoInput").value="";
  $("selectedAttachment").hidden=true;
@@ -359,6 +363,7 @@ $("messageForm").addEventListener("submit",async e=>{
   try{const key="vh-chat-draft:"+user.id+":"+receiver.id;sessionStorage.removeItem(key);}catch(e){}
   $("attachmentInput").value="";if($("videoInput"))$("videoInput").value="";
   selectedFile=null;
+  clearAttachmentPreview();
   $("selectedAttachment").hidden=true;
   $("selectedAttachment").textContent="";
   notice("Mensagem enviada.");
@@ -444,6 +449,7 @@ function setupRealtime(){
   });
 }
 window.addEventListener("pagehide",()=>{
+ clearAttachmentPreview();
  if(typingTimer){clearTimeout(typingTimer);typingTimer=null;}
  if(db&&typingChannel){db.removeChannel(typingChannel);typingChannel=null;typingTarget=null;}
  if(db&&realtimeChannel){db.removeChannel(realtimeChannel);realtimeChannel=null;}
