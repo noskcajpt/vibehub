@@ -2291,13 +2291,14 @@ async function addComment(event,postId){
   event.preventDefault();
   if(!currentUser||!supabaseClient)return;
   const form=event.currentTarget;
+  if(form?.dataset.submitting==="true")return;
   const button=form?.querySelector('button[type="submit"]');
-  if(button?.disabled)return;
   const input=document.getElementById("commentInput");
   const content=input?.value.trim();
   if(!content)return;
   const parentId=document.getElementById("commentParentId")?.value||null;
   const originalText=button?.textContent||"";
+  if(form)form.dataset.submitting="true";
   if(button){button.disabled=true;button.textContent="A enviar…";}
   try{
     const payload={post_id:postId,user_id:currentUser.id,content,parent_id:parentId};
@@ -2312,6 +2313,7 @@ async function addComment(event,postId){
     console.error("Comentar:",error);
     showToast(error.message||"Não foi possível comentar.");
   }finally{
+    if(form)form.dataset.submitting="false";
     if(button){button.disabled=false;button.textContent=originalText;}
   }
 }
