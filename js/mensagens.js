@@ -28,6 +28,8 @@ const name=p=>p.display_name||p.name||p.username||"Utilizador";
 const initials=p=>name(p).trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"V";
 const avatar=p=>p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(p));
 const stamp=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleString("pt-PT",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});};
+function draftKey(){return user&&selected?"vh-chat-draft:"+user.id+":"+selected.id:null;}
+function saveDraft(){const key=draftKey();if(!key)return;try{const value=$("messageInput")?.value||"";if(value)sessionStorage.setItem(key,value);else sessionStorage.removeItem(key);}catch(e){}}
 function notice(message,isError=false){const el=$("chatNotice");if(el){el.textContent=message;el.style.color=isError?"#ff8c97":"";}}
 function renderPeople(){
  const box=$("peopleList");
@@ -172,6 +174,8 @@ async function loadChat(){
  const requestVersion=++chatLoadVersion;
  const targetId=String(selected.id);
  const isCurrent=()=>requestVersion===chatLoadVersion&&selected&&String(selected.id)===targetId;
+ const draft=draftKey();
+ if(draft){try{if(!$("messageInput").value)$("messageInput").value=sessionStorage.getItem(draft)||"";}catch(e){}}
  const history=$("chatMessages");
  const previousHeight=history.scrollHeight;
  const previousTop=history.scrollTop;
@@ -349,6 +353,7 @@ $("messageForm").addEventListener("submit",async e=>{
   const result=await db.from("messages").insert(payload);
   if(result.error)throw result.error;
   $("messageInput").value="";
+  try{const key="vh-chat-draft:"+user.id+":"+receiver.id;sessionStorage.removeItem(key);}catch(e){}
   $("attachmentInput").value="";if($("videoInput"))$("videoInput").value="";
   selectedFile=null;
   $("selectedAttachment").hidden=true;
@@ -403,6 +408,7 @@ function sendTypingPresence(){
  typingTimer=setTimeout(()=>{if(typingChannel)typingChannel.track({typing:false}).catch(()=>{});},1600);
 }
 $("messageInput")?.addEventListener("input",()=>{
+ saveDraft();
  const input=$("messageInput");
  if(input){input.style.height="auto";input.style.height=Math.min(input.scrollHeight,120)+"px";}
  sendTypingPresence();
