@@ -102,12 +102,12 @@ async function toggleLike(){
  finally{button.disabled=false;}
 }
 async function addComment(event){
- event.preventDefault();const input=$("singleCommentInput"),content=input.value.trim();if(!content||!user)return;
+ event.preventDefault();const form=event.currentTarget;if(form.dataset.submitting==="true")return;const input=$("singleCommentInput"),content=input.value.trim();if(!content||!user)return;
  const parent_id=$("singleCommentParent")?.value||null;
- const button=event.submitter;if(button)button.disabled=true;
+ const button=event.submitter||form.querySelector('button[type="submit"]');form.dataset.submitting="true";if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent="A enviar…";}
  try{const r=await db.from("comments").insert({post_id:postId,user_id:user.id,content,parent_id});if(r.error)throw r.error;input.value="";cancelSingleReply();await loadComments();render();}
  catch(e){alert(e.message||"Não foi possível enviar o comentário.");}
- finally{if(button)button.disabled=false;}
+ finally{form.dataset.submitting="false";if(button?.isConnected){button.disabled=false;button.textContent=button.dataset.originalText||"➤";delete button.dataset.originalText;}}
 }
 async function sharePost(){
  const url=location.href;
