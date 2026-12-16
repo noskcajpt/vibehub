@@ -1,5 +1,5 @@
 (()=>{
-const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
+const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationFilter="all",notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notificationKind(text){
  const value=String(text||"").toLowerCase();
@@ -37,15 +37,17 @@ function notificationDate(value){
 }
 function render(){
  const unread=items.some(n=>!n.is_read);
+ document.querySelectorAll("[data-notification-filter]").forEach(button=>{const active=button.dataset.notificationFilter===notificationFilter;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
+ const visibleItems=notificationFilter==="unread"?items.filter(n=>!n.is_read):items;
  const moreButton=$("loadMoreNotifications");
  if(moreButton){moreButton.hidden=!hasMoreNotifications;moreButton.disabled=loadingMoreNotifications;moreButton.textContent=loadingMoreNotifications?"A carregar…":"Carregar mais";}
  $("markAllRead").hidden=!unread;
  $("markAllRead").disabled=!unread;
- if(!items.length){
-  $("notificationsList").innerHTML='<div class="notifications-empty"><span class="notifications-empty-icon">♢</span><strong>Estás em dia</strong><span>Quando houver novidades, aparecem aqui.</span></div>';
+ if(!visibleItems.length){
+  $("notificationsList").innerHTML='<div class="notifications-empty"><span class="notifications-empty-icon">♢</span><strong>'+(notificationFilter==="unread"?"Sem notificações por ler":"Estás em dia") +'</strong><span>'+(notificationFilter==="unread"?"Todas as notificações carregadas já foram lidas.":"Quando houver novidades, aparecem aqui.")+'</span></div>';
   return;
  }
- $("notificationsList").innerHTML=items.map(n=>{
+ $("notificationsList").innerHTML=visibleItems.map(n=>{
   const message=n.message||n.content||n.title||"Nova atividade";
   const type=notificationKind(message),isUnread=!n.is_read;
   const isFollowRequest=n.type==="follow"&&String(message).toLowerCase().includes("pedido para seguir");
