@@ -35,8 +35,8 @@
     <section class="panel money-wide" style="margin:14px 0">
       <h2>Conta de pagamentos</h2>
       <p id="paymentAccountStatus" class="money-muted">A verificar a ligação Stripe…</p>
-      <button id="connectStripeButton" class="btn primary" type="button">Ligar conta Stripe (teste)</button>
-      <p class="money-muted" style="margin-top:10px">A verificação é feita no site seguro da Stripe. Usa apenas os teus próprios dados e segue os requisitos de idade e identificação da Stripe. Ambiente de teste: não são cobrados pagamentos reais.</p>
+      <button id="connectStripeButton" class="btn primary" type="button" disabled aria-describedby="paymentAccountStatus">Pagamentos temporariamente indisponíveis</button>
+      <p class="money-muted" style="margin-top:10px">A ligação de contas de pagamento está bloqueada até ser gerida por um responsável adulto, com as verificações e responsabilidades necessárias. Não são iniciadas contas nem cobranças.</p>
     </section>
     <div class="money-grid">
       <section class="panel">
@@ -74,7 +74,7 @@
 <script src="js/supabase.js"></script>
 <script src="js/navigation.js"></script>
 <script src="js/glass-nav.js?v=20261211-liked-nav"></script>
-<script src="js/monetizacao.js?v=20261212-connect-clickfix2"></script>
+<script src="js/monetizacao.js?v=20261216-adult-payment-gate1"></script>
 <script src="js/scroll-boundary.js?v=20261211-conditional-scroll"></script>
 </body>
 </html>
