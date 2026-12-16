@@ -1,6 +1,6 @@
 (()=>{
 const db=window.vibeSupabase,$=id=>document.getElementById(id);
-let user=null,profile=null,own=false,following=false,followPending=false,profilePosts=[],profileOnly=false;
+let user=null,profile=null,own=false,following=false,followPending=false,blocked=false,muted=false,profilePosts=[],profileOnly=false;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function vhBadgeMarkup(value,avatar=false){
  const badge=value==="blue"||value==="purple"?value:"";
@@ -41,7 +41,7 @@ async function load(){
   profile=result.data;
   targetId=profile.id;
   own=!!user&&String(profile.id)===String(user.id);
-  const [followersRes,followingRes,postsRes,followState,repostsRes]=await Promise.all([
+  const [followersRes,followingRes,postsRes,followState,repostsRes,blockState,muteState]=await Promise.all([
    db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",targetId).eq("status","accepted"),
    db.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",targetId).eq("status","accepted"),
    profileOnly?Promise.resolve({data:[]}):db.from("posts").select("*").eq("creator_id",targetId).order("created_at",{ascending:false}),
