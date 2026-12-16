@@ -286,6 +286,16 @@ $("peopleList").addEventListener("click",async e=>{
  retry.disabled=true;retry.textContent="A tentar…";
  await loadPeople();
 });
+$("chatMessages").addEventListener("error",e=>{
+ const media=e.target;
+ if(!(media instanceof HTMLImageElement||media instanceof HTMLVideoElement))return;
+ const wrapper=media.closest(".message-attachment");
+ if(!wrapper||wrapper.dataset.failed==="true")return;
+ wrapper.dataset.failed="true";
+ wrapper.textContent="Este anexo já não está disponível. Pede à pessoa que o envie novamente.";
+ const announcement=$("messageAnnouncement");
+ if(announcement)announcement.textContent="Um anexo desta conversa já não está disponível.";
+},true);
 $("chatMessages").addEventListener("scroll",updateScrollToBottomButton,{passive:true});
 $("scrollToLatestMessage")?.addEventListener("click",()=>{$("chatMessages").scrollTo({top:$("chatMessages").scrollHeight,behavior:"smooth"});});
 $("chatMessages").addEventListener("click",async e=>{
