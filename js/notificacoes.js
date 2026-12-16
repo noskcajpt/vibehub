@@ -38,7 +38,7 @@ function notificationDate(value){
 function render(){
  const unread=items.some(n=>!n.is_read);
  document.querySelectorAll("[data-notification-filter]").forEach(button=>{const active=button.dataset.notificationFilter===notificationFilter;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
- const visibleItems=notificationFilter==="unread"?items.filter(n=>!n.is_read):items;
+ const visibleItems=notificationFilter==="unread"?items.filter(n=>!n.is_read):notificationFilter==="read"?items.filter(n=>n.is_read):items;
  const moreButton=$("loadMoreNotifications");
  if(moreButton){moreButton.hidden=!hasMoreNotifications;moreButton.disabled=loadingMoreNotifications;moreButton.textContent=loadingMoreNotifications?"A carregar…":"Carregar mais";}
  $("markAllRead").hidden=!unread;
@@ -48,7 +48,7 @@ function render(){
   return;
  }
  if(!visibleItems.length){
-  $("notificationsList").innerHTML='<div class="notifications-empty"><span class="notifications-empty-icon">♢</span><strong>'+(notificationFilter==="unread"?"Sem notificações por ler":"Estás em dia") +'</strong><span>'+(notificationFilter==="unread"?"Não tens notificações por ler.":"Quando houver novidades, aparecem aqui.")+'</span></div>';
+  $("notificationsList").innerHTML='<div class="notifications-empty"><span class="notifications-empty-icon">♢</span><strong>'+(notificationFilter==="unread"?"Sem notificações por ler":notificationFilter==="read"?"Sem notificações lidas":"Estás em dia") +'</strong><span>'+(notificationFilter==="unread"?"Não tens notificações por ler.":notificationFilter==="read"?"Ainda não tens notificações lidas.":"Quando houver novidades, aparecem aqui.")+'</span></div>';
   return;
  }
  $("notificationsList").innerHTML=visibleItems.map(n=>{
@@ -69,6 +69,7 @@ async function loadNotificationPage(initial=false){
  try{
   let query=db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(50);
   if(notificationFilter==="unread")query=query.eq("is_read",false);
+  else if(notificationFilter==="read")query=query.eq("is_read",true);
   if(!initial&&notificationCursor){
    const timestamp=notificationCursor.created_at;
    const id=String(notificationCursor.id).replace(/[(),]/g,"");
@@ -89,7 +90,7 @@ async function init(){if(!db){$("notificationsList").textContent="Sem ligação 
  notificationPreferences={...notificationPreferences,...(settings.data?.notification_preferences||{})};
  await loadNotificationPage(true);setupNotificationsRealtime();}
 $("loadMoreNotifications")?.addEventListener("click",()=>loadNotificationPage(false));
-document.querySelectorAll("[data-notification-filter]").forEach(button=>button.addEventListener("click",()=>{const next=button.dataset.notificationFilter==="unread"?"unread":"all";if(next===notificationFilter)return;notificationFilter=next;items=[];notificationCursor=null;hasMoreNotifications=false;$("notificationsMessage").textContent="";loadNotificationPage(true);}));
+document.querySelectorAll("[data-notification-filter]").forEach(button=>button.addEventListener("click",()=>{const next=["all","unread","read"].includes(button.dataset.notificationFilter)?button.dataset.notificationFilter:"all";if(next===notificationFilter)return;notificationFilter=next;items=[];notificationCursor=null;hasMoreNotifications=false;$("notificationsMessage").textContent="";loadNotificationPage(true);}));
 $("markAllRead").addEventListener("click",async()=>{
  if(!user)return;
  const button=$("markAllRead");
