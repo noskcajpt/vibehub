@@ -566,6 +566,9 @@ async function init(){
    $("chatWindow").hidden=false;
    $("chatLayout").classList.add("chat-open");
    await loadChat();
+   if(window.matchMedia("(min-width: 769px)").matches){
+    $("messageInput")?.focus({preventScroll:true});
+   }
    await setupTyping();
   }
  }else{
