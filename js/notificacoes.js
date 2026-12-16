@@ -81,7 +81,8 @@ function render(){
  $("notificationsList").innerHTML=visibleItems.map(n=>{
   const message=n.message||n.content||n.title||"Nova atividade";
   const type=notificationKind(message,n.type),isUnread=!n.is_read;
-  const isFollowRequest=n.type==="follow"&&String(message).toLowerCase().includes("pedido para seguir");
+  const followRequestSignal=/follow_request|pedido para seguir|quer seguir|solicitou seguir|requested to follow/i.test(String(n.type||"")+" "+String(message));
+  const isFollowRequest=Boolean(n.actor_id)&&followRequestSignal;
   return '<article class="notification-card '+(isUnread?"is-unread":"")+(isFollowRequest?" is-actionable":"")+'" data-notification-id="'+esc(n.id)+'">'+
    '<span class="notification-card-icon '+type.kind+'">'+type.icon+'</span>'+
    '<div class="notification-card-body"><div class="notification-card-text">'+esc(message)+'</div><time datetime="'+esc(n.created_at||"") +'" title="'+esc(n.created_at?new Date(n.created_at).toLocaleString("pt-PT",{dateStyle:"full",timeStyle:"short"}):"") +'">'+esc(notificationDate(n.created_at))+'</time><button type="button" class="notifications-read-all notification-status-toggle" aria-label="'+(isUnread?'Marcar como lida: ':'Marcar como não lida: ')+esc(message)+'" data-toggle-read="'+esc(n.id)+'" data-next-read="'+(isUnread?'true':'false')+'" '+(notificationBulkUpdating||pendingNotificationReads.has(String(n.id))||pendingFollowRequests.has(String(n.id))?'disabled':'')+'>'+(isUnread?'Marcar como lida':'Marcar como não lida')+'</button>'+
