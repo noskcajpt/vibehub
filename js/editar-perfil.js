@@ -21,7 +21,8 @@ async function uploadImage(file,folder){
  const path=user.id+"/"+folder+"-"+Date.now()+"-"+safeName;
  const upload=await db.storage.from("media").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
  if(upload.error)throw upload.error;
- return db.storage.from("media").getPublicUrl(path).data.publicUrl;
+ const publicUrl=db.storage.from("media").getPublicUrl(path).data.publicUrl;
+ return {path,url:publicUrl};
 }
 async function init(){
  if(!db){say("Não foi possível ligar ao serviço.",true);return;}
