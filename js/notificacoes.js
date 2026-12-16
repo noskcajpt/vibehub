@@ -38,8 +38,10 @@ function notificationDate(value){
  const date=new Date(value);
  if(Number.isNaN(date.getTime()))return "";
  const now=new Date();
- if(date.toDateString()===now.toDateString())return date.toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
- return date.toLocaleDateString("pt-PT",{day:"2-digit",month:"short"});
+ if(date.toDateString()===now.toDateString())return "Hoje, "+date.toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
+ const yesterday=new Date(now);yesterday.setDate(now.getDate()-1);
+ if(date.toDateString()===yesterday.toDateString())return "Ontem, "+date.toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
+ return date.toLocaleDateString("pt-PT",{day:"2-digit",month:"short",...(date.getFullYear()!==now.getFullYear()?{year:"numeric"}:{})});
 }
 function render(){
  const unread=items.some(n=>!n.is_read);
