@@ -44,9 +44,14 @@ $("profileForm").addEventListener("submit",async event=>{
  const button=$("profileForm").querySelector('button[type="submit"]');
  button.disabled=true;button.textContent="A guardar…";say("A guardar alterações…");
  try{
+  const displayName=$("displayName").value.trim();
+  const bio=$("bio").value.trim();
   const website=$("websiteUrl").value.trim();
-  if(website){const parsed=new URL(website);if(!["http:","https:"].includes(parsed.protocol))throw new Error("O link deve começar por https:// ou http://");}
-  const payload={display_name:$("displayName").value.trim(),bio:$("bio").value.trim(),website_url:website||null};
+  if(!displayName)throw new Error("Indica o nome que queres apresentar no perfil.");
+  if(displayName.length>60)throw new Error("O nome pode ter até 60 caracteres.");
+  if(bio.length>500)throw new Error("A bio pode ter até 500 caracteres.");
+  if(website){let parsed;try{parsed=new URL(website);}catch(_){throw new Error("Introduz um endereço de site válido.");}if(!["http:","https:"].includes(parsed.protocol)||!parsed.hostname||parsed.username||parsed.password)throw new Error("O link deve ser um endereço http:// ou https:// válido.");}
+  const payload={display_name:displayName,bio,website_url:website||null};
   const uploaded=[];
   try{
    const avatar=await uploadImage($("avatarFile").files?.[0],"avatar");
