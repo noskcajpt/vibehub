@@ -449,6 +449,7 @@ async function setupTyping(){
  const target=selected?String(selected.id):null;
  if(!target||!user||!db)return;
  if(typingTarget===target&&typingChannel)return;
+ if(typingTimer){clearTimeout(typingTimer);typingTimer=null;}
  if(typingChannel){await db.removeChannel(typingChannel);typingChannel=null;}
  typingTarget=target;
  const pair=[String(user.id),target].sort().join("-");
@@ -479,9 +480,13 @@ function stopTypingPresence(){
 }
 function sendTypingPresence(){
  if(!typingChannel||!selected)return;
- typingChannel.track({typing:true}).catch(()=>{});
+ const activeChannel=typingChannel;
+ activeChannel.track({typing:true}).catch(()=>{});
  clearTimeout(typingTimer);
- typingTimer=setTimeout(()=>{if(typingChannel)typingChannel.track({typing:false}).catch(()=>{});typingTimer=null;},1600);
+ typingTimer=setTimeout(()=>{
+  if(typingChannel===activeChannel)activeChannel.track({typing:false}).catch(()=>{});
+  typingTimer=null;
+ },1600);
 }
 $("messageInput")?.addEventListener("blur",stopTypingPresence);
 $("messageInput")?.addEventListener("input",()=>{
