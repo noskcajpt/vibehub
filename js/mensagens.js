@@ -527,7 +527,10 @@ function sendTypingPresence(){
 }
 document.addEventListener("visibilitychange",()=>{
  if(document.hidden)stopTypingPresence();
- else if(selected)loadChat();
+ else{
+  if(user)loadPeople({silent:true});
+  if(selected)loadChat();
+ }
 });
 window.addEventListener("offline",()=>{updateSendButtonState();setAttachmentControlsDisabled(true);notice("Ficaste sem ligação à internet. As mensagens podem não ser atualizadas.",true);});
 window.addEventListener("online",async()=>{
