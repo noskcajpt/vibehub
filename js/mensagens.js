@@ -313,7 +313,7 @@ $("chatMessages").addEventListener("click",async e=>{
   older.disabled=true;
   messageLimit+=100;
   preserveChatScroll=true;
-  try{await loadChat();}finally{loadingOlder=false;}
+  try{await loadChat();const announcement=$("messageAnnouncement");if(announcement)announcement.textContent="Mensagens anteriores carregadas.";}finally{loadingOlder=false;}
   return;
  }
  const card=e.target.closest(".shared-post-card[data-open-post]");
