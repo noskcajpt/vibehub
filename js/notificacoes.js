@@ -1,5 +1,5 @@
 (()=>{
-const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[];
+const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notificationKind(text){
  const value=String(text||"").toLowerCase();
@@ -44,7 +44,7 @@ function render(){
   '</article>';
  }).join("");
 }
-async function init(){if(!db){$("notificationsList").textContent="Sem ligação ao Supabase.";return;}const s=await window.vibeSession();user=s?.user;if(user)$("markAllRead").hidden=false;if(!user){$("markAllRead").hidden=true;$("markAllRead").disabled=true;$("notificationsList").innerHTML='Inicia sessão para consultar notificações. <a class="btn primary" href="index.html">Abrir VibeHub</a>';return;}const r=await db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50);if(r.error){$("notificationsList").textContent="Não foi possível carregar: "+r.error.message;return;}items=r.data||[];render();}
+async function init(){if(!db){$("notificationsList").textContent="Sem ligação ao Supabase.";return;}const s=await window.vibeSession();user=s?.user;if(user)$("markAllRead").hidden=false;if(!user){$("markAllRead").hidden=true;$("markAllRead").disabled=true;$("notificationsList").innerHTML='Inicia sessão para consultar notificações. <a class="btn primary" href="index.html">Abrir VibeHub</a>';return;}const r=await db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50);if(r.error){$("notificationsList").textContent="Não foi possível carregar: "+r.error.message;return;}items=r.data||[];render();setupNotificationsRealtime();}
 $("markAllRead").addEventListener("click",async()=>{
  const ids=items.filter(n=>!n.is_read).map(n=>n.id);
  if(!user||!ids.length)return;
@@ -53,7 +53,7 @@ $("markAllRead").addEventListener("click",async()=>{
  button.textContent="A atualizar…";
  $("notificationsMessage").textContent="";
  try{
-  const r=await db.from("notifications").update({is_read:true}).in("id",ids);
+  const r=await db.from("notifications").update({is_read:true}).eq("user_id",user.id).in("id",ids);
   if(r.error)throw r.error;
   items=items.map(n=>({...n,is_read:true}));
   $("notificationsMessage").textContent="Todas as notificações foram marcadas como lidas.";
@@ -65,7 +65,32 @@ $("markAllRead").addEventListener("click",async()=>{
   button.textContent="Marcar todas como lidas";
  }
 });
+async function markNotificationRead(id){
+ const item=items.find(n=>String(n.id)===String(id));
+ if(!user||!item||item.is_read)return;
+ const result=await db.from("notifications").update({is_read:true}).eq("id",id).eq("user_id",user.id);
+ if(result.error){$("notificationsMessage").textContent="Não foi possível marcar como lida: "+result.error.message;return;}
+ item.is_read=true;render();
+}
+function setupNotificationsRealtime(){
+ if(!db||!user)return;
+ if(notificationsChannel)db.removeChannel(notificationsChannel);
+ notificationsChannel=db.channel("vh-notifications-"+user.id)
+  .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"user_id=eq."+user.id},payload=>{
+   if(payload.eventType==="INSERT"){
+    if(!items.some(n=>String(n.id)===String(payload.new.id)))items.unshift(payload.new);
+    items=items.slice(0,100);
+   }else if(payload.eventType==="UPDATE"){
+    items=items.map(n=>String(n.id)===String(payload.new.id)?{...n,...payload.new}:n);
+   }else if(payload.eventType==="DELETE"){
+    items=items.filter(n=>String(n.id)!==String(payload.old.id));
+   }
+   render();
+  }).subscribe();
+}
 $("notificationsList").addEventListener("click",async event=>{
+ const card=event.target.closest("[data-notification-id]");
+ if(card&&!event.target.closest("button"))await markNotificationRead(card.dataset.notificationId);
  const accept=event.target.closest("[data-follow-accept]");
  const reject=event.target.closest("[data-follow-reject]");
  if(!accept&&!reject)return;
@@ -90,5 +115,6 @@ $("notificationsList").addEventListener("click",async event=>{
   $("notificationsMessage").textContent="Não foi possível atualizar o pedido: "+(error.message||"erro desconhecido");
  }
 });
+window.addEventListener("pagehide",()=>{if(notificationsChannel)db?.removeChannel(notificationsChannel);});
 init();
 })();
