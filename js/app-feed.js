@@ -2187,6 +2187,8 @@ async function createPost(event){
   }
 }
 
+const likingPostIds=new Set();
+
 async function toggleLike(button,postId){
   if(!currentUser){
     openModal("login");
@@ -2195,9 +2197,13 @@ async function toggleLike(button,postId){
   if(!supabaseClient)return;
 
   const post=posts.find(p=>String(p.id)===String(postId));
-  if(!post)return;
+  const key=String(postId);
+  if(!post||likingPostIds.has(key))return;
 
-  button.disabled=true;
+  likingPostIds.add(key);
+  const matchingButtons=[...document.querySelectorAll('[data-like-post-id]')].filter(el=>el.dataset.likePostId===key);
+  const buttons=matchingButtons.length?matchingButtons:[button];
+  buttons.forEach(el=>{el.disabled=true;el.setAttribute("aria-busy","true");});
 
   try{
     if(post.likedByMe){
@@ -2229,10 +2235,10 @@ async function toggleLike(button,postId){
     console.error("Like:",error);
     showToast("Não foi possível alterar o gosto.");
   }finally{
-    button.disabled=false;
+    likingPostIds.delete(key);
+    buttons.forEach(el=>{el.disabled=false;el.removeAttribute("aria-busy");});
   }
 }
-
 function commentTextHTML(value){
   let safe=esc(value);
   safe=safe.replace(/(^|\s)@([a-zA-Z0-9_.]{2,30})/g,(all,space,handle)=>space+'<a class="vh-comment-mention" href="perfil.html?username='+encodeURIComponent(handle)+'">@'+esc(handle)+'</a>');
