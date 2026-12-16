@@ -212,7 +212,7 @@ async function loadChat(){
  const keepPosition=preserveChatScroll;
  preserveChatScroll=false;
  $("chatHeader").innerHTML='<a class="chat-back-arrow" href="mensagens.html" aria-label="Voltar às mensagens">‹</a><a class="chat-profile-link" href="perfil.html?id='+encodeURIComponent(selected.id)+'" aria-label="Abrir perfil de '+esc(name(selected))+'"><span class="avatar">'+avatar(selected)+vhBadgeMarkup(selected.verification_badge,true)+'</span><span class="chat-profile-meta"><strong class="chat-person-name">'+esc(name(selected))+vhBadgeMarkup(selected.verification_badge)+'</strong><small class="chat-presence">A ligar…</small></span></a>';
- $("messageInput").disabled=false;$("sendButton").disabled=false;setAttachmentControlsDisabled(false);
+ $("messageInput").disabled=false;updateSendButtonState();setAttachmentControlsDisabled(false);
  $("chatMessages").innerHTML='<div class="chat-empty">A carregar mensagens…</div>';
  const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:false}).limit(messageLimit);
  if(!isCurrent())return;
@@ -318,6 +318,11 @@ $("peopleList").addEventListener("click",e=>{
  window.location.href="mensagens.html?id="+encodeURIComponent(personId);
 });
 let selectedFile=null,selectedPreviewUrl=null;
+function updateSendButtonState(){
+ const button=$("sendButton"),input=$("messageInput");
+ if(!button)return;
+ button.disabled=!selected||sending||(!String(input?.value||"").trim()&&!selectedFile);
+}
 function clearAttachmentPreview(){if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null;}}
 
 function setAttachmentControlsDisabled(disabled){
@@ -358,6 +363,7 @@ function handleAttachmentChange(input){
 $("selectedAttachment")?.addEventListener("click",e=>{
  if(!e.target.closest("#removeSelectedAttachment")||sending)return;
  selectedFile=null;
+ updateSendButtonState();
  clearAttachmentPreview();
  if($("attachmentInput"))$("attachmentInput").value="";
  if($("videoInput"))$("videoInput").value="";
@@ -417,7 +423,7 @@ $("messageForm").addEventListener("submit",async e=>{
   notice("Não foi possível enviar: "+(error.message||"erro desconhecido"),true);
  }finally{
   sending=false;
-  $("sendButton").disabled=!selected;
+  updateSendButtonState();
   setAttachmentControlsDisabled(!selected);
   $("sendButton").textContent="Enviar";
  }
@@ -459,6 +465,7 @@ function sendTypingPresence(){
 $("messageInput")?.addEventListener("input",()=>{
  saveDraft();
  updateMessageCounter();
+ updateSendButtonState();
  const input=$("messageInput");
  if(input){input.style.height="auto";input.style.height=Math.min(input.scrollHeight,120)+"px";}
  sendTypingPresence();
