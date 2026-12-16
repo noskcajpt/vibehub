@@ -119,9 +119,19 @@
     };
     const navNotificationEnabled=n=>navNotificationPreferences[navNotificationCategory(n)]!==false;
     const updateNotificationBadge=async()=>{
-      const result=await notificationDb.from("notifications").select("*").eq("user_id",notificationUser.id).eq("is_read",false).order("created_at",{ascending:false}).limit(200);
-      if(result.error)return;
-      const count=(result.data||[]).filter(navNotificationEnabled).length;
+      let count=0,offset=0,batchSize=500;
+      while(true){
+        const result=await notificationDb.from("notifications")
+          .select("id,message,content,title,type")
+          .eq("user_id",notificationUser.id)
+          .eq("is_read",false)
+          .range(offset,offset+batchSize-1);
+        if(result.error)return;
+        const batch=result.data||[];
+        count+=batch.filter(navNotificationEnabled).length;
+        if(batch.length<batchSize)break;
+        offset+=batchSize;
+      }
       notificationBadge.hidden=count===0;
       notificationBadge.textContent=count>99?"99+":String(count);
       notificationBadge.title=count+" notificações não lidas";
