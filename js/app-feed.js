@@ -3322,9 +3322,11 @@ function storyViewerHTML(data){
   const avatar=story.avatar_url
     ? '<img src="'+esc(story.avatar_url)+'" alt="">'
     : esc(initials(story.creatorName));
-  const media=story.media_type==="video"
-    ? '<video src="'+esc(story.media_url)+'" autoplay muted playsinline></video>'
-    : '<img src="'+esc(story.media_url)+'" alt="Story de '+esc(story.creatorName)+'">';
+  const media=!story.media_url
+    ? '<div class="story-media-unavailable" role="status">Não foi possível carregar este conteúdo.</div>'
+    : story.media_type==="video"
+      ? '<video src="'+esc(story.media_url)+'" autoplay muted playsinline></video>'
+      : '<img src="'+esc(story.media_url)+'" alt="Story de '+esc(story.creatorName)+'">';
   const progress=group.map((item,i)=>'<span class="story-progress-track"><i class="'+(i===index?'story-progress-current':'')+'" style="width:'+(i<index?'100%':'0%')+'"></i></span>').join('');
   const heart=story.likedByMe?'♥':'♡';
   const isOwnStory=!!currentUser&&String(story.user_id)===String(currentUser.id);
