@@ -175,6 +175,7 @@ async function loadChat(){
  const history=$("chatMessages");
  const previousHeight=history.scrollHeight;
  const previousTop=history.scrollTop;
+ const wasNearBottom=history.scrollHeight-history.scrollTop-history.clientHeight<120;
  const keepPosition=preserveChatScroll;
  preserveChatScroll=false;
  $("chatHeader").innerHTML='<a class="chat-back-arrow" href="mensagens.html" aria-label="Voltar às mensagens">‹</a><a class="chat-profile-link" href="perfil.html?id='+encodeURIComponent(selected.id)+'" aria-label="Abrir perfil de '+esc(name(selected))+'"><span class="avatar">'+avatar(selected)+vhBadgeMarkup(selected.verification_badge,true)+'</span><span class="chat-profile-meta"><strong class="chat-person-name">'+esc(name(selected))+vhBadgeMarkup(selected.verification_badge)+'</strong><small class="chat-presence">A ligar…</small></span></a>';
@@ -219,8 +220,18 @@ async function loadChat(){
  const olderButton=orderedData.length===messageLimit?'<div class="chat-load-older"><button type="button" class="btn" data-load-older>Carregar mensagens anteriores</button></div>':"";
  $("chatMessages").innerHTML=(olderButton)+(orderedData.length?renderMessagesWithDates(orderedData,sharedPosts,sharedCreators):'<div class="chat-empty">Ainda não há mensagens. Envia a primeira!</div>');
  if(keepPosition)$("chatMessages").scrollTop=Math.max(0,$("chatMessages").scrollHeight-previousHeight+previousTop);
- else $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+ else if(wasNearBottom)$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+ else $("chatMessages").scrollTop=previousTop;
+ updateScrollToBottomButton();
 }
+function updateScrollToBottomButton(){
+ const history=$("chatMessages"),button=$("scrollToLatestMessage");
+ if(!history||!button)return;
+ const distance=history.scrollHeight-history.scrollTop-history.clientHeight;
+ button.hidden=distance<180;
+}
+$("chatMessages").addEventListener("scroll",updateScrollToBottomButton,{passive:true});
+$("scrollToLatestMessage")?.addEventListener("click",()=>{$("chatMessages").scrollTo({top:$("chatMessages").scrollHeight,behavior:"smooth"});});
 $("chatMessages").addEventListener("click",async e=>{
  const copy=e.target.closest("[data-copy-message]");
  if(copy){
