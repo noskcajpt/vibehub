@@ -3,7 +3,7 @@
 const db=window.vibeSupabase;
 let user=null,selected=null,people=[],sending=false,newMessagesWhileAway=0,lastMessageAt=new Map(),lastMessagePreview=new Map(),unreadMessageCount=new Map();
 let messageLimit=100,preserveChatScroll=false,loadingOlder=false,chatLoadVersion=0,peopleLoadVersion=0;
-let realtimeChannel=null,typingChannel=null,typingTarget=null,typingTimer=null;
+let realtimeChannel=null,realtimeConnected=false,typingChannel=null,typingTarget=null,typingTimer=null;
 const $=id=>document.getElementById(id);
 function vhBadgeMarkup(value,avatar=false){
  const badge=value==="blue"||value==="purple"?value:"";
@@ -547,7 +547,7 @@ function sendTypingPresence(){
 document.addEventListener("visibilitychange",()=>{
  if(document.hidden)stopTypingPresence();
  else{
-  if(user)loadPeople({silent:true});
+  if(user){reconnectRealtime();loadPeople({silent:true});}
   if(selected)loadChat();
  }
 });
@@ -555,6 +555,7 @@ window.addEventListener("offline",()=>{updateSendButtonState();setAttachmentCont
 window.addEventListener("online",async()=>{
  updateSendButtonState();setAttachmentControlsDisabled(!selected);
  if(!user)return;
+ await reconnectRealtime();
  notice("Ligação restabelecida. A atualizar mensagens…");
  try{
   if(selected)await loadChat();
@@ -617,20 +618,29 @@ function setupRealtime(){
   })
   .subscribe(status=>{
    if(status==="SUBSCRIBED"){
+    realtimeConnected=true;
     loadPeople({silent:true});
     if(selected)loadChat();
    }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
+    realtimeConnected=false;
     console.warn("Realtime das mensagens indisponível:",status);
-    notice("A atualização automática das mensagens está temporariamente indisponível. Podes continuar a atualizar a conversa manualmente.",true);
+    notice("A atualização automática das mensagens está temporariamente indisponível. Será tentada novamente quando a ligação for recuperada.",true);
    }
   });
+}
+async function reconnectRealtime(){
+ if(!db||!user||realtimeConnected)return;
+ const previous=realtimeChannel;
+ realtimeChannel=null;
+ if(previous)await db.removeChannel(previous);
+ if(user)setupRealtime();
 }
 window.addEventListener("pagehide",()=>{
  saveDraft();
  clearAttachmentPreview();
  if(typingTimer){clearTimeout(typingTimer);typingTimer=null;}
  if(db&&typingChannel){db.removeChannel(typingChannel);typingChannel=null;typingTarget=null;}
- if(db&&realtimeChannel){db.removeChannel(realtimeChannel);realtimeChannel=null;}
+ if(db&&realtimeChannel){db.removeChannel(realtimeChannel);realtimeChannel=null;realtimeConnected=false;}
 });
 async function init(){
  if(!db){$("peopleList").innerHTML='<div class="chat-empty">Sem ligação à base de dados.</div>';notice("Verifica a configuração do Supabase.",true);return;}
