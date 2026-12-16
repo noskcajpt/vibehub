@@ -180,6 +180,10 @@ async function markNotificationRead(id){
 }
 function setupNotificationsRealtime(){
  if(!db||!user)return;
+ const connectionStatus=$("notificationsRealtimeStatus");
+ const reconnectButton=$("notificationsRealtimeReconnect");
+ if(connectionStatus){connectionStatus.textContent="A restabelecer ligação em tempo real…";connectionStatus.hidden=false;}
+ if(reconnectButton)reconnectButton.hidden=true;
  if(notificationsChannel)db.removeChannel(notificationsChannel);
  notificationsChannel=db.channel("vh-notifications-"+user.id)
   .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"user_id=eq."+user.id},payload=>{
@@ -206,9 +210,10 @@ function setupNotificationsRealtime(){
    if(status==="SUBSCRIBED"){
     connectionStatus.textContent="";
     connectionStatus.hidden=true;
-   }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+   }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
     connectionStatus.textContent="A ligação em tempo real foi interrompida. As notificações carregadas continuam disponíveis, mas as novidades podem demorar a aparecer.";
     connectionStatus.hidden=false;
+    if(reconnectButton)reconnectButton.hidden=false;
    }
   });
 }
@@ -259,6 +264,7 @@ $("notificationsList").addEventListener("click",async event=>{
   render();
  }
 });
+$("notificationsRealtimeReconnect")?.addEventListener("click",()=>{if(user)setupNotificationsRealtime();});
 window.addEventListener("pagehide",()=>{if(notificationsChannel)db?.removeChannel(notificationsChannel);});
 init();
 })();
