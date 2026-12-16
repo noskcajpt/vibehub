@@ -347,7 +347,7 @@ function setAttachmentControlsDisabled(disabled){
  const legacy=$("attachButton");
  if(legacy){
   legacy.setAttribute("aria-disabled",String(disabled));
-  if(disabled)legacy.setAttribute("tabindex","-1");else legacy.removeAttribute("tabindex");
+  legacy.setAttribute("tabindex",disabled?"-1":"0");
  }
  ["photoButton","videoButton"].forEach(id=>{const button=$(id);if(button)button.disabled=disabled;});
 }
@@ -388,6 +388,12 @@ $("selectedAttachment")?.addEventListener("click",e=>{
  $("selectedAttachment").hidden=true;
  $("selectedAttachment").textContent="";
  notice("Anexo removido.");
+});
+$("attachButton")?.addEventListener("keydown",e=>{
+ if((e.key==="Enter"||e.key===" ")&&!$("attachButton").getAttribute("aria-disabled")==="true"){
+  e.preventDefault();
+  $("attachmentInput")?.click();
+ }
 });
 $("attachmentInput")?.addEventListener("change",()=>handleAttachmentChange($("attachmentInput")));
 $("videoInput")?.addEventListener("change",()=>handleAttachmentChange($("videoInput")));
