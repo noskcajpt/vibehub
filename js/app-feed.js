@@ -3220,6 +3220,7 @@ function previewStoryFile(input){
 
 async function createStory(event){
   event.preventDefault();
+  const form=event.currentTarget;if(form.dataset.submitting==="true")return;form.dataset.submitting="true";
   const msg=document.getElementById("storyMsg");
   const file=document.getElementById("storyMediaFile")?.files?.[0];
   const caption=document.getElementById("storyCaption")?.value.trim()||"";
@@ -3232,8 +3233,9 @@ async function createStory(event){
   if(file.size>500*1024*1024){
     if(msg){msg.textContent="O ficheiro deve ter no máximo 500 MB.";msg.className="msg error";}return;
   }
-  const submit=document.querySelector("#modalCard form button[type='submit']");
-  if(submit)submit.disabled=true;
+  const submit=form.querySelector("button[type='submit']");
+  const originalLabel=submit?.textContent||"Publicar Story";
+  if(submit){submit.disabled=true;submit.textContent="A publicar…";}
   if(msg){msg.textContent="A carregar Story...";msg.className="msg";}
   let uploadedPath=null,storyBucket="media";
   try{
@@ -3268,7 +3270,8 @@ async function createStory(event){
     console.error("Publicar Story:",error);
     if(uploadedPath){try{await supabaseClient.storage.from(storyBucket||"media").remove([uploadedPath]);}catch(cleanupError){console.warn("Limpeza da mídia Story:",cleanupError);}}
     if(msg){msg.textContent=error.message||"Não foi possível publicar o Story.";msg.className="msg error";}
-    if(submit)submit.disabled=false;
+    form.dataset.submitting="false";
+    if(submit){submit.disabled=false;submit.textContent=originalLabel;}
   }
 }
 
