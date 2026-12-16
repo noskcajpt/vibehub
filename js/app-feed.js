@@ -3097,7 +3097,7 @@ async function requireMfaForSession(session){
 
 
 /* ============================================================
-   STORIES — expiração de 24 horas por padrão; 30 horas nas tuas Stories
+   STORIES — duração configurada de 30 dias
    ============================================================ */
 async function carregarStories(){
   const bar=document.getElementById("storiesBar");
@@ -3119,6 +3119,9 @@ async function carregarStories(){
       supabaseClient.from("user_blocks").select("blocked_id").eq("blocker_id",currentUser.id),
       supabaseClient.from("user_blocks").select("blocker_id").eq("blocked_id",currentUser.id)
     ]);
+    if(muted.error)throw muted.error;
+    if(blocked.error)throw blocked.error;
+    if(blockedMe.error)throw blockedMe.error;
     const hiddenIds=new Set([
       ...(muted.data||[]).map(x=>String(x.muted_id)),
       ...(blocked.data||[]).map(x=>String(x.blocked_id)),
