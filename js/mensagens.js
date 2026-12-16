@@ -31,12 +31,17 @@ const stamp=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTim
 function notice(message,isError=false){const el=$("chatNotice");if(el){el.textContent=message;el.style.color=isError?"#ff8c97":"";}}
 function renderPeople(){
  const box=$("peopleList");
- box.innerHTML=people.length?people.map(p=>{
+ const query=String($("conversationSearch")?.value||"").trim().toLocaleLowerCase("pt");
+ const filtered=people.filter(p=>{
+  const id=String(p.id),preview=lastMessagePreview.get(id)?.text||"";
+  return [name(p),p.username||"",preview].some(value=>String(value).toLocaleLowerCase("pt").includes(query));
+ });
+ box.innerHTML=filtered.length?filtered.map(p=>{
   const id=String(p.id),preview=lastMessagePreview.get(id),unread=unreadMessageCount.get(id)||0;
   const subtitle=preview?.text||(p.username?"@"+String(p.username).replace(/^@/,""):"Abrir conversa");
   const unreadBadge=unread?'<span class="conversation-unread" aria-label="'+unread+' mensagens por ler">'+(unread>99?"99+":unread)+'</span>':"";
   return '<button type="button" class="person-row '+(selected?.id===p.id?"active":"")+'" data-person="'+esc(id)+'"><span class="avatar">'+avatar(p)+vhBadgeMarkup(p.verification_badge,true)+'</span><span class="person-meta"><strong>'+esc(name(p))+vhBadgeMarkup(p.verification_badge)+'</strong><small title="'+esc(subtitle)+'">'+esc(subtitle)+'</small></span>'+unreadBadge+'</button>';
- }).join(""):'<div class="chat-empty">Ainda não tens pessoas para mostrar. Segue alguém na página Explorar.</div>';
+ }).join(""):(people.length?'<div class="chat-empty">Não foram encontradas conversas.</div>':'<div class="chat-empty">Ainda não tens pessoas para mostrar. Segue alguém na página Explorar.</div>');
 }
 async function loadPeople(){
  $("peopleList").innerHTML='<div class="chat-empty">A carregar conversas…</div>';
@@ -216,6 +221,7 @@ $("chatMessages").addEventListener("keydown",e=>{
  url.searchParams.set("post",card.dataset.openPost);
  window.location.href=url.href;
 });
+$("conversationSearch")?.addEventListener("input",renderPeople);
 $("peopleList").addEventListener("click",e=>{
  const row=e.target.closest("[data-person]");if(!row)return;
  const personId=String(row.dataset.person||"");
