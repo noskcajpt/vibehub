@@ -1,5 +1,5 @@
 (()=>{
-const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationFilter="all",notificationLoadError=false,notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
+const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationFilter="all",notificationLoadError=false,notificationRequestVersion=0,notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notificationKind(text){
  const value=String(text||"").toLowerCase();
@@ -65,7 +65,7 @@ function render(){
 }
 async function loadNotificationPage(initial=false){
  if(!user||loadingMoreNotifications)return;
- loadingMoreNotifications=true;render();
+ loadingMoreNotifications=true;const requestVersion=notificationRequestVersion;render();
  try{
   let query=db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(50);
   if(notificationFilter==="unread")query=query.eq("is_read",false);
@@ -77,20 +77,21 @@ async function loadNotificationPage(initial=false){
   }
   const result=await query;
   if(result.error)throw result.error;
+  if(requestVersion!==notificationRequestVersion)return;
   notificationLoadError=false;
   const rows=result.data||[];hasMoreNotifications=rows.length===50;if(rows.length)notificationCursor={created_at:rows[rows.length-1].created_at,id:rows[rows.length-1].id};
   const known=new Set(items.map(n=>String(n.id)));
   items.push(...rows.filter(n=>!known.has(String(n.id))&&notificationEnabled(n)));
   items.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
- }catch(error){notificationLoadError=true;$("notificationsMessage").textContent="Não foi possível carregar mais notificações: "+(error.message||"erro desconhecido");}
- finally{loadingMoreNotifications=false;render();}
+ }catch(error){if(requestVersion===notificationRequestVersion){notificationLoadError=true;$("notificationsMessage").textContent="Não foi possível carregar mais notificações: "+(error.message||"erro desconhecido");}}
+ finally{loadingMoreNotifications=false;render();if(requestVersion!==notificationRequestVersion)loadNotificationPage(true);}
 }
 async function init(){if(!db){$("notificationsList").textContent="Sem ligação ao Supabase.";return;}const s=await window.vibeSession();user=s?.user;if(user)$("markAllRead").hidden=false;if(!user){$("markAllRead").hidden=true;$("markAllRead").disabled=true;$("notificationsList").innerHTML='Inicia sessão para consultar notificações. <a class="btn primary" href="index.html">Abrir VibeHub</a>';return;}const settings=await db.from("account_settings").select("notification_preferences").eq("user_id",user.id).maybeSingle();
  if(settings.error){$("notificationsList").textContent="Não foi possível carregar as preferências de notificações.";return;}
  notificationPreferences={...notificationPreferences,...(settings.data?.notification_preferences||{})};
  await loadNotificationPage(true);setupNotificationsRealtime();}
 $("loadMoreNotifications")?.addEventListener("click",()=>loadNotificationPage(false));
-document.querySelectorAll("[data-notification-filter]").forEach(button=>button.addEventListener("click",()=>{const next=["all","unread","read"].includes(button.dataset.notificationFilter)?button.dataset.notificationFilter:"all";if(next===notificationFilter)return;notificationFilter=next;items=[];notificationCursor=null;hasMoreNotifications=false;$("notificationsMessage").textContent="";loadNotificationPage(true);}));
+document.querySelectorAll("[data-notification-filter]").forEach(button=>button.addEventListener("click",()=>{const next=["all","unread","read"].includes(button.dataset.notificationFilter)?button.dataset.notificationFilter:"all";if(next===notificationFilter)return;notificationFilter=next;notificationRequestVersion++;items=[];notificationCursor=null;hasMoreNotifications=false;$("notificationsMessage").textContent="";loadNotificationPage(true);}));
 $("markAllRead").addEventListener("click",async()=>{
  if(!user)return;
  const button=$("markAllRead");
@@ -136,7 +137,7 @@ function setupNotificationsRealtime(){
 }
 $("notificationsList").addEventListener("click",async event=>{
  const retry=event.target.closest("[data-retry-notifications]");
- if(retry){notificationLoadError=false;notificationCursor=null;hasMoreNotifications=false;items=[];loadNotificationPage(true);return;}
+ if(retry){notificationRequestVersion++;notificationLoadError=false;notificationCursor=null;hasMoreNotifications=false;items=[];loadNotificationPage(true);return;}
  const card=event.target.closest("[data-notification-id]");
  if(card&&!event.target.closest("button"))await markNotificationRead(card.dataset.notificationId);
  const accept=event.target.closest("[data-follow-accept]");
