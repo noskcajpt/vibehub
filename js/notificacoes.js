@@ -233,6 +233,7 @@ function setupNotificationsRealtime(){
  notificationsChannel=db.channel("vh-notifications-"+user.id)
   .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"user_id=eq."+user.id},payload=>{
    if(channelVersion!==notificationChannelVersion)return;
+   if((payload.eventType==="INSERT"||payload.eventType==="UPDATE")&&String(payload.new?.user_id)!==String(user?.id))return;
    if(payload.eventType==="INSERT"){
     if(notificationEnabled(payload.new)&&notificationMatchesFilter(payload.new)&&!items.some(n=>String(n.id)===String(payload.new.id)))items.push(payload.new);
     sortNotifications();
