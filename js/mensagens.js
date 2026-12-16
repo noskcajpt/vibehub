@@ -256,12 +256,16 @@ async function loadChat(){
    for(const post of (sharedResult.data||[])){
     const premium=post.access_type==="premium"||post.access_type==="exclusive";
     if(premium&&String(post.preview_url||"").startsWith("private:")){
-     const signedPreview=await db.storage.from("private-media").createSignedUrl(String(post.preview_url).slice(8),300);
-     post.preview_url=!signedPreview.error?signedPreview.data?.signedUrl||null:null;
+     try{
+      const signedPreview=await db.storage.from("private-media").createSignedUrl(String(post.preview_url).slice(8),300);
+      post.preview_url=!signedPreview.error?signedPreview.data?.signedUrl||null:null;
+     }catch(error){console.warn("Falha ao gerar pré-visualização Premium:",error);post.preview_url=null;}
      if(!post.preview_url)post.preview_unavailable=true;
     }else if(!premium&&String(post.media_url||"").startsWith("private:")){
-     const signed=await db.storage.from("private-media").createSignedUrl(String(post.media_url).slice(8),300);
-     post.media_url=!signed.error?signed.data?.signedUrl||null:null;
+     try{
+      const signed=await db.storage.from("private-media").createSignedUrl(String(post.media_url).slice(8),300);
+      post.media_url=!signed.error?signed.data?.signedUrl||null:null;
+     }catch(error){console.warn("Falha ao gerar link da publicação:",error);post.media_url=null;}
      if(!post.media_url)post.media_unavailable=true;
     }
     sharedPosts.set(String(post.id),post);
@@ -276,7 +280,15 @@ async function loadChat(){
    sharedIds.forEach(id=>sharedPosts.set(String(id),{lookupFailed:true}));
   }
  }
- for(const message of orderedData){if(String(message.media_url||"").startsWith("private:")){const path=message.media_url.slice(8);const signed=await db.storage.from("private-messages").createSignedUrl(path,3600);message.media_url=signed.data?.signedUrl||null;if(signed.error||!message.media_url)message.media_unavailable=true;}}
+ for(const message of orderedData){
+  if(!String(message.media_url||"").startsWith("private:"))continue;
+  const path=message.media_url.slice(8);
+  try{
+   const signed=await db.storage.from("private-messages").createSignedUrl(path,3600);
+   message.media_url=!signed.error?signed.data?.signedUrl||null:null;
+  }catch(error){console.warn("Falha ao gerar link de anexo da mensagem:",error);message.media_url=null;}
+  if(!message.media_url)message.media_unavailable=true;
+ }
  if(!isCurrent())return;
  const olderButton=orderedData.length===messageLimit?'<div class="chat-load-older"><button type="button" class="btn" data-load-older>Carregar mensagens anteriores</button></div>':"";
  $("chatMessages").innerHTML=(olderButton)+(orderedData.length?renderMessagesWithDates(orderedData,sharedPosts,sharedCreators):'<div class="chat-empty">Ainda não há mensagens. Envia a primeira!</div>');
