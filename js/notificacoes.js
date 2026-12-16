@@ -137,14 +137,15 @@ $("notificationsList").addEventListener("click",async event=>{
  button.disabled=true;
  try{
   const result=accept
-   ?await db.from("follows").update({status:"accepted"}).eq("follower_id",actorId).eq("following_id",user.id).eq("status","pending")
-   :await db.from("follows").delete().eq("follower_id",actorId).eq("following_id",user.id).eq("status","pending");
+   ?await db.from("follows").update({status:"accepted"}).eq("follower_id",actorId).eq("following_id",user.id).eq("status","pending").select("follower_id").maybeSingle()
+   :await db.from("follows").delete().eq("follower_id",actorId).eq("following_id",user.id).eq("status","pending").select("follower_id").maybeSingle();
   if(result.error)throw result.error;
-  items=items.filter(n=>n.id!==notificationId);
-  render();
+  if(!result.data)throw new Error("Este pedido já não está pendente. Atualiza as notificações.");
   const notice=await db.from("notifications").update({is_read:true}).eq("id",notificationId).eq("user_id",user.id);
+  items=items.filter(n=>String(n.id)!==String(notificationId));
+  render();
   $("notificationsMessage").textContent=accept?"Pedido aceite. Agora essa conta pode ver as tuas publicações.":"Pedido recusado.";
-  if(notice.error) $("notificationsMessage").textContent+=" (A notificação poderá continuar por marcar como lida.)";
+  if(notice.error) $("notificationsMessage").textContent+=" A ação foi concluída, mas não foi possível marcar a notificação como lida.";
  }catch(error){
   button.disabled=false;
   $("notificationsMessage").textContent="Não foi possível atualizar o pedido: "+(error.message||"erro desconhecido");
