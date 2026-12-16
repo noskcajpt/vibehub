@@ -467,7 +467,7 @@ $("messageForm").addEventListener("submit",async e=>{
    const cleanup=await db.storage.from("private-messages").remove([uploadedPath]);
    if(cleanup.error)console.warn("Não foi possível limpar o anexo não enviado:",cleanup.error);
   }
-  notice("Não foi possível enviar: "+(error.message||"erro desconhecido"),true);
+  console.warn("Falha ao enviar mensagem:",error);notice("Não foi possível enviar a mensagem. Verifica a ligação e tenta novamente.",true);
  }finally{
   sending=false;
   updateSendButtonState();
@@ -618,5 +618,5 @@ async function init(){
   .eq("user_id",user.id).eq("type","message").eq("is_read",false);
  if(!cleared.error) window.dispatchEvent(new Event("vh:messages-read"));
 }
-init().catch(e=>{notice("Ocorreu um erro ao abrir as mensagens: "+(e.message||"erro desconhecido"),true);});
+init().catch(error=>{console.warn("Falha ao iniciar a área de mensagens:",error);notice("Não foi possível abrir as mensagens. Atualiza a página e tenta novamente.",true);});
 })();
