@@ -1,5 +1,5 @@
 (()=>{
-const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationFilter="all",notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
+const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationFilter="all",notificationLoadError=false,notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notificationKind(text){
  const value=String(text||"").toLowerCase();
@@ -43,6 +43,10 @@ function render(){
  if(moreButton){moreButton.hidden=!hasMoreNotifications;moreButton.disabled=loadingMoreNotifications;moreButton.textContent=loadingMoreNotifications?"A carregar…":"Carregar mais";}
  $("markAllRead").hidden=!unread;
  $("markAllRead").disabled=!unread;
+ if(notificationLoadError&&!visibleItems.length){
+  $("notificationsList").innerHTML='<div class="notifications-empty"><strong>Não foi possível carregar as notificações.</strong><button type="button" class="notifications-read-all" data-retry-notifications>Tentar novamente</button></div>';
+  return;
+ }
  if(!visibleItems.length){
   $("notificationsList").innerHTML='<div class="notifications-empty"><span class="notifications-empty-icon">♢</span><strong>'+(notificationFilter==="unread"?"Sem notificações por ler":"Estás em dia") +'</strong><span>'+(notificationFilter==="unread"?"Não tens notificações por ler.":"Quando houver novidades, aparecem aqui.")+'</span></div>';
   return;
@@ -72,11 +76,12 @@ async function loadNotificationPage(initial=false){
   }
   const result=await query;
   if(result.error)throw result.error;
+  notificationLoadError=false;
   const rows=result.data||[];hasMoreNotifications=rows.length===50;if(rows.length)notificationCursor={created_at:rows[rows.length-1].created_at,id:rows[rows.length-1].id};
   const known=new Set(items.map(n=>String(n.id)));
   items.push(...rows.filter(n=>!known.has(String(n.id))&&notificationEnabled(n)));
   items.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
- }catch(error){$("notificationsMessage").textContent="Não foi possível carregar mais notificações: "+(error.message||"erro desconhecido");}
+ }catch(error){notificationLoadError=true;$("notificationsMessage").textContent="Não foi possível carregar mais notificações: "+(error.message||"erro desconhecido");}
  finally{loadingMoreNotifications=false;render();}
 }
 async function init(){if(!db){$("notificationsList").textContent="Sem ligação ao Supabase.";return;}const s=await window.vibeSession();user=s?.user;if(user)$("markAllRead").hidden=false;if(!user){$("markAllRead").hidden=true;$("markAllRead").disabled=true;$("notificationsList").innerHTML='Inicia sessão para consultar notificações. <a class="btn primary" href="index.html">Abrir VibeHub</a>';return;}const settings=await db.from("account_settings").select("notification_preferences").eq("user_id",user.id).maybeSingle();
@@ -129,6 +134,8 @@ function setupNotificationsRealtime(){
   }).subscribe();
 }
 $("notificationsList").addEventListener("click",async event=>{
+ const retry=event.target.closest("[data-retry-notifications]");
+ if(retry){notificationLoadError=false;notificationCursor=null;hasMoreNotifications=false;items=[];loadNotificationPage(true);return;}
  const card=event.target.closest("[data-notification-id]");
  if(card&&!event.target.closest("button"))await markNotificationRead(card.dataset.notificationId);
  const accept=event.target.closest("[data-follow-accept]");
