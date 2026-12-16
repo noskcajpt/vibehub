@@ -513,10 +513,14 @@ $("messageForm").addEventListener("submit",async e=>{
   await loadChat();
  }catch(error){
   if(uploadedPath){
-   const cleanup=await db.storage.from("private-messages").remove([uploadedPath]);
-   if(cleanup.error)console.warn("Não foi possível limpar o anexo não enviado:",cleanup.error);
+   try{
+    const cleanup=await db.storage.from("private-messages").remove([uploadedPath]);
+    if(cleanup.error)console.warn("Não foi possível limpar o anexo não enviado:",cleanup.error);
+   }catch(cleanupError){console.warn("Falha ao limpar o anexo não enviado:",cleanupError);}
   }
-  console.warn("Falha ao enviar mensagem:",error);notice("Não foi possível enviar a mensagem. Verifica a ligação e tenta novamente.",true);
+  console.warn("Falha ao enviar mensagem:",error);
+  const knownValidation=error instanceof Error&&/^(Formato não suportado\.|O ficheiro ultrapassa o limite de 500 MB\.)/.test(error.message);
+  notice(knownValidation?error.message:"Não foi possível enviar a mensagem. Verifica a ligação e tenta novamente.",true);
  }finally{
   sending=false;
   updateSendButtonState();
