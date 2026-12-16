@@ -1,5 +1,5 @@
 (()=>{
-const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationFilter="all",notificationLoadError=false,notificationRequestVersion=0,notificationBulkUpdating=false,notificationReloadPending=false,notificationRealtimeSyncPending=false,notificationRealtimeSyncInProgress=false,notificationReconnectInProgress=false,pendingNotificationReads=new Set(),pendingFollowRequests=new Set(),notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
+const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationFilter="all",notificationLoadError=false,notificationRequestVersion=0,notificationBulkUpdating=false,notificationReloadPending=false,notificationRealtimeSyncPending=false,notificationRealtimeSyncInProgress=false,notificationChannelVersion=0,notificationReconnectInProgress=false,pendingNotificationReads=new Set(),pendingFollowRequests=new Set(),notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notificationKind(text){
  const value=String(text||"").toLowerCase();
@@ -215,6 +215,7 @@ async function refreshNotificationsAfterReconnect(){
 function setupNotificationsRealtime(){
  if(!db||!user||notificationReconnectInProgress)return;
  notificationReconnectInProgress=true;
+ const channelVersion=++notificationChannelVersion;
  const connectionStatus=$("notificationsRealtimeStatus");
  const reconnectButton=$("notificationsRealtimeReconnect");
  if(reconnectButton)reconnectButton.disabled=true;
@@ -223,6 +224,7 @@ function setupNotificationsRealtime(){
  if(notificationsChannel)db.removeChannel(notificationsChannel);
  notificationsChannel=db.channel("vh-notifications-"+user.id)
   .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"user_id=eq."+user.id},payload=>{
+   if(channelVersion!==notificationChannelVersion)return;
    if(payload.eventType==="INSERT"){
     if(notificationEnabled(payload.new)&&notificationMatchesFilter(payload.new)&&!items.some(n=>String(n.id)===String(payload.new.id)))items.push(payload.new);
     sortNotifications();
@@ -241,6 +243,7 @@ function setupNotificationsRealtime(){
    }
    render();
   }).subscribe(status=>{
+   if(channelVersion!==notificationChannelVersion)return;
    const connectionStatus=$("notificationsRealtimeStatus");
    if(!connectionStatus)return;
    if(status==="SUBSCRIBED"){
