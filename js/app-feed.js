@@ -2443,9 +2443,19 @@ async function openNotifications(){
         </div>`;
     }).join("");
 
-    const unread=visibleNotifications.filter(n=>!n.is_read&&!(n.type==="follow"&&String(n.message||"").toLowerCase().includes("pedido para seguir"))).map(n=>n.id);
-    if(unread.length){
-      await supabaseClient.from("notifications").update({is_read:true}).in("id",unread);
+    if(!list.dataset.readHandler){
+      list.dataset.readHandler="1";
+      list.addEventListener("click",async event=>{
+        if(event.target.closest("button"))return;
+        const card=event.target.closest("[data-modal-notification-card]");
+        if(!card||!card.classList.contains("unread"))return;
+        const id=card.dataset.modalNotificationCard;
+        const {error:readError}=await supabaseClient.from("notifications").update({is_read:true}).eq("id",id).eq("user_id",currentUser.id);
+        if(readError){showToast("Não foi possível marcar a notificação como lida.");return;}
+        card.classList.remove("unread");
+        card.querySelector(".notification-unread")?.remove();
+        await carregarNotificacoes();
+      });
     }
     list.addEventListener("click",async event=>{
       const accept=event.target.closest("[data-modal-follow-accept]"),reject=event.target.closest("[data-modal-follow-reject]");
