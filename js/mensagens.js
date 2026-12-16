@@ -43,7 +43,7 @@ function renderPeople(){
   const subtitle=preview?.text||(p.username?"@"+String(p.username).replace(/^@/,""):"Abrir conversa");
   const unreadBadge=unread?'<span class="conversation-unread" aria-label="'+unread+' mensagens por ler">'+(unread>99?"99+":unread)+'</span>':"";
   return '<button type="button" class="person-row '+(selected?.id===p.id?"active":"")+'" data-person="'+esc(id)+'"><span class="avatar">'+avatar(p)+vhBadgeMarkup(p.verification_badge,true)+'</span><span class="person-meta"><strong>'+esc(name(p))+vhBadgeMarkup(p.verification_badge)+'</strong><small title="'+esc(subtitle)+'">'+esc(subtitle)+'</small></span>'+unreadBadge+'</button>';
- }).join(""):(people.length?'<div class="chat-empty">Não foram encontradas conversas.</div>':'<div class="chat-empty">Ainda não tens pessoas para mostrar. Segue alguém na página Explorar.</div>');
+ }).join(""):(people.length?(unreadOnly&&!filtered.length?'<div class="chat-empty">Não tens conversas por ler.</div>':'<div class="chat-empty">Não foram encontradas conversas.</div>'):'<div class="chat-empty">Ainda não tens pessoas para mostrar. Segue alguém na página Explorar.</div>');
 }
 async function loadPeople(){
  $("peopleList").innerHTML='<div class="chat-empty">A carregar conversas…</div>';
