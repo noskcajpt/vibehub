@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 const db=window.vibeSupabase;
-let user=null,selected=null,people=[],sending=false,lastMessageAt=new Map();
+let user=null,selected=null,people=[],sending=false,lastMessageAt=new Map(),lastMessagePreview=new Map(),unreadMessageCount=new Map();
 let messageLimit=100,preserveChatScroll=false,loadingOlder=false,chatLoadVersion=0;
 let realtimeChannel=null,typingChannel=null,typingTarget=null,typingTimer=null;
 const $=id=>document.getElementById(id);
@@ -31,23 +31,37 @@ const stamp=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTim
 function notice(message,isError=false){const el=$("chatNotice");if(el){el.textContent=message;el.style.color=isError?"#ff8c97":"";}}
 function renderPeople(){
  const box=$("peopleList");
- box.innerHTML=people.length?people.map(p=>'<button type="button" class="person-row '+(selected?.id===p.id?"active":"")+'" data-person="'+esc(p.id)+'"><span class="avatar">'+avatar(p)+vhBadgeMarkup(p.verification_badge,true)+'</span><span class="person-meta"><strong>'+esc(name(p))+vhBadgeMarkup(p.verification_badge)+'</strong><small>'+(p.username?"@"+esc(p.username.replace(/^@/,"")):"Abrir conversa")+'</small></span></button>').join(""):'<div class="chat-empty">Ainda não tens pessoas para mostrar. Segue alguém na página Explorar.</div>';
+ box.innerHTML=people.length?people.map(p=>{
+  const id=String(p.id),preview=lastMessagePreview.get(id),unread=unreadMessageCount.get(id)||0;
+  const subtitle=preview?.text||(p.username?"@"+String(p.username).replace(/^@/,""):"Abrir conversa");
+  const unreadBadge=unread?'<span class="conversation-unread" aria-label="'+unread+' mensagens por ler">'+(unread>99?"99+":unread)+'</span>':"";
+  return '<button type="button" class="person-row '+(selected?.id===p.id?"active":"")+'" data-person="'+esc(id)+'"><span class="avatar">'+avatar(p)+vhBadgeMarkup(p.verification_badge,true)+'</span><span class="person-meta"><strong>'+esc(name(p))+vhBadgeMarkup(p.verification_badge)+'</strong><small title="'+esc(subtitle)+'">'+esc(subtitle)+'</small></span>'+unreadBadge+'</button>';
+ }).join(""):'<div class="chat-empty">Ainda não tens pessoas para mostrar. Segue alguém na página Explorar.</div>';
 }
 async function loadPeople(){
  $("peopleList").innerHTML='<div class="chat-empty">A carregar conversas…</div>';
  const [outgoing,incoming,chats,blocksOut]=await Promise.all([
   db.from("follows").select("following_id").eq("follower_id",user.id).eq("status","accepted"),
   db.from("follows").select("follower_id").eq("following_id",user.id).eq("status","accepted"),
-  db.from("messages").select("sender_id,receiver_id,created_at").or("sender_id.eq."+user.id+",receiver_id.eq."+user.id).order("created_at",{ascending:false}).limit(1000),
+  db.from("messages").select("sender_id,receiver_id,created_at,content,media_url,media_type,read_at").or("sender_id.eq."+user.id+",receiver_id.eq."+user.id).order("created_at",{ascending:false}).limit(1000),
   db.from("user_blocks").select("blocked_id").eq("blocker_id",user.id)
  ]);
  const errors=[outgoing.error,incoming.error,chats.error,blocksOut.error].filter(Boolean);
- lastMessageAt=new Map();
+ lastMessageAt=new Map();lastMessagePreview=new Map();unreadMessageCount=new Map();
  (chats.data||[]).forEach(message=>{
-  const otherId=String(message.sender_id)===String(user.id)?message.receiver_id:message.sender_id;
+  const mine=String(message.sender_id)===String(user.id);
+  const otherId=mine?message.receiver_id:message.sender_id;
   if(!otherId||String(otherId)===String(user.id))return;
   const key=String(otherId),time=new Date(message.created_at||0).getTime()||0;
-  if(time>(lastMessageAt.get(key)||0))lastMessageAt.set(key,time);
+  if(time>(lastMessageAt.get(key)||0)){
+   lastMessageAt.set(key,time);
+   let preview=String(message.content||"");
+   if(preview.startsWith("__VIBEHUB_POST__"))preview="Publicação partilhada";
+   else if(preview.startsWith("__VIBEHUB_MEDIA__"))preview=message.media_type==="video"?"Vídeo":"Fotografia";
+   else if(!preview&&message.media_url)preview=message.media_type==="video"?"Vídeo":"Fotografia";
+   lastMessagePreview.set(key,{text:(mine?"Tu: ":"")+preview});
+  }
+  if(!mine&&String(message.receiver_id)===String(user.id)&&!message.read_at)unreadMessageCount.set(key,(unreadMessageCount.get(key)||0)+1);
  });
  const blockedIds=new Set((blocksOut.data||[]).map(x=>String(x.blocked_id)));
  const ids=new Set([
