@@ -129,6 +129,7 @@ document.addEventListener("click",async event=>{
     alert("Denúncia enviada à moderação.");
    }
   }catch(error){alert(error.message||"Não foi possível concluir esta ação.");social.disabled=false;}
+  social.disabled=false;
   return;
  }
  const dots=event.target.closest("[data-profile-menu]");
