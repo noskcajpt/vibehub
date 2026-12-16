@@ -536,6 +536,11 @@ function setupRealtime(){
    const row=payload.new||{};
    if(String(row.sender_id)!==userId&&String(row.receiver_id)!==userId)return;
    const otherId=String(row.sender_id)===userId?String(row.receiver_id):String(row.sender_id);
+   if(String(row.sender_id)===userId&&row.read_at){
+    const announcement=$("messageAnnouncement");
+    const recipient=people.find(person=>String(person.id)===otherId);
+    if(announcement)announcement.textContent="A tua mensagem para "+(recipient?name(recipient):"o destinatário")+" foi lida.";
+   }
    // Atualizações de recibos só precisam de redesenhar a conversa aberta.
    if(selected&&String(selected.id)===otherId)await loadChat();
   })
