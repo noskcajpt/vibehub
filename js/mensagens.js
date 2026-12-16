@@ -280,15 +280,15 @@ async function loadChat(){
    sharedIds.forEach(id=>sharedPosts.set(String(id),{lookupFailed:true}));
   }
  }
- for(const message of orderedData){
-  if(!String(message.media_url||"").startsWith("private:"))continue;
+ await Promise.all(orderedData.map(async message=>{
+  if(!String(message.media_url||"").startsWith("private:"))return;
   const path=message.media_url.slice(8);
   try{
    const signed=await db.storage.from("private-messages").createSignedUrl(path,3600);
    message.media_url=!signed.error?signed.data?.signedUrl||null:null;
   }catch(error){console.warn("Falha ao gerar link de anexo da mensagem:",error);message.media_url=null;}
   if(!message.media_url)message.media_unavailable=true;
- }
+ }));
  if(!isCurrent())return;
  const olderButton=orderedData.length===messageLimit?'<div class="chat-load-older"><button type="button" class="btn" data-load-older>Carregar mensagens anteriores</button></div>':"";
  $("chatMessages").innerHTML=(olderButton)+(orderedData.length?renderMessagesWithDates(orderedData,sharedPosts,sharedCreators):'<div class="chat-empty">Ainda não há mensagens. Envia a primeira!</div>');
