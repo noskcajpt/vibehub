@@ -302,9 +302,18 @@ function handleAttachmentChange(input){
  selectedFile=file;
  const otherId=input.id==="videoInput"?"attachmentInput":"videoInput";
  if($(otherId))$(otherId).value="";
- if(label){label.textContent=(file.type.startsWith("video/")?"Vídeo: ":"Foto: ")+file.name+" · pronto a enviar";label.hidden=false;}
+ if(label){label.innerHTML='<span>'+esc((file.type.startsWith("video/")?"Vídeo: ":"Foto: ")+file.name+" · pronto a enviar")+'</span><button id="removeSelectedAttachment" type="button" aria-label="Remover anexo" title="Remover anexo">×</button>';label.hidden=false;}
  notice("");
 }
+$("selectedAttachment")?.addEventListener("click",e=>{
+ if(!e.target.closest("#removeSelectedAttachment")||sending)return;
+ selectedFile=null;
+ if($("attachmentInput"))$("attachmentInput").value="";
+ if($("videoInput"))$("videoInput").value="";
+ $("selectedAttachment").hidden=true;
+ $("selectedAttachment").textContent="";
+ notice("Anexo removido.");
+});
 $("attachmentInput")?.addEventListener("change",()=>handleAttachmentChange($("attachmentInput")));
 $("videoInput")?.addEventListener("change",()=>handleAttachmentChange($("videoInput")));
 $("photoButton")?.addEventListener("click",()=>{if(!$("photoButton").disabled)$("attachmentInput")?.click();});
