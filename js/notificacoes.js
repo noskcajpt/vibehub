@@ -1,5 +1,5 @@
 (()=>{
-const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
+const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notificationKind(text){
  const value=String(text||"").toLowerCase();
@@ -37,6 +37,8 @@ function notificationDate(value){
 }
 function render(){
  const unread=items.some(n=>!n.is_read);
+ const moreButton=$("loadMoreNotifications");
+ if(moreButton){moreButton.hidden=!hasMoreNotifications;moreButton.disabled=loadingMoreNotifications;moreButton.textContent=loadingMoreNotifications?"A carregar…":"Carregar mais";}
  $("markAllRead").hidden=!unread;
  $("markAllRead").disabled=!unread;
  if(!items.length){
@@ -55,10 +57,26 @@ function render(){
   '</article>';
  }).join("");
 }
-async function init(){if(!db){$("notificationsList").textContent="Sem ligação ao Supabase.";return;}const s=await window.vibeSession();user=s?.user;if(user)$("markAllRead").hidden=false;if(!user){$("markAllRead").hidden=true;$("markAllRead").disabled=true;$("notificationsList").innerHTML='Inicia sessão para consultar notificações. <a class="btn primary" href="index.html">Abrir VibeHub</a>';return;}const r=await db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50);if(r.error){$("notificationsList").textContent="Não foi possível carregar: "+r.error.message;return;}const settings=await db.from("account_settings").select("notification_preferences").eq("user_id",user.id).maybeSingle();
+async function loadNotificationPage(initial=false){
+ if(!user||loadingMoreNotifications)return;
+ loadingMoreNotifications=true;render();
+ try{
+  let query=db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50);
+  if(!initial&&items.length){const oldest=items.reduce((a,b)=>new Date(a.created_at)<new Date(b.created_at)?a:b);query=query.lt("created_at",oldest.created_at);}
+  const result=await query;
+  if(result.error)throw result.error;
+  const rows=result.data||[];hasMoreNotifications=rows.length===50;
+  const known=new Set(items.map(n=>String(n.id)));
+  items.push(...rows.filter(n=>!known.has(String(n.id))&&notificationEnabled(n)));
+  items.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ }catch(error){$("notificationsMessage").textContent="Não foi possível carregar mais notificações: "+(error.message||"erro desconhecido");}
+ finally{loadingMoreNotifications=false;render();}
+}
+async function init(){if(!db){$("notificationsList").textContent="Sem ligação ao Supabase.";return;}const s=await window.vibeSession();user=s?.user;if(user)$("markAllRead").hidden=false;if(!user){$("markAllRead").hidden=true;$("markAllRead").disabled=true;$("notificationsList").innerHTML='Inicia sessão para consultar notificações. <a class="btn primary" href="index.html">Abrir VibeHub</a>';return;}const settings=await db.from("account_settings").select("notification_preferences").eq("user_id",user.id).maybeSingle();
  if(settings.error){$("notificationsList").textContent="Não foi possível carregar as preferências de notificações.";return;}
  notificationPreferences={...notificationPreferences,...(settings.data?.notification_preferences||{})};
- items=(r.data||[]).filter(notificationEnabled);render();setupNotificationsRealtime();}
+ await loadNotificationPage(true);setupNotificationsRealtime();}
+$("loadMoreNotifications")?.addEventListener("click",()=>loadNotificationPage(false));
 $("markAllRead").addEventListener("click",async()=>{
  const ids=items.filter(n=>!n.is_read).map(n=>n.id);
  if(!user||!ids.length)return;
