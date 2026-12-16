@@ -32,7 +32,7 @@ const exactStamp=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.g
 function draftKey(){return user&&selected?"vh-chat-draft:"+user.id+":"+selected.id:null;}
 function updateMessageCounter(){const input=$("messageInput"),counter=$("messageCharCount");if(!input||!counter)return;const length=input.value.length;counter.textContent=length+"/2000";counter.classList.toggle("near-limit",length>=1800&&length<2000);counter.classList.toggle("at-limit",length>=2000);}
 function saveDraft(){const key=draftKey();if(!key)return;try{const value=$("messageInput")?.value||"";if(value)localStorage.setItem(key,value);else localStorage.removeItem(key);}catch(e){}}
-function notice(message,isError=false){const el=$("chatNotice");if(el){el.textContent=message;el.style.color=isError?"#ff8c97":"";}}
+function notice(message,isError=false){const el=$("chatNotice");if(el){el.textContent=message;el.hidden=false;el.setAttribute("role",isError?"alert":"status");el.setAttribute("aria-live",isError?"assertive":"polite");el.setAttribute("aria-atomic","true");el.style.color=isError?"#ff8c97":"";}}
 function renderPeople(){
  const box=$("peopleList");
  const searchInput=$("conversationSearch");
