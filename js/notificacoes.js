@@ -141,7 +141,8 @@ async function toggleNotificationRead(id,nextRead,button){
   const result=await db.from("notifications").update({is_read:nextRead}).eq("id",id).eq("user_id",user.id).select("id").maybeSingle();
   if(result.error)throw result.error;
   if(!result.data)throw new Error("A notificação já não está disponível.");
-  item.is_read=nextRead;
+  items=items.map(n=>String(n.id)===String(id)?{...n,is_read:nextRead}:n);
+  sortNotifications();
   $("notificationsMessage").textContent=nextRead?"Notificação marcada como lida.":"Notificação marcada como não lida.";
   render();
  }catch(error){
