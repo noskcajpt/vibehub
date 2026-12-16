@@ -65,7 +65,7 @@ function render(){
   const isFollowRequest=n.type==="follow"&&String(message).toLowerCase().includes("pedido para seguir");
   return '<article class="notification-card '+(isUnread?"is-unread":"")+(isFollowRequest?" is-actionable":"")+'" data-notification-id="'+esc(n.id)+'">'+
    '<span class="notification-card-icon '+type.kind+'">'+type.icon+'</span>'+
-   '<div class="notification-card-body"><div class="notification-card-text">'+esc(message)+'</div><time>'+esc(notificationDate(n.created_at))+'</time><button type="button" class="notifications-read-all notification-status-toggle" data-toggle-read="'+esc(n.id)+'" data-next-read="'+(isUnread?'true':'false')+'">'+(isUnread?'Marcar como lida':'Marcar como não lida')+'</button>'+
+   '<div class="notification-card-body"><div class="notification-card-text">'+esc(message)+'</div><time datetime="'+esc(n.created_at||"") +'" title="'+esc(n.created_at?new Date(n.created_at).toLocaleString("pt-PT",{dateStyle:"full",timeStyle:"short"}):"") +'">'+esc(notificationDate(n.created_at))+'</time><button type="button" class="notifications-read-all notification-status-toggle" data-toggle-read="'+esc(n.id)+'" data-next-read="'+(isUnread?'true':'false')+'">'+(isUnread?'Marcar como lida':'Marcar como não lida')+'</button>'+
    (isFollowRequest?'<div class="vh-follow-notification-actions"><button type="button" data-follow-accept="'+esc(n.actor_id)+'" data-notification="'+esc(n.id)+'">Aceitar</button><button type="button" data-follow-reject="'+esc(n.actor_id)+'" data-notification="'+esc(n.id)+'">Recusar</button></div>':'')+
    '</div>'+(isUnread?'<span class="notification-unread-dot" aria-label="Não lida"></span>':'')+
   '</article>';
