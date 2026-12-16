@@ -1,5 +1,5 @@
 (()=>{
-const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
+const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notificationKind(text){
  const value=String(text||"").toLowerCase();
@@ -62,10 +62,10 @@ async function loadNotificationPage(initial=false){
  loadingMoreNotifications=true;render();
  try{
   let query=db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50);
-  if(!initial&&items.length){const oldest=items.reduce((a,b)=>new Date(a.created_at)<new Date(b.created_at)?a:b);query=query.lt("created_at",oldest.created_at);}
+  if(!initial&&notificationCursor){query=query.lt("created_at",notificationCursor);}
   const result=await query;
   if(result.error)throw result.error;
-  const rows=result.data||[];hasMoreNotifications=rows.length===50;
+  const rows=result.data||[];hasMoreNotifications=rows.length===50;if(rows.length)notificationCursor=rows[rows.length-1].created_at;
   const known=new Set(items.map(n=>String(n.id)));
   items.push(...rows.filter(n=>!known.has(String(n.id))&&notificationEnabled(n)));
   items.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
