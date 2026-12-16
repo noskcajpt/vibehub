@@ -361,4 +361,69 @@ window.addEventListener("pageshow",event=>{
 });
 
 init();
+
+if(db?.auth?.onAuthStateChange){
+ db.auth.onAuthStateChange((event,session)=>{
+  if(event==="INITIAL_SESSION")return;
+  const nextUser=session?.user||null;
+  if(event==="SIGNED_OUT"||!nextUser){
+   notificationRequestVersion++;
+   notificationChannelVersion++;
+   const oldChannel=notificationsChannel;
+   notificationsChannel=null;
+   if(oldChannel)db.removeChannel(oldChannel);
+   user=null;
+   items=[];
+   notificationCursor=null;
+   hasMoreNotifications=false;
+   loadingMoreNotifications=false;
+   notificationBulkUpdating=false;
+   pendingNotificationReads.clear();
+   pendingFollowRequests.clear();
+   notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
+   notificationReconnectInProgress=false;
+   $("markAllRead").hidden=true;
+   $("markAllRead").disabled=true;
+   $("notificationsRealtimeStatus").hidden=true;
+   $("notificationsRealtimeReconnect").hidden=true;
+   $("notificationsList").innerHTML='Inicia sessão para consultar notificações. <a class="btn primary" href="index.html">Abrir VibeHub</a>';
+   $("notificationsMessage").textContent="";
+   return;
+  }
+  if(user?.id===nextUser.id)return;
+  notificationRequestVersion++;
+  notificationChannelVersion++;
+  const oldChannel=notificationsChannel;
+  notificationsChannel=null;
+  if(oldChannel)db.removeChannel(oldChannel);
+  user=nextUser;
+  items=[];
+  notificationCursor=null;
+  hasMoreNotifications=false;
+  loadingMoreNotifications=false;
+  notificationBulkUpdating=false;
+  pendingNotificationReads.clear();
+  pendingFollowRequests.clear();
+  notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
+  notificationReconnectInProgress=false;
+  $("markAllRead").hidden=false;
+  $("markAllRead").disabled=true;
+  $("notificationsRealtimeStatus").hidden=true;
+  $("notificationsRealtimeReconnect").hidden=true;
+  $("notificationsMessage").textContent="";
+  $("notificationsList").textContent="A carregar notificações…";
+  Promise.resolve().then(async()=>{
+   if(user?.id!==nextUser.id)return;
+   const settings=await db.from("account_settings").select("notification_preferences").eq("user_id",nextUser.id).maybeSingle();
+   if(settings.error){
+    $("notificationsMessage").textContent="Não foi possível carregar as preferências. As notificações serão apresentadas com as definições padrão.";
+   }else{
+    notificationPreferences={...notificationPreferences,...(settings.data?.notification_preferences||{})};
+   }
+   if(user?.id!==nextUser.id)return;
+   await loadNotificationPage(true);
+   if(user?.id===nextUser.id)setupNotificationsRealtime();
+  });
+ });
+}
 })();
