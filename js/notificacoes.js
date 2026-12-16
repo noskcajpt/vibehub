@@ -64,6 +64,7 @@ async function loadNotificationPage(initial=false){
  loadingMoreNotifications=true;render();
  try{
   let query=db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(50);
+  if(notificationFilter==="unread")query=query.eq("is_read",false);
   if(!initial&&notificationCursor){
    const timestamp=notificationCursor.created_at;
    const id=String(notificationCursor.id).replace(/[(),]/g,"");
@@ -83,7 +84,7 @@ async function init(){if(!db){$("notificationsList").textContent="Sem ligação 
  notificationPreferences={...notificationPreferences,...(settings.data?.notification_preferences||{})};
  await loadNotificationPage(true);setupNotificationsRealtime();}
 $("loadMoreNotifications")?.addEventListener("click",()=>loadNotificationPage(false));
-document.querySelectorAll("[data-notification-filter]").forEach(button=>button.addEventListener("click",()=>{notificationFilter=button.dataset.notificationFilter==="unread"?"unread":"all";render();}));
+document.querySelectorAll("[data-notification-filter]").forEach(button=>button.addEventListener("click",()=>{const next=button.dataset.notificationFilter==="unread"?"unread":"all";if(next===notificationFilter)return;notificationFilter=next;items=[];notificationCursor=null;hasMoreNotifications=false;$("notificationsMessage").textContent="";loadNotificationPage(true);}));
 $("markAllRead").addEventListener("click",async()=>{
  if(!user)return;
  const button=$("markAllRead");
