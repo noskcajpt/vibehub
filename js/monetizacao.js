@@ -10,9 +10,10 @@ async function initMonetization(){
   const status=document.getElementById("monetizationStatus");
   const planForm=document.getElementById("planForm");
   const connectButton=document.getElementById("connectStripeButton");
-  if(connectButton&&!connectButton.dataset.bound){
-    connectButton.addEventListener("click",startStripeOnboarding);
-    connectButton.dataset.bound="1";
+  if(connectButton){
+    connectButton.disabled=true;
+    connectButton.textContent="Pagamentos temporariamente indisponíveis";
+    connectButton.setAttribute("aria-describedby","paymentAccountStatus");
   }
   // Liga o botão antes de consultar a tabela: um erro de leitura não pode
   // deixar o formulário sem ação.
@@ -155,51 +156,18 @@ async function saveIndividualPostPrice(event){
 async function loadPaymentAccount(){
   const status=document.getElementById("paymentAccountStatus");
   const button=document.getElementById("connectStripeButton");
-  if(!status||!button)return;
-  const {data,error}=await moneyDB().from("creator_payment_accounts")
-    .select("stripe_account_id,onboarding_status")
-    .eq("creator_id",moneyUser.id).maybeSingle();
-  if(error){
-    status.textContent="Não foi possível consultar a ligação Stripe.";
-    return;
+  if(status){
+    status.textContent="A ligação de pagamentos está bloqueada até ser configurada e gerida por um responsável adulto. Nenhuma conta Stripe será criada nesta fase.";
   }
-  if(data?.stripe_account_id){
-    status.textContent="Conta Stripe criada. Estado da verificação: "+(data.onboarding_status||"pendente")+".";
-    button.textContent="Continuar verificação Stripe";
-  }else{
-    status.textContent="Ainda não tens uma conta Stripe ligada.";
-    button.textContent="Ligar conta Stripe (teste)";
+  if(button){
+    button.disabled=true;
+    button.textContent="Pagamentos temporariamente indisponíveis";
   }
 }
 
 async function startStripeOnboarding(){
-  const button=document.getElementById("connectStripeButton");
   const status=document.getElementById("paymentAccountStatus");
-  if(!button||!status)return;
-  if(!moneyUser){
-    status.textContent="Inicia sessão no VibeHub antes de ligares a tua conta Stripe.";
-    return;
-  }
-  button.disabled=true;
-  button.textContent="A preparar ligação…";
-  status.textContent="A pedir à Stripe um link seguro de verificação…";
-  try{
-    const {data,error}=await moneyDB().functions.invoke("create-connect-onboarding",{body:{}});
-    if(error){
-      let detail=data;
-      try{
-        if(error.context&&typeof error.context.json==="function") detail=await error.context.json();
-      }catch(_){}
-      if(Array.isArray(detail?.missing)&&detail.missing.length){
-        throw new Error("Falta configurar no Supabase: "+detail.missing.join(", ")+".");
-      }
-      throw new Error(detail?.error||error.message||"Não foi possível iniciar a verificação.");
-    }
-    if(!data?.onboarding_url)throw new Error(data?.error||"Não foi possível iniciar a verificação.");
-    window.location.assign(data.onboarding_url);
-  }catch(error){
-    status.textContent=error.message||"Não foi possível ligar à Stripe.";
-    button.disabled=false;
-    button.textContent="Tentar novamente";
-  }
+  const button=document.getElementById("connectStripeButton");
+  if(button)button.disabled=true;
+  if(status)status.textContent="A ligação de pagamentos está bloqueada até ser gerida por um responsável adulto.";
 }
