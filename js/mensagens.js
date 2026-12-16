@@ -336,10 +336,10 @@ function setAttachmentControlsDisabled(disabled){
 function handleAttachmentChange(input){
  const file=input?.files?.[0]||null;
  const label=$("selectedAttachment");
- if(!file){selectedFile=null;clearAttachmentPreview();if(label){label.hidden=true;label.textContent="";}return;}
+ if(!file){selectedFile=null;updateSendButtonState();clearAttachmentPreview();if(label){label.hidden=true;label.textContent="";}return;}
  const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/quicktime","video/webm"];
  if(!allowed.includes(file.type)){
-  selectedFile=null;clearAttachmentPreview();input.value="";
+  selectedFile=null;updateSendButtonState();clearAttachmentPreview();input.value="";
   if($("attachmentInput"))$("attachmentInput").value="";
   if($("videoInput"))$("videoInput").value="";
   if(label){label.hidden=true;label.textContent="";}
