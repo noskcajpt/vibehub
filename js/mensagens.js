@@ -30,7 +30,7 @@ const avatar=p=>p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(init
 const stamp=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleString("pt-PT",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});};
 function draftKey(){return user&&selected?"vh-chat-draft:"+user.id+":"+selected.id:null;}
 function updateMessageCounter(){const input=$("messageInput"),counter=$("messageCharCount");if(!input||!counter)return;const length=input.value.length;counter.textContent=length+"/2000";counter.classList.toggle("near-limit",length>=1800&&length<2000);counter.classList.toggle("at-limit",length>=2000);}
-function saveDraft(){const key=draftKey();if(!key)return;try{const value=$("messageInput")?.value||"";if(value)sessionStorage.setItem(key,value);else sessionStorage.removeItem(key);}catch(e){}}
+function saveDraft(){const key=draftKey();if(!key)return;try{const value=$("messageInput")?.value||"";if(value)localStorage.setItem(key,value);else localStorage.removeItem(key);}catch(e){}}
 function notice(message,isError=false){const el=$("chatNotice");if(el){el.textContent=message;el.style.color=isError?"#ff8c97":"";}}
 function renderPeople(){
  const box=$("peopleList");
@@ -187,7 +187,7 @@ async function loadChat(){
  const targetId=String(selected.id);
  const isCurrent=()=>requestVersion===chatLoadVersion&&selected&&String(selected.id)===targetId;
  const draft=draftKey();
- if(draft){try{if(!$("messageInput").value)$("messageInput").value=sessionStorage.getItem(draft)||"";}catch(e){}}
+ if(draft){try{if(!$("messageInput").value)$("messageInput").value=localStorage.getItem(draft)||"";}catch(e){}}
  updateMessageCounter();
  const history=$("chatMessages");
  const previousHeight=history.scrollHeight;
@@ -371,7 +371,7 @@ $("messageForm").addEventListener("submit",async e=>{
   if(result.error)throw result.error;
   $("messageInput").value="";
   updateMessageCounter();
-  try{const key="vh-chat-draft:"+user.id+":"+receiver.id;sessionStorage.removeItem(key);}catch(e){}
+  try{const key="vh-chat-draft:"+user.id+":"+receiver.id;localStorage.removeItem(key);}catch(e){}
   $("attachmentInput").value="";if($("videoInput"))$("videoInput").value="";
   selectedFile=null;
   clearAttachmentPreview();
