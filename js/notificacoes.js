@@ -178,6 +178,28 @@ async function markNotificationRead(id){
   render();
  }
 }
+async function refreshNotificationsAfterReconnect(){
+ if(!user||notificationBulkUpdating)return;
+ const requestVersion=notificationRequestVersion;
+ try{
+  let query=db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(50);
+  if(notificationFilter==="unread")query=query.eq("is_read",false);
+  else if(notificationFilter==="read")query=query.eq("is_read",true);
+  const result=await query;
+  if(result.error)throw result.error;
+  if(requestVersion!==notificationRequestVersion)return;
+  const refreshed=(result.data||[]).filter(n=>notificationEnabled(n)&&notificationMatchesFilter(n));
+  const refreshedIds=new Set(refreshed.map(n=>String(n.id)));
+  items=items.filter(n=>!refreshedIds.has(String(n.id))&&notificationEnabled(n)&&notificationMatchesFilter(n));
+  items.push(...refreshed);
+  hasMoreNotifications=hasMoreNotifications||(result.data||[]).length===50;
+  sortNotifications();
+  notificationLoadError=false;
+  render();
+ }catch(error){
+  $("notificationsMessage").textContent="A ligação foi recuperada, mas não foi possível sincronizar as notificações: "+(error.message||"erro desconhecido");
+ }
+}
 function setupNotificationsRealtime(){
  if(!db||!user)return;
  const connectionStatus=$("notificationsRealtimeStatus");
@@ -210,6 +232,8 @@ function setupNotificationsRealtime(){
    if(status==="SUBSCRIBED"){
     connectionStatus.textContent="";
     connectionStatus.hidden=true;
+    if(reconnectButton)reconnectButton.hidden=true;
+    refreshNotificationsAfterReconnect();
    }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
     connectionStatus.textContent="A ligação em tempo real foi interrompida. As notificações carregadas continuam disponíveis, mas as novidades podem demorar a aparecer.";
     connectionStatus.hidden=false;
