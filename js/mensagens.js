@@ -32,9 +32,11 @@ function notice(message,isError=false){const el=$("chatNotice");if(el){el.textCo
 function renderPeople(){
  const box=$("peopleList");
  const query=String($("conversationSearch")?.value||"").trim().toLocaleLowerCase("pt");
+ const unreadOnly=Boolean($("unreadOnly")?.checked);
  const filtered=people.filter(p=>{
   const id=String(p.id),preview=lastMessagePreview.get(id)?.text||"";
-  return [name(p),p.username||"",preview].some(value=>String(value).toLocaleLowerCase("pt").includes(query));
+  const matchesSearch=[name(p),p.username||"",preview].some(value=>String(value).toLocaleLowerCase("pt").includes(query));
+  return matchesSearch&&(!unreadOnly||(unreadMessageCount.get(id)||0)>0);
  });
  box.innerHTML=filtered.length?filtered.map(p=>{
   const id=String(p.id),preview=lastMessagePreview.get(id),unread=unreadMessageCount.get(id)||0;
@@ -249,6 +251,7 @@ $("chatMessages").addEventListener("keydown",e=>{
  window.location.href=url.href;
 });
 $("conversationSearch")?.addEventListener("input",renderPeople);
+$("unreadOnly")?.addEventListener("change",renderPeople);
 $("peopleList").addEventListener("click",e=>{
  const row=e.target.closest("[data-person]");if(!row)return;
  const personId=String(row.dataset.person||"");
