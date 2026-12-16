@@ -3240,8 +3240,8 @@ async function createStory(event){
   if(!allowedTypes.includes(file.type)){
     if(msg){msg.textContent="Formato não suportado. Usa JPG, PNG, WEBP, GIF, MP4, MOV ou WEBM.";msg.className="msg error";}return;
   }
-  if(file.size>500*1024*1024){
-    if(msg){msg.textContent="O ficheiro deve ter no máximo 500 MB.";msg.className="msg error";}return;
+  if(file.size>50*1024*1024){
+    if(msg){msg.textContent="O ficheiro deve ter no máximo 50 MB.";msg.className="msg error";}return;
   }
   form.dataset.submitting="true";
   const submit=form.querySelector("button[type='submit']");
