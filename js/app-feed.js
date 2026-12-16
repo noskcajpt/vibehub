@@ -1963,12 +1963,16 @@ async function savePostEdit(event,postId){
   }
 }
 
+const deletingPostIds=new Set();
+
 async function deletePost(postId,button){
   const post=posts.find(p=>String(p.id)===String(postId));
-  if(!post||!currentUser||String(post.creator_id)!==String(currentUser.id)||button?.disabled)return;
+  const key=String(postId);
+  if(!post||!currentUser||String(post.creator_id)!==String(currentUser.id)||deletingPostIds.has(key)||button?.disabled)return;
   if(!confirm("Tens a certeza que queres eliminar esta publicação? Esta ação não pode ser desfeita."))return;
+  deletingPostIds.add(key);
   const originalText=button?.textContent||"Eliminar";
-  if(button){button.disabled=true;button.textContent="A eliminar…";}
+  if(button){button.disabled=true;button.textContent="A eliminar…";button.setAttribute("aria-busy","true");}
   try{
     const {error}=await supabaseClient.from("posts").delete().eq("id",postId).eq("creator_id",currentUser.id);
     if(error)throw error;
@@ -1978,7 +1982,9 @@ async function deletePost(postId,button){
   }catch(e){
     console.error("Eliminar publicação:",e);
     showToast(e.message||"Não foi possível eliminar a publicação.");
-    if(button){button.disabled=false;button.textContent=originalText;}
+  }finally{
+    deletingPostIds.delete(key);
+    if(button?.isConnected){button.disabled=false;button.textContent=originalText;button.removeAttribute("aria-busy");}
   }
 }
 
