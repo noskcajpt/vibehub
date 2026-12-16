@@ -556,6 +556,7 @@ $("messageInput")?.addEventListener("input",()=>{
  sendTypingPresence();
 });
 $("messageInput")?.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&selectedFile&&!sending){e.preventDefault();$("removeSelectedAttachment")?.click();return;}
  if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("messageForm")?.requestSubmit();}
 });
 
