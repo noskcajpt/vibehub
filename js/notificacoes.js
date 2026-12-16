@@ -83,6 +83,7 @@ async function init(){if(!db){$("notificationsList").textContent="Sem ligação 
  notificationPreferences={...notificationPreferences,...(settings.data?.notification_preferences||{})};
  await loadNotificationPage(true);setupNotificationsRealtime();}
 $("loadMoreNotifications")?.addEventListener("click",()=>loadNotificationPage(false));
+document.querySelectorAll("[data-notification-filter]").forEach(button=>button.addEventListener("click",()=>{notificationFilter=button.dataset.notificationFilter==="unread"?"unread":"all";render();}));
 $("markAllRead").addEventListener("click",async()=>{
  if(!user)return;
  const button=$("markAllRead");
