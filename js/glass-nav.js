@@ -57,7 +57,6 @@
   ];
   const shortcuts = [
     ["monetizacao","monetizacao.html","crown","Monetização"],
-    ["premium","#","crown","Premium"],
     ["definicoes","definicoes.html","gear","Definições"],
     ["admin","admin.html","shield","Área de moderação"],
     ["regras","regras.html","shield","Regras da Comunidade"]
@@ -86,7 +85,7 @@
     document.body.style.width = "";
     window.scrollTo(0, homeScrollY);
   };
-  const link=p=>'<a class="row vh-item'+(p[0]==="premium"?" vh-coming-soon":"") +'" data-page-link="'+p[0]+'" data-tip="'+p[3]+'" href="'+p[1]+'" '+(p[0]==="premium"?'aria-disabled="true" tabindex="0" title="Em desenvolvimento" style="opacity:.45;filter:grayscale(1);cursor:default"':'')+'><span class="ic">'+svg(p[2])+'</span><span class="txt">'+p[3]+'</span>'+(p[0]==="notificacoes"?'<span class="vh-notification-count" id="vhNotificationCount" hidden aria-label="Notificações não lidas"></span>':'')+'</a>';
+  const link=p=>'<a class="row vh-item'+(p[0]==="monetizacao"?" vh-coming-soon":"") +'" data-page-link="'+p[0]+'" data-tip="'+p[3]+'" href="'+p[1]+'" '+(p[0]==="monetizacao"?'aria-disabled="true" tabindex="0" title="Em desenvolvimento" style="opacity:.45;filter:grayscale(1);cursor:default"':'')+'><span class="ic">'+svg(p[2])+'</span><span class="txt">'+p[3]+'</span>'+(p[0]==="notificacoes"?'<span class="vh-notification-count" id="vhNotificationCount" hidden aria-label="Notificações não lidas"></span>':'')+'</a>';
 
   bar.innerHTML=
     '<div class="vh-brand row"><span class="ic"><span class="vh-mark">V</span></span><span class="txt"><b>VibeHub</b><small>A tua comunidade</small></span></div>'+
@@ -282,7 +281,7 @@
   // Qualquer destino escolhido na navegação fecha primeiro o menu da página inicial.
   items.forEach(item=>{
     item.addEventListener("click",event=>{
-      if(item.dataset.pageLink==="premium"){event.preventDefault();event.stopPropagation();return;}
+      if(item.dataset.pageLink==="monetizacao"){event.preventDefault();event.stopPropagation();return;}
       closeHomeNav();
       if(item.dataset.pageLink==="mensagens"){
         event.preventDefault();
@@ -344,7 +343,7 @@
   searchBox.insertAdjacentElement("afterend",results);
 
   const pageFiles=["index.html","explorar.html","criar.html","mensagens.html","notificacoes.html","curtidas.html","perfil.html","monetizacao.html","definicoes.html","admin.html","premium.html","privacidade.html","termos.html","regras.html","redefinir-palavra-passe.html"];
-  const pageNames={"index.html":"Início","explorar.html":"Explorar","criar.html":"Criar","mensagens.html":"Mensagens","notificacoes.html":"Notificações","curtidas.html":"Publicações curtidas","perfil.html":"Perfil","monetizacao.html":"Monetização","#":"Premium","definicoes.html":"Definições","admin.html":"Área de moderação","premium.html":"Premium","privacidade.html":"Privacidade","termos.html":"Termos","regras.html":"Regras da Comunidade","redefinir-palavra-passe.html":"Redefinir palavra-passe"};
+  const pageNames={"index.html":"Início","explorar.html":"Explorar","criar.html":"Criar","mensagens.html":"Mensagens","notificacoes.html":"Notificações","curtidas.html":"Publicações curtidas","perfil.html":"Perfil","monetizacao.html":"Monetização","definicoes.html":"Definições","admin.html":"Área de moderação","premium.html":"Premium","privacidade.html":"Privacidade","termos.html":"Termos","regras.html":"Regras da Comunidade","redefinir-palavra-passe.html":"Redefinir palavra-passe"};
   const aliases={"administracao":["área de moderação","admin","moderação","painel de administração"],"administração":["área de moderação","admin","moderação"],"moderar":["área de moderação","moderação","admin"],"mensagem":["mensagens","chat"],"conversa":["mensagens","chat"],"pesquisa":["pesquisar","explorar"],"publicar":["criar","publicação"],"configuração":["definições","configurações"],"configuracao":["definições","configurações"],"conta":["perfil","definições"],"curtidas":["publicações curtidas","gostos","likes"],"gostos":["publicações curtidas","curtidas"]};
   const normalize=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt-PT").replace(/[^a-z0-9]+/g," ").trim();
   const editDistance=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 3;let prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur;}return prev[b.length];};
