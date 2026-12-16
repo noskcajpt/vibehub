@@ -170,7 +170,8 @@ function displayMessage(m,sharedPosts,sharedCreators){
  if(match){
   const post=sharedPosts.get(String(match[1]));
   const creator=post?sharedCreators.get(String(post.creator_id)):null;
-  return '<article class="bubble '+(mine?"me":"")+'">'+sharedPostCard(post,creator,m)+'<time title="'+esc(exactStamp(m.created_at))+'">'+esc(stamp(m.created_at))+'</time></article>';
+  const deliveryStatus=mine?(m.read_at?' · Lida':' · Enviada'):'';
+  return '<article class="bubble '+(mine?"me":"")+'">'+sharedPostCard(post,creator,m)+'<div class="message-footer"><time title="'+esc(exactStamp(m.created_at))+'">'+esc(stamp(m.created_at))+deliveryStatus+'</time></div></article>';
  }
  const body=mediaMarker?"":raw;
  let media="";
