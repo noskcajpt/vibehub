@@ -201,13 +201,13 @@ async function loadChat(){
  const {data,error}=await db.from("messages").select("*").or("and(sender_id.eq."+user.id+",receiver_id.eq."+selected.id+"),and(sender_id.eq."+selected.id+",receiver_id.eq."+user.id+")").order("created_at",{ascending:false}).limit(messageLimit);
  if(!isCurrent())return;
  if(error){$("chatMessages").innerHTML='<div class="chat-empty">Não foi possível abrir esta conversa. '+esc(error.message)+'</div>';return;}
- const incomingUnread=(data||[]).filter(m=>String(m.sender_id)===String(selected.id)&&String(m.receiver_id)===String(user.id)&&!m.read_at).map(m=>m.id);
+ const incomingUnread=(data||[]).filter(m=>String(m.sender_id)===String(selected.id)&&String(m.receiver_id)===String(user.id)&&!m.read_at);
  if(incomingUnread.length){
   const readAt=new Date().toISOString();
-  const marked=await db.from("messages").update({read_at:readAt}).in("id",incomingUnread).eq("receiver_id",user.id);
+  const marked=await db.from("messages").update({read_at:readAt}).eq("sender_id",selected.id).eq("receiver_id",user.id).is("read_at",null);
   if(!isCurrent())return;
   if(!marked.error){
-   (data||[]).forEach(m=>{if(incomingUnread.includes(m.id))m.read_at=readAt;});
+   (data||[]).forEach(m=>{if(String(m.sender_id)===String(selected.id)&&String(m.receiver_id)===String(user.id)&&!m.read_at)m.read_at=readAt;});
    await loadPeople({silent:true});
    if(!isCurrent())return;
   }else console.warn("Recibos de leitura:",marked.error.message);
