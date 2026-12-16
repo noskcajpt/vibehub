@@ -19,6 +19,7 @@ let stories = [];
 let storyPreviewObjectUrl = null;
 let storyAdvanceTimer = null;
 const deletingStoryIds = new Set();
+const likingStoryIds = new Set();
 let creators = [];
 let current = "all";
 let toastTimer = null;
@@ -3395,8 +3396,10 @@ function setupStoryViewerGestures(card){
 
 async function toggleStoryLike(storyId,button){
   if(!currentUser||!supabaseClient){openModal("login");return;}
-  const story=stories.find(item=>String(item.id)===String(storyId));
-  if(!story||button?.disabled)return;
+  const key=String(storyId);
+  const story=stories.find(item=>String(item.id)===key);
+  if(!story||button?.disabled||likingStoryIds.has(key))return;
+  likingStoryIds.add(key);
   if(button)button.disabled=true;
   try{
     if(story.likedByMe){
@@ -3417,6 +3420,8 @@ async function toggleStoryLike(storyId,button){
     console.error("Story like:",error);
     showToast("Não foi possível gostar deste Story.");
     if(button)button.disabled=false;
+  }finally{
+    likingStoryIds.delete(key);
   }
 }
 
