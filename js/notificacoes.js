@@ -153,9 +153,11 @@ async function toggleNotificationRead(id,nextRead,button){
 async function markNotificationRead(id){
  const item=items.find(n=>String(n.id)===String(id));
  if(!user||!item||item.is_read)return;
- const result=await db.from("notifications").update({is_read:true}).eq("id",id).eq("user_id",user.id);
- if(result.error){$("notificationsMessage").textContent="Não foi possível marcar como lida: "+result.error.message;return;}
- item.is_read=true;render();
+ const result=await db.from("notifications").update({is_read:true}).eq("id",id).eq("user_id",user.id).select("id").maybeSingle();
+ if(result.error||!result.data){$("notificationsMessage").textContent="Não foi possível confirmar a leitura da notificação."+(result.error?" "+result.error.message:"");return;}
+ items=items.map(n=>String(n.id)===String(id)?{...n,is_read:true}:n);
+ sortNotifications();
+ render();
 }
 function setupNotificationsRealtime(){
  if(!db||!user)return;
