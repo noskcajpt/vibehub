@@ -119,7 +119,7 @@ async function loadPeople(options={}){
  if(ids.size){
   const r=await db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").in("id",[...ids]);
   if(!isCurrent())return;
-  if(r.error){notice("Não foi possível carregar os perfis: "+r.error.message,true);people=[];}
+  if(r.error){console.warn("Falha ao carregar perfis das conversas:",r.error);errors.push(r.error);people=[];}
   else people=r.data||[];
  }else people=[];
  if(!isCurrent())return;
@@ -130,7 +130,11 @@ async function loadPeople(options={}){
   return name(a).localeCompare(name(b),"pt");
  });
  renderPeople();
- if(errors.length)notice("Algumas conversas ou pessoas não puderam ser carregadas. Verifica as permissões das tabelas follows e messages.",true);
+ if(errors.length&&!options.silent){
+  console.warn("Falha parcial ao carregar a caixa de mensagens:",errors);
+  $("peopleList").insertAdjacentHTML("beforeend",'<div class="chat-empty"><p>Não foi possível carregar todas as conversas.</p><button type="button" class="btn" data-retry-people>Tentar novamente</button></div>');
+  notice("Ocorreu um problema ao carregar as conversas. Podes tentar novamente.",true);
+ }
 }
 function safeAttachmentURL(value){
  try{
@@ -276,6 +280,12 @@ function updateScrollToBottomButton(){
  button.hidden=distance<180;
  button.textContent=newMessagesWhileAway?"↓ "+newMessagesWhileAway+" novas mensagens":"↓ Mensagens recentes";
 }
+$("peopleList").addEventListener("click",async e=>{
+ const retry=e.target.closest("[data-retry-people]");
+ if(!retry)return;
+ retry.disabled=true;retry.textContent="A tentar…";
+ await loadPeople();
+});
 $("chatMessages").addEventListener("scroll",updateScrollToBottomButton,{passive:true});
 $("scrollToLatestMessage")?.addEventListener("click",()=>{$("chatMessages").scrollTo({top:$("chatMessages").scrollHeight,behavior:"smooth"});});
 $("chatMessages").addEventListener("click",async e=>{
