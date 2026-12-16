@@ -20,11 +20,11 @@ function notificationEnabled(notification){
  const text=String(notification?.message||notification?.content||notification?.title||"").toLowerCase();
  const type=String(notification?.type||"").toLowerCase();
  let key="general";
- if(["message","messages","mensagem"].includes(type)||text.includes("mensag"))key="messages";
- else if(["follow","follows","follow_request"].includes(type)||text.includes("segui")||text.includes("follow"))key="follows";
- else if(["mention","mentions"].includes(type)||text.includes("mencion")||text.includes("@"))key="mentions";
- else if(["comment","comments"].includes(type)||text.includes("coment"))key="comments";
- else if(["like","likes"].includes(type)||text.includes("gosto")||text.includes("like")||text.includes("curti"))key="likes";
+ if(/message|mensag/.test(type)||text.includes("mensag"))key="messages";
+ else if(/follow|segui/.test(type)||text.includes("segui")||text.includes("follow"))key="follows";
+ else if(/mention|mencion/.test(type)||text.includes("mencion")||text.includes("@"))key="mentions";
+ else if(/comment|coment|reply/.test(type)||text.includes("coment")||text.includes("respondeu"))key="comments";
+ else if(/like|liked|reaction|gosto/.test(type)||text.includes("gosto")||text.includes("like")||text.includes("curti"))key="likes";
  return notificationPreferences[key]!==false;
 }
 function sortNotifications(){
