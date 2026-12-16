@@ -294,6 +294,22 @@ $("notificationsList").addEventListener("click",async event=>{
  }
 });
 $("notificationsRealtimeReconnect")?.addEventListener("click",()=>{if(user)setupNotificationsRealtime();});
+window.addEventListener("offline",()=>{
+ notificationReconnectInProgress=false;
+ const status=$("notificationsRealtimeStatus");
+ if(status){
+  status.textContent="Sem ligação à internet. As notificações carregadas continuam disponíveis.";
+  status.hidden=false;
+ }
+ const button=$("notificationsRealtimeReconnect");
+ if(button){button.disabled=false;button.hidden=false;}
+});
+window.addEventListener("online",()=>{
+ if(!user)return;
+ notificationReconnectInProgress=false;
+ setupNotificationsRealtime();
+});
+
 window.addEventListener("pagehide",()=>{if(notificationsChannel)db?.removeChannel(notificationsChannel);});
 init();
 })();
