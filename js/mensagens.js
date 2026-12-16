@@ -596,7 +596,13 @@ function setupRealtime(){
    if(selected&&String(selected.id)===otherId)await loadChat();
   })
   .subscribe(status=>{
-   if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Realtime das mensagens indisponível:",status);
+   if(status==="SUBSCRIBED"){
+    loadPeople({silent:true});
+    if(selected)loadChat();
+   }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
+    console.warn("Realtime das mensagens indisponível:",status);
+    notice("A atualização automática das mensagens está temporariamente indisponível. Podes continuar a atualizar a conversa manualmente.",true);
+   }
   });
 }
 window.addEventListener("pagehide",()=>{
