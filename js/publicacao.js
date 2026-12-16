@@ -9,7 +9,7 @@ function vhBadgeMarkup(value,avatar=false){
  return '<span class="vh-verification-badge vh-badge-'+badge+(avatar?' vh-verification-badge-avatar':'')+'" role="img" aria-label="'+label+'" title="'+label+'">✓</span>';
 }
 const initials=name=>String(name||"V").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"V";
-let user=null,post=null,creator=null,liked=false,likeCount=0,comments=[];
+let user=null,post=null,creator=null,liked=false,likeCount=0,comments=[],commentsLoadError=false;
 const postId=new URLSearchParams(location.search).get("id");
 const nameOf=p=>p?.display_name||p?.name||p?.username||"Criador";
 const avatarOf=p=>p?.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(nameOf(p)));
@@ -56,6 +56,7 @@ function render(){
  $("singleCommentForm")?.addEventListener("submit",addComment);
 }
 function commentsMarkup(){
+ if(commentsLoadError)return '<div class="vh-single-empty-comments">Não foi possível carregar os comentários. <button type="button" data-retry-comments>Tentar novamente</button></div>';
  if(!comments.length)return '<div class="vh-single-empty-comments">Ainda não há comentários. Sê o primeiro a comentar.</div>';
  const children=new Map();
  comments.forEach(item=>{const key=String(item.parent_id||"root");if(!children.has(key))children.set(key,[]);children.get(key).push(item);});
@@ -80,7 +81,8 @@ function cancelSingleReply(){
 
 async function loadComments(){
  const {data,error}=await db.from("comments").select("*").eq("post_id",postId).order("created_at",{ascending:true});
- if(error){comments=[];return;}
+ if(error){comments=[];commentsLoadError=true;console.warn("Comentários:",error);return;}
+ commentsLoadError=false;
  const rows=data||[];
  const ids=[...new Set(rows.map(c=>c.user_id).filter(Boolean))];
  let byId={};
@@ -144,6 +146,8 @@ async function load(){
 $("backButton").addEventListener("click",()=>{if(history.length>1)history.back();else location.href="perfil.html";});
 $("sharePost").addEventListener("click",()=>post&&sharePost());
 document.addEventListener("click",event=>{
+ const retry=event.target.closest("[data-retry-comments]");
+ if(retry){retry.disabled=true;retry.textContent="A carregar…";loadComments().then(render).catch(error=>{console.error("Repetir carregamento dos comentários:",error);commentsLoadError=true;render();});return;}
  const reply=event.target.closest("[data-reply]");
  if(reply){replyToSingleComment(reply.dataset.reply,reply.dataset.author||"utilizador");return;}
  const target=event.target.closest("[data-profile]");
