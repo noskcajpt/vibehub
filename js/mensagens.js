@@ -220,7 +220,7 @@ async function loadChat(){
  if(!isCurrent())return;
  if(error){$("chatMessages").innerHTML='<div class="chat-empty">Não foi possível abrir esta conversa. '+esc(error.message)+'</div>';return;}
  const incomingUnread=(data||[]).filter(m=>String(m.sender_id)===String(selected.id)&&String(m.receiver_id)===String(user.id)&&!m.read_at);
- if(incomingUnread.length){
+ if(incomingUnread.length&&!document.hidden){
   const readAt=new Date().toISOString();
   const marked=await db.from("messages").update({read_at:readAt}).eq("sender_id",selected.id).eq("receiver_id",user.id).is("read_at",null);
   if(!isCurrent())return;
@@ -490,6 +490,7 @@ function sendTypingPresence(){
 }
 document.addEventListener("visibilitychange",()=>{
  if(document.hidden)stopTypingPresence();
+ else if(selected)loadChat();
 });
 $("messageInput")?.addEventListener("blur",stopTypingPresence);
 $("messageInput")?.addEventListener("input",()=>{
