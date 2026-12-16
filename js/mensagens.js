@@ -63,6 +63,21 @@ async function loadPeople(options={}){
  ]);
  if(!isCurrent())return;
  const errors=[outgoing.error,incoming.error,chats.error,blocksOut.error].filter(Boolean);
+ const historicalParticipantIds=new Set();
+ let participantOffset=0,participantError=null;
+ while(true){
+  const page=await db.from("messages").select("sender_id,receiver_id").or("sender_id.eq."+user.id+",receiver_id.eq."+user.id).order("created_at",{ascending:false}).range(participantOffset,participantOffset+499);
+  if(!isCurrent())return;
+  if(page.error){participantError=page.error;break;}
+  const rows=page.data||[];
+  rows.forEach(m=>{
+   const other=String(m.sender_id)===String(user.id)?m.receiver_id:m.sender_id;
+   if(other&&String(other)!==String(user.id))historicalParticipantIds.add(String(other));
+  });
+  if(rows.length<500)break;
+  participantOffset+=500;
+ }
+ if(participantError)errors.push(participantError);
  lastMessageAt=new Map();lastMessagePreview=new Map();unreadMessageCount=new Map();
  (chats.data||[]).forEach(message=>{
   const mine=String(message.sender_id)===String(user.id);
@@ -94,7 +109,8 @@ async function loadPeople(options={}){
  const ids=new Set([
   ...(outgoing.data||[]).map(x=>x.following_id),
   ...(incoming.data||[]).map(x=>x.follower_id),
-  ...(chats.data||[]).map(x=>String(x.sender_id)===String(user.id)?x.receiver_id:x.sender_id)
+  ...(chats.data||[]).map(x=>String(x.sender_id)===String(user.id)?x.receiver_id:x.sender_id),
+  ...historicalParticipantIds
  ].filter(id=>id&&String(id)!==String(user.id)&&!blockedIds.has(String(id))).map(String));
  if(ids.size){
   const r=await db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").in("id",[...ids]);
