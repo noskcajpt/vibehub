@@ -34,14 +34,13 @@ function renderPeople(){
 }
 async function loadPeople(){
  $("peopleList").innerHTML='<div class="chat-empty">A carregar conversas…</div>';
- const [outgoing,incoming,chats,blocksOut,blocksIn]=await Promise.all([
+ const [outgoing,incoming,chats,blocksOut]=await Promise.all([
   db.from("follows").select("following_id").eq("follower_id",user.id).eq("status","accepted"),
   db.from("follows").select("follower_id").eq("following_id",user.id).eq("status","accepted"),
   db.from("messages").select("sender_id,receiver_id,created_at").or("sender_id.eq."+user.id+",receiver_id.eq."+user.id).order("created_at",{ascending:false}).limit(1000),
-  db.from("user_blocks").select("blocked_id").eq("blocker_id",user.id),
-  db.from("user_blocks").select("blocker_id").eq("blocked_id",user.id)
+  db.from("user_blocks").select("blocked_id").eq("blocker_id",user.id)
  ]);
- const errors=[outgoing.error,incoming.error,chats.error,blocksOut.error,blocksIn.error].filter(Boolean);
+ const errors=[outgoing.error,incoming.error,chats.error,blocksOut.error].filter(Boolean);
  lastMessageAt=new Map();
  (chats.data||[]).forEach(message=>{
   const otherId=String(message.sender_id)===String(user.id)?message.receiver_id:message.sender_id;
@@ -49,7 +48,7 @@ async function loadPeople(){
   const key=String(otherId),time=new Date(message.created_at||0).getTime()||0;
   if(time>(lastMessageAt.get(key)||0))lastMessageAt.set(key,time);
  });
- const blockedIds=new Set([...(blocksOut.data||[]).map(x=>String(x.blocked_id)),...(blocksIn.data||[]).map(x=>String(x.blocker_id))]);
+ const blockedIds=new Set((blocksOut.data||[]).map(x=>String(x.blocked_id)));
  const ids=new Set([
   ...(outgoing.data||[]).map(x=>x.following_id),
   ...(incoming.data||[]).map(x=>x.follower_id),
