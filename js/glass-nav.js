@@ -85,7 +85,8 @@
     document.body.style.width = "";
     window.scrollTo(0, homeScrollY);
   };
-  const link=p=>'<a class="row vh-item" data-page-link="'+p[0]+'" data-tip="'+p[3]+'" href="'+p[1]+'"><span class="ic">'+svg(p[2])+'</span><span class="txt">'+p[3]+'</span></a>';
+  const link=p=>'<a class="row vh-item" data-page-link="'+p[0]+'" data-tip="'+p[3]+'" href="'+p[1]+'"><span class="ic">'+svg(p[2])+'</span><span class="txt">'+p[3]+'</span>'+(p[0]==="notificacoes"?'<span class="vh-notification-count" id="vhNotificationCount" hidden aria-label="Notificações não lidas"></span>':'')+'</a>';
+
   bar.innerHTML=
     '<div class="vh-brand row"><span class="ic"><span class="vh-mark">V</span></span><span class="txt"><b>VibeHub</b><small>A tua comunidade</small></span></div>'+
     '<button class="vh-toggle" type="button" aria-label="Recolher menu" title="Recolher menu">‹</button>'+
@@ -95,6 +96,44 @@
     '<div class="vh-pill" aria-hidden="true"></div></nav></div>'+
 
     '<button class="row vh-logout" type="button" data-tip="Mudar de conta"><span class="ic">'+svg("logout")+'</span><span class="txt">Mudar de conta</span></button>';
+
+  // Contador de notificações não lidas, sincronizado em tempo real e respeitando preferências.
+  const notificationBadge=bar.querySelector("#vhNotificationCount");
+  if(notificationBadge&&window.vibeSupabase&&activeSession?.user){
+    const notificationDb=window.vibeSupabase;
+    const notificationUser=activeSession.user;
+    let notificationChannel=null;
+    let navNotificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
+    const navNotificationCategory=n=>{
+      const text=String(n?.message||n?.content||n?.title||"").toLowerCase();
+      const type=String(n?.type||"").toLowerCase();
+      if(type==="message"||text.includes("mensag"))return "messages";
+      if(type==="follow"||text.includes("segui")||text.includes("follow"))return "follows";
+      if(text.includes("mencion")||text.includes("@"))return "mentions";
+      if(text.includes("coment"))return "comments";
+      if(text.includes("gosto")||text.includes("like")||text.includes("curti"))return "likes";
+      return "general";
+    };
+    const navNotificationEnabled=n=>navNotificationPreferences[navNotificationCategory(n)]!==false;
+    const updateNotificationBadge=async()=>{
+      const result=await notificationDb.from("notifications").select("*").eq("user_id",notificationUser.id).eq("is_read",false).order("created_at",{ascending:false}).limit(200);
+      if(result.error)return;
+      const count=(result.data||[]).filter(navNotificationEnabled).length;
+      notificationBadge.hidden=count===0;
+      notificationBadge.textContent=count>99?"99+":String(count);
+      notificationBadge.title=count+" notificações não lidas";
+      notificationBadge.setAttribute("aria-label",count+" notificações não lidas");
+    };
+    (async()=>{
+      const settings=await notificationDb.from("account_settings").select("notification_preferences").eq("user_id",notificationUser.id).maybeSingle();
+      if(!settings.error)navNotificationPreferences={...navNotificationPreferences,...(settings.data?.notification_preferences||{})};
+      await updateNotificationBadge();
+      notificationChannel=notificationDb.channel("vh-nav-notifications-"+notificationUser.id)
+        .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"user_id=eq."+notificationUser.id},()=>updateNotificationBadge())
+        .subscribe();
+    })();
+    window.addEventListener("pagehide",()=>{if(notificationChannel)notificationDb.removeChannel(notificationChannel);},{once:true});
+  }
 
   // Na página inicial, remover por completo a seta antiga de recolher/expandir.
   bar.querySelector(".vh-toggle")?.remove();
