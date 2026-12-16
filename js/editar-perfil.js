@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 const db=window.vibeSupabase,$=id=>document.getElementById(id),msg=$("profileMessage");
-let user=null;
+let user=null,existingProfile=null;
 const say=(text,error=false)=>{msg.textContent=text;msg.style.color=error?"#ff8c97":"";};
 function bindImage(inputId,previewId,nameId,label){
  $(inputId).addEventListener("change",()=>{
@@ -45,12 +45,30 @@ $("profileForm").addEventListener("submit",async event=>{
   const website=$("websiteUrl").value.trim();
   if(website){const parsed=new URL(website);if(!["http:","https:"].includes(parsed.protocol))throw new Error("O link deve começar por https:// ou http://");}
   const payload={display_name:$("displayName").value.trim(),bio:$("bio").value.trim(),website_url:website||null};
-  const avatar=await uploadImage($("avatarFile").files?.[0],"avatar");
-  const cover=await uploadImage($("coverFile").files?.[0],"cover");
-  if(avatar)payload.avatar_url=avatar;
-  if(cover)payload.cover_url=cover;
-  const result=await db.from("profiles").update(payload).eq("id",user.id).select("id").single();
-  if(result.error)throw result.error;
+  const uploaded=[];
+  try{
+   const avatar=await uploadImage($("avatarFile").files?.[0],"avatar");
+   if(avatar){uploaded.push(avatar.path);payload.avatar_url=avatar.url;}
+   const cover=await uploadImage($("coverFile").files?.[0],"cover");
+   if(cover){uploaded.push(cover.path);payload.cover_url=cover.url;}
+   const result=await db.from("profiles").update(payload).eq("id",user.id).select("id").single();
+   if(result.error)throw result.error;
+  }catch(error){
+   if(uploaded.length){const cleanup=await db.storage.from("media").remove(uploaded);if(cleanup.error)console.warn("Não foi possível limpar os novos ficheiros após a falha:",cleanup.error.message);}
+   if(/row-level security|permission|not authorized/i.test(error.message||""))throw new Error("Não foi possível enviar a imagem. Confirma que tens a verificação em dois passos ativa.");
+   throw error;
+  }
+  const oldPaths=[existingProfile?.avatar_url,existingProfile?.cover_url].filter(Boolean).map(url=>{
+   try{
+    const pathname=new URL(url).pathname;
+    const marker="/storage/v1/object/public/media/";
+    const index=pathname.indexOf(marker);
+    if(index<0)return null;
+    const objectPath=decodeURIComponent(pathname.slice(index+marker.length));
+    return objectPath.startsWith(user.id+"/")?objectPath:null;
+   }catch(_){return null;}
+  }).filter(Boolean).filter(path=>!uploaded.includes(path));
+  if(oldPaths.length){const cleanup=await db.storage.from("media").remove([...new Set(oldPaths)]);if(cleanup.error)console.warn("Perfil atualizado, mas não foi possível limpar imagens antigas:",cleanup.error.message);}
   window.dispatchEvent(new Event("vh:profile-updated"));
   say("Perfil atualizado.");
   location.href="perfil.html?id="+encodeURIComponent(user.id);
