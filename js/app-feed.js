@@ -1303,7 +1303,7 @@ function createPostHTML(mode=null){
             <span class="create-upload-icon">＋</span><span>Adicionar foto ou vídeo</span>
           </label>
           <input id="postMediaFile" type="file" accept="image/*,video/*" hidden onchange="showSelectedMedia(this)">
-          <button class="btn create-submit vh-post-paused" type="button" style="background:#555!important;border-color:#555!important;color:#aaa!important;opacity:.75;cursor:pointer" onclick="showToast(\'Estamos a trabalhar nisso.\')">Post</button>
+          <button class="btn create-submit vh-post-paused" type="button" style="background:#555!important;border-color:#555!important;color:#aaa!important;opacity:.75;cursor:pointer" onclick="showToast('Estamos a trabalhar nisso.')">Post</button>
         </div>
         <div id="postMediaPreview" class="vh-media-ready" hidden></div><div id="postMediaName" class="create-file-name" aria-live="polite"></div>
         <div id="postMsg" class="msg" role="status"></div>
