@@ -646,7 +646,7 @@ function renderPost(post){
   const age=createdAt && !Number.isNaN(createdAt.getTime()) ? Math.max(0,Date.now()-createdAt.getTime()) : 0;
   const timeLabel=!createdAt || Number.isNaN(createdAt.getTime()) ? "" : age<60000 ? "agora" : age<3600000 ? Math.floor(age/60000)+" min" : age<86400000 ? Math.floor(age/3600000)+" h" : Math.floor(age/86400000)+" d";
   const isOwnPost=!!currentUser&&String(post.creator_id)===String(currentUser.id);
-  const creatorHead=`<div class="post-head creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')"><div class="avatar">${avatar}${vhBadgeMarkup(post.verification_badge,true)}</div><div class="creator-meta"><div class="creator-name">${esc(post.creatorName||"Criador")}${vhBadgeMarkup(post.verification_badge)}</div><div class="creator-handle">${esc(post.creatorUsername?"@"+post.creatorUsername.replace(/^@/,""):"")}${timeLabel ? " · "+timeLabel : ""}</div></div></div>${isOwnPost?'<button class="manage-dots post-owner-dots" type="button" onclick="event.stopPropagation();toggleManageMenu(this);return false;" aria-label="Opções da publicação" title="Opções">⋯</button><div class="manage-menu post-owner-menu"><button type="button" onclick="event.stopPropagation();editPost(\''+esc(post.id)+'\')">Editar</button><button type="button" class="danger" onclick="event.stopPropagation();deletePost(\''+esc(post.id)+'\')">Eliminar</button></div>':''}`;
+  const creatorHead=`<div class="post-head creator-click" onclick="event.stopPropagation();openCreator('${esc(post.creator_id||"")}')"><div class="avatar">${avatar}${vhBadgeMarkup(post.verification_badge,true)}</div><div class="creator-meta"><div class="creator-name">${esc(post.creatorName||"Criador")}${vhBadgeMarkup(post.verification_badge)}</div><div class="creator-handle">${esc(post.creatorUsername?"@"+post.creatorUsername.replace(/^@/,""):"")}${timeLabel ? " · "+timeLabel : ""}</div></div></div>${isOwnPost?'<button class="manage-dots post-owner-dots" type="button" onclick="event.stopPropagation();toggleManageMenu(this);return false;" aria-label="Opções da publicação" title="Opções">⋯</button><div class="manage-menu post-owner-menu"><button type="button" onclick="event.stopPropagation();editPost(\''+esc(post.id)+'\')">Editar</button><button type="button" class="danger" onclick="event.stopPropagation();deletePost(\''+esc(post.id)+'\',this)">Eliminar</button></div>':''}`;
   let media="";
   const titleOverlay = post.title ? `<div class="post-title-overlay">${linkifyPostText(post.title)}</div>` : "";
 
@@ -1961,17 +1961,23 @@ async function savePostEdit(event,postId){
   }
 }
 
-async function deletePost(postId){
+async function deletePost(postId,button){
   const post=posts.find(p=>String(p.id)===String(postId));
-  if(!post||!currentUser||String(post.creator_id)!==String(currentUser.id))return;
+  if(!post||!currentUser||String(post.creator_id)!==String(currentUser.id)||button?.disabled)return;
   if(!confirm("Tens a certeza que queres eliminar esta publicação? Esta ação não pode ser desfeita."))return;
+  const originalText=button?.textContent||"Eliminar";
+  if(button){button.disabled=true;button.textContent="A eliminar…";}
   try{
     const {error}=await supabaseClient.from("posts").delete().eq("id",postId).eq("creator_id",currentUser.id);
     if(error)throw error;
     posts=posts.filter(p=>String(p.id)!==String(postId));
     renderManagePosts();render();
     showToast("Publicação eliminada.");
-  }catch(e){showToast(e.message||"Não foi possível eliminar a publicação.");}
+  }catch(e){
+    console.error("Eliminar publicação:",e);
+    showToast(e.message||"Não foi possível eliminar a publicação.");
+    if(button){button.disabled=false;button.textContent=originalText;}
+  }
 }
 
 function openCreatePost(mode=null){
