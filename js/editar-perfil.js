@@ -30,6 +30,7 @@ async function init(){
   if(!user){say("Inicia sessão para editar o perfil.",true);$("profileForm").hidden=true;return;}
   const {data,error}=await db.from("profiles").select("id,display_name,name,bio,avatar_url,cover_url,website_url").eq("id",user.id).maybeSingle();
   if(error||!data)throw error||new Error("Não foi possível carregar o perfil.");
+  existingProfile=data;
   $("displayName").value=data.display_name||data.name||"";
   $("bio").value=data.bio||"";
   $("websiteUrl").value=data.website_url||"";
