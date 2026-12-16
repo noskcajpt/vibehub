@@ -606,6 +606,7 @@ function setupRealtime(){
   });
 }
 window.addEventListener("pagehide",()=>{
+ saveDraft();
  clearAttachmentPreview();
  if(typingTimer){clearTimeout(typingTimer);typingTimer=null;}
  if(db&&typingChannel){db.removeChannel(typingChannel);typingChannel=null;typingTarget=null;}
