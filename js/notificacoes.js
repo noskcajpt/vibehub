@@ -47,8 +47,8 @@ function render(){
  const visibleItems=notificationFilter==="unread"?items.filter(n=>!n.is_read):notificationFilter==="read"?items.filter(n=>n.is_read):items;
  const moreButton=$("loadMoreNotifications");
  if(moreButton){moreButton.hidden=!hasMoreNotifications;moreButton.disabled=loadingMoreNotifications;moreButton.textContent=loadingMoreNotifications?"A carregar…":"Carregar mais";}
- $("markAllRead").hidden=!unread;
- $("markAllRead").disabled=!unread;
+ $("markAllRead").hidden=!user;
+ $("markAllRead").disabled=!user;
  if(notificationLoadError&&!visibleItems.length){
   $("notificationsList").innerHTML='<div class="notifications-empty"><strong>Não foi possível carregar as notificações.</strong><button type="button" class="notifications-read-all" data-retry-notifications>Tentar novamente</button></div>';
   return;
