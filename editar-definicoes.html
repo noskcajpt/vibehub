@@ -48,7 +48,7 @@
   <div id="mfaDisable" class="vh-mfa-disable" hidden><button id="mfaDisableBtn" class="btn danger" type="button">Desativar verificação em dois passos</button></div>
   <p id="mfaMessage" class="notice vh-mfa-message" role="status" aria-live="polite"></p>
 </section>
-<section class="panel"><h2>Eliminar conta</h2><p class="notice">Esta ação é permanente. Remove a conta e os dados associados na base de dados. Os ficheiros físicos guardados no Storage podem precisar de uma limpeza separada.</p><form id="deleteAccountForm" class="form-grid" hidden style="display:none!important"><label for="deleteConfirm">Escreve ELIMINAR para confirmar</label><input id="deleteConfirm" class="field" autocomplete="off" required><button class="btn danger" type="submit">Eliminar definitivamente a minha conta</button><p id="deleteMessage" class="notice" role="status"></p></form></section>
+<section class="panel"><h2>Eliminar conta</h2><p class="notice">Esta ação é permanente. A eliminação tenta remover primeiro os ficheiros associados à tua conta e só depois elimina a conta. É necessária verificação em dois passos.</p><form id="deleteAccountForm" class="form-grid" hidden style="display:none!important"><label for="deleteConfirm">Escreve ELIMINAR para confirmar</label><input id="deleteConfirm" class="field" autocomplete="off" required><button class="btn danger" type="submit">Eliminar definitivamente a minha conta</button><p id="deleteMessage" class="notice" role="status"></p></form></section>
 </main></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase.js"></script><script src="js/navigation.js"></script>
