@@ -2080,6 +2080,9 @@ async function uploadPremiumPreview(file,previewPath){
 
 async function createPost(event){
   event.preventDefault();
+  const form=event.currentTarget;
+  const submitButton=form?.querySelector('button[type="submit"]');
+  if(submitButton?.disabled)return;
   const msg=document.getElementById("postMsg");
   if(!supabaseClient||!currentUser){msg.textContent="Entra na tua conta primeiro.";msg.className="msg error";return;}
 
@@ -2096,8 +2099,8 @@ async function createPost(event){
   if(file&&!allowedPostTypes.includes(file.type)){
     msg.textContent="Formato não suportado. Usa JPG, PNG, WEBP, GIF, MP4, MOV ou WEBM.";msg.className="msg error";return;
   }
-  if(file&&file.size>500*1024*1024){
-    msg.textContent="O ficheiro deve ter no máximo 500 MB.";msg.className="msg error";return;
+  if(file&&file.size>50*1024*1024){
+    msg.textContent="O ficheiro deve ter no máximo 50 MB.";msg.className="msg error";return;
   }
   if(access_type==="premium"&&!file){
     msg.textContent="As publicações Premium precisam de uma foto ou vídeo.";msg.className="msg error";return;
@@ -2107,6 +2110,8 @@ async function createPost(event){
   }
 
   let uploadedBucket=null,uploadedPath=null,previewPath=null;
+  const originalButtonText=submitButton?.textContent||"";
+  if(submitButton){submitButton.disabled=true;submitButton.textContent="A publicar…";}
   try{
     let media_url=null,preview_url=null,media_type=null;
 
@@ -2168,6 +2173,8 @@ async function createPost(event){
     if(previewPath)await supabaseClient.storage.from("media").remove([previewPath]).catch(()=>{});
     msg.textContent=error.message||"Erro ao publicar.";
     msg.className="msg error";
+  }finally{
+    if(submitButton){submitButton.disabled=false;submitButton.textContent=originalButtonText;}
   }
 }
 
