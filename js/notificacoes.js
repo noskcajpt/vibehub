@@ -178,6 +178,7 @@ async function markNotificationRead(id){
  }finally{
   pendingNotificationReads.delete(key);
   render();
+  if(notificationRealtimeSyncPending&&!pendingNotificationReads.size&&!pendingFollowRequests.size&&!notificationBulkUpdating&&!loadingMoreNotifications)refreshNotificationsAfterReconnect();
  }
 }
 async function refreshNotificationsAfterReconnect(){
