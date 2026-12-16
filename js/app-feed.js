@@ -2457,22 +2457,25 @@ async function openNotifications(){
         await carregarNotificacoes();
       });
     }
-    list.addEventListener("click",async event=>{
-      const accept=event.target.closest("[data-modal-follow-accept]"),reject=event.target.closest("[data-modal-follow-reject]");
-      if(!accept&&!reject)return;
-      const button=accept||reject,actor=button.dataset.modalFollowAccept||button.dataset.modalFollowReject,noticeId=button.dataset.modalNotification;
-      button.disabled=true;
-      try{
-        const result=accept
-          ?await supabaseClient.from("follows").update({status:"accepted"}).eq("follower_id",actor).eq("following_id",currentUser.id).eq("status","pending")
-          :await supabaseClient.from("follows").delete().eq("follower_id",actor).eq("following_id",currentUser.id).eq("status","pending");
-        if(result.error)throw result.error;
-        await supabaseClient.from("notifications").update({is_read:true}).eq("id",noticeId).eq("user_id",currentUser.id);
-        list.querySelector('[data-modal-notification-card="'+CSS.escape(noticeId)+'"]')?.remove();
-        showToast(accept?"Pedido aceite.":"Pedido recusado.");
-        await carregarNotificacoes();
-      }catch(error){button.disabled=false;showToast(error.message||"Não foi possível atualizar o pedido.");}
-    });
+    if(!list.dataset.followActionHandler){
+      list.dataset.followActionHandler="1";
+      list.addEventListener("click",async event=>{
+        const accept=event.target.closest("[data-modal-follow-accept]"),reject=event.target.closest("[data-modal-follow-reject]");
+        if(!accept&&!reject)return;
+        const button=accept||reject,actor=button.dataset.modalFollowAccept||button.dataset.modalFollowReject,noticeId=button.dataset.modalNotification;
+        button.disabled=true;
+        try{
+          const result=accept
+            ?await supabaseClient.from("follows").update({status:"accepted"}).eq("follower_id",actor).eq("following_id",currentUser.id).eq("status","pending")
+            :await supabaseClient.from("follows").delete().eq("follower_id",actor).eq("following_id",currentUser.id).eq("status","pending");
+          if(result.error)throw result.error;
+          await supabaseClient.from("notifications").update({is_read:true}).eq("id",noticeId).eq("user_id",currentUser.id);
+          list.querySelector('[data-modal-notification-card="'+CSS.escape(noticeId)+'"]')?.remove();
+          showToast(accept?"Pedido aceite.":"Pedido recusado.");
+          await carregarNotificacoes();
+        }catch(error){button.disabled=false;showToast(error.message||"Não foi possível atualizar o pedido.");}
+      });
+    }
 
     const dot=document.getElementById("notificationCount");
     await carregarNotificacoes();
