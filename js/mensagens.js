@@ -167,11 +167,12 @@ function displayMessage(m,sharedPosts,sharedCreators){
  const raw=String(m.content||"");
  const match=raw.match(/^__VIBEHUB_POST__(.+)$/);
  const mediaMarker=/^__VIBEHUB_MEDIA__/.test(raw);
+ const accessibleMeta="Mensagem de "+(mine?"ti":name(selected))+(exactStamp(m.created_at)?", "+exactStamp(m.created_at):"")+(mine?(m.read_at?", lida":", enviada"):"");
  if(match){
   const post=sharedPosts.get(String(match[1]));
   const creator=post?sharedCreators.get(String(post.creator_id)):null;
   const deliveryStatus=mine?(m.read_at?' · Lida':' · Enviada'):'';
-  return '<article class="bubble '+(mine?"me":"")+'">'+sharedPostCard(post,creator,m)+'<div class="message-footer"><time title="'+esc(exactStamp(m.created_at))+'">'+esc(stamp(m.created_at))+deliveryStatus+'</time></div></article>';
+  return '<article class="bubble '+(mine?"me":"")+'" aria-label="'+esc(accessibleMeta)+'">'+sharedPostCard(post,creator,m)+'<div class="message-footer"><time title="'+esc(exactStamp(m.created_at))+'">'+esc(stamp(m.created_at))+deliveryStatus+'</time></div></article>';
  }
  const body=mediaMarker?"":raw;
  let media="";
@@ -182,7 +183,7 @@ function displayMessage(m,sharedPosts,sharedCreators){
   else media='<span class="muted">Anexo indisponível.</span>';
  }
  const deliveryStatus=mine?(m.read_at?' · Lida':' · Enviada'):'';
- return '<article class="bubble '+(mine?"me":"")+'">'+(body?'<div class="message-text">'+linkifyText(body)+'</div>':"")+(media?'<div class="message-attachment">'+media+'</div>':"")+'<div class="message-footer"><time title="'+esc(exactStamp(m.created_at))+'">'+esc(stamp(m.created_at))+deliveryStatus+'</time>'+(body?'<button type="button" class="message-copy" data-copy-message="'+esc(body)+'" aria-label="Copiar mensagem">Copiar</button>':'')+'</div></article>';
+ return '<article class="bubble '+(mine?"me":"")+'" aria-label="'+esc(accessibleMeta)+'">'+(body?'<div class="message-text">'+linkifyText(body)+'</div>':"")+(media?'<div class="message-attachment">'+media+'</div>':"")+'<div class="message-footer"><time title="'+esc(exactStamp(m.created_at))+'">'+esc(stamp(m.created_at))+deliveryStatus+'</time>'+(body?'<button type="button" class="message-copy" data-copy-message="'+esc(body)+'" aria-label="Copiar mensagem">Copiar</button>':'')+'</div></article>';
 }
 function renderMessagesWithDates(messages,sharedPosts,sharedCreators){
  let previousDay="";
