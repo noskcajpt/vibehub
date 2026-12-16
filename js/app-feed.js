@@ -3220,7 +3220,7 @@ function previewStoryFile(input){
 
 async function createStory(event){
   event.preventDefault();
-  const form=event.currentTarget;if(form.dataset.submitting==="true")return;form.dataset.submitting="true";
+  const form=event.currentTarget;if(form.dataset.submitting==="true")return;
   const msg=document.getElementById("storyMsg");
   const file=document.getElementById("storyMediaFile")?.files?.[0];
   const caption=document.getElementById("storyCaption")?.value.trim()||"";
@@ -3233,6 +3233,7 @@ async function createStory(event){
   if(file.size>500*1024*1024){
     if(msg){msg.textContent="O ficheiro deve ter no máximo 500 MB.";msg.className="msg error";}return;
   }
+  form.dataset.submitting="true";
   const submit=form.querySelector("button[type='submit']");
   const originalLabel=submit?.textContent||"Publicar Story";
   if(submit){submit.disabled=true;submit.textContent="A publicar…";}
