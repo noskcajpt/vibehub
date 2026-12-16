@@ -459,7 +459,6 @@ async function setupTyping(){
    const otherTyping=peerEntries.some(([,values])=>values.some(v=>v.typing===true));
    const presence=$("chatHeader")?.querySelector(".chat-presence");
    if(presence)presence.textContent=otherTyping?"A escrever…":peerEntries.length?"Online":"Offline";
-   notice(otherTyping?name(selected)+" está a escrever…":"");
   })
   .subscribe(async status=>{
    if(status==="SUBSCRIBED"&&typingChannel){
