@@ -20,11 +20,11 @@ function notificationEnabled(notification){
  const text=String(notification?.message||notification?.content||notification?.title||"").toLowerCase();
  const type=String(notification?.type||"").toLowerCase();
  let key="general";
- if(type==="message"||text.includes("mensag"))key="messages";
- else if(type==="follow"||text.includes("segui")||text.includes("follow"))key="follows";
- else if(text.includes("mencion")||text.includes("@"))key="mentions";
- else if(text.includes("coment"))key="comments";
- else if(text.includes("gosto")||text.includes("like")||text.includes("curti"))key="likes";
+ if(["message","messages","mensagem"].includes(type)||text.includes("mensag"))key="messages";
+ else if(["follow","follows","follow_request"].includes(type)||text.includes("segui")||text.includes("follow"))key="follows";
+ else if(["mention","mentions"].includes(type)||text.includes("mencion")||text.includes("@"))key="mentions";
+ else if(["comment","comments"].includes(type)||text.includes("coment"))key="comments";
+ else if(["like","likes"].includes(type)||text.includes("gosto")||text.includes("like")||text.includes("curti"))key="likes";
  return notificationPreferences[key]!==false;
 }
 function sortNotifications(){
