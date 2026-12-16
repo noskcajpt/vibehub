@@ -254,7 +254,12 @@ async function loadChat(){
   const sharedResult=await db.from("posts").select("id,creator_id,title,description,media_url,preview_url,media_type,access_type").in("id",sharedIds);
   if(!sharedResult.error){
    for(const post of (sharedResult.data||[])){
-    if(String(post.media_url||"").startsWith("private:")){
+    const premium=post.access_type==="premium"||post.access_type==="exclusive";
+    if(premium&&String(post.preview_url||"").startsWith("private:")){
+     const signedPreview=await db.storage.from("private-media").createSignedUrl(String(post.preview_url).slice(8),300);
+     post.preview_url=!signedPreview.error?signedPreview.data?.signedUrl||null:null;
+     if(!post.preview_url)post.preview_unavailable=true;
+    }else if(!premium&&String(post.media_url||"").startsWith("private:")){
      const signed=await db.storage.from("private-media").createSignedUrl(String(post.media_url).slice(8),300);
      post.media_url=!signed.error?signed.data?.signedUrl||null:null;
      if(!post.media_url)post.media_unavailable=true;
