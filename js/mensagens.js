@@ -45,6 +45,8 @@ function renderPeople(){
   const matchesSearch=[name(p),p.username||"",preview].some(value=>String(value).toLocaleLowerCase("pt").includes(query));
   return matchesSearch&&(!unreadOnly||(unreadMessageCount.get(id)||0)>0);
  });
+ const searchStatus=$("conversationSearchStatus");
+ if(searchStatus)searchStatus.textContent=query||unreadOnly?(filtered.length===1?"1 conversa encontrada.":filtered.length+" conversas encontradas."):"";
  box.innerHTML=filtered.length?filtered.map(p=>{
   const id=String(p.id),preview=lastMessagePreview.get(id),unread=unreadMessageCount.get(id)||0;
   const subtitle=preview?.text||(p.username?"@"+String(p.username).replace(/^@/,""):"Abrir conversa");
