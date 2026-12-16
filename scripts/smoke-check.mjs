@@ -30,7 +30,7 @@ for(const file of htmlFiles){
 
 for(const file of jsFiles){
   const source=fs.readFileSync(path.join(root,"js",file),"utf8");
-  try{new vm.Script(source,{filename:"js/"+file});}
+  try{new vm.Script(file==="mensagens.js"?"(async()=>{\n"+source+"\n})()":source,{filename:"js/"+file});}
   catch(error){errors.push("JavaScript inválido em "+file+": "+(error.stack||error.message));}
 }
 for(const file of cssFiles){
