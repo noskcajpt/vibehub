@@ -48,10 +48,10 @@ function renderPeople(){
   return '<button type="button" class="person-row '+(selected?.id===p.id?"active":"")+'" data-person="'+esc(id)+'"><span class="avatar">'+avatar(p)+vhBadgeMarkup(p.verification_badge,true)+'</span><span class="person-meta"><strong>'+esc(name(p))+vhBadgeMarkup(p.verification_badge)+'</strong><small title="'+esc(subtitle)+'">'+esc(subtitle)+'</small></span>'+unreadBadge+'</button>';
  }).join(""):(people.length?(unreadOnly&&!filtered.length?'<div class="chat-empty">Não tens conversas por ler.</div>':'<div class="chat-empty">Não foram encontradas conversas.</div>'):'<div class="chat-empty">Ainda não tens pessoas para mostrar. Segue alguém na página Explorar.</div>');
 }
-async function loadPeople(){
+async function loadPeople(options={}){
  const requestVersion=++peopleLoadVersion;
  const isCurrent=()=>requestVersion===peopleLoadVersion;
- $("peopleList").innerHTML='<div class="chat-empty">A carregar conversas…</div>';
+ if(!options.silent)$("peopleList").innerHTML='<div class="chat-empty">A carregar conversas…</div>';
  const [outgoing,incoming,chats,blocksOut]=await Promise.all([
   db.from("follows").select("following_id").eq("follower_id",user.id).eq("status","accepted"),
   db.from("follows").select("follower_id").eq("following_id",user.id).eq("status","accepted"),
@@ -392,7 +392,7 @@ function setupRealtime(){
    const row=payload.new||{};
    if(String(row.sender_id)!==userId&&String(row.receiver_id)!==userId)return;
    const otherId=String(row.sender_id)===userId?String(row.receiver_id):String(row.sender_id);
-   await loadPeople();
+   await loadPeople({silent:true});
    if(selected&&String(selected.id)===otherId)await loadChat();
   })
   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"messages"},async(payload)=>{
