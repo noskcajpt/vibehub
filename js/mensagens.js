@@ -179,8 +179,9 @@ function displayMessage(m,sharedPosts,sharedCreators){
  let media="";
  if(m.media_url){
   const url=safeAttachmentURL(m.media_url);
-  if(url&&m.media_type==="video")media='<video controls playsinline preload="metadata" src="'+esc(url)+'"></video>';
-  else if(url&&m.media_type==="image")media='<a href="'+esc(url)+'" target="_blank" rel="noopener"><img src="'+esc(url)+'" alt="Imagem anexada" loading="lazy"></a>';
+  const senderLabel=mine?"ti":name(selected);
+  if(url&&m.media_type==="video")media='<video controls playsinline preload="metadata" aria-label="Vídeo enviado por '+esc(senderLabel)+'" src="'+esc(url)+'"></video>';
+  else if(url&&m.media_type==="image")media='<a href="'+esc(url)+'" target="_blank" rel="noopener" aria-label="Abrir fotografia enviada por '+esc(senderLabel)+' num novo separador"><img src="'+esc(url)+'" alt="Fotografia enviada por '+esc(senderLabel)+'" loading="lazy"></a>';
   else media='<span class="muted">Anexo indisponível.</span>';
  }
  const deliveryStatus=mine?(m.read_at?' · Lida':' · Enviada'):'';
