@@ -2411,7 +2411,7 @@ html body #modal.show #modalCard{
 
 
 /* Ecrã inicial leve: prepara a aplicação sem bloquear indefinidamente */
-.vh-boot-track span{width:65%}}
+.vh-boot-track span{width:65%}
 
 /* Só mostrar o ecrã de carregamento ao restaurar uma sessão já iniciada */
 .vh-boot-screen{opacity:0;visibility:hidden;pointer-events:none}
