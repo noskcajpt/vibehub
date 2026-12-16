@@ -88,6 +88,7 @@ function render(stats){
 }
 async function toggleFollow(){
  const button=$("profileFollowBtn");if(!button||!user||!profile)return;button.disabled=true;
+ const wasFollowing=following;
  try{
   if(following||followPending){
    const r=await db.from("follows").delete().eq("follower_id",user.id).eq("following_id",profile.id);
@@ -100,9 +101,11 @@ async function toggleFollow(){
    following=check.data?.status==="accepted";followPending=check.data?.status==="pending";
   }
   button.textContent=following?"A seguir":followPending?"Pedido enviado":"Seguir";
-  const count=$("profileContent").querySelector(".vh-profile-stats div:first-child strong");
-  if(count&&following)count.textContent=String(Number(count.textContent)+1);
-  if(count&&!following&&!followPending)count.textContent=String(Math.max(0,Number(count.textContent)-1));
+  const count=$("profileContent").querySelector('.vh-profile-stats a[href*="type=followers"] strong');
+  if(count&&wasFollowing!==following){
+   const delta=following?1:-1;
+   count.textContent=String(Math.max(0,Number(count.textContent)+delta));
+  }
  }catch(error){
   button.textContent="Tentar novamente";console.warn("Seguir perfil:",error.message);
  }finally{button.disabled=false;}
