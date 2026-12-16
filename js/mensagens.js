@@ -141,6 +141,22 @@ function displayMessage(m,sharedPosts,sharedCreators){
  }
  return '<article class="bubble '+(mine?"me":"")+'">'+(body?'<div class="message-text">'+linkifyText(body)+'</div>':"")+(media?'<div class="message-attachment">'+media+'</div>':"")+'<time>'+esc(stamp(m.created_at))+(mine&&m.read_at?' · Lida':'')+'</time></article>';
 }
+function renderMessagesWithDates(messages,sharedPosts,sharedCreators){
+ let previousDay="";
+ return messages.map(message=>{
+  const date=new Date(message.created_at);
+  const dayKey=Number.isNaN(date.getTime())?"":date.getFullYear()+"-"+date.getMonth()+"-"+date.getDate();
+  let separator="";
+  if(dayKey&&dayKey!==previousDay){
+   const today=new Date(),yesterday=new Date(today);
+   yesterday.setDate(today.getDate()-1);
+   const label=date.toDateString()===today.toDateString()?"Hoje":date.toDateString()===yesterday.toDateString()?"Ontem":date.toLocaleDateString("pt-PT",{day:"numeric",month:"long",year:date.getFullYear()===today.getFullYear()?undefined:"numeric"});
+   separator='<div class="chat-date-separator"><span>'+esc(label)+'</span></div>';
+   previousDay=dayKey;
+  }
+  return separator+displayMessage(message,sharedPosts,sharedCreators);
+ }).join("");
+}
 async function loadChat(){
  if(!selected)return;
  const requestVersion=++chatLoadVersion;
@@ -191,7 +207,7 @@ async function loadChat(){
  for(const message of orderedData){if(String(message.media_url||"").startsWith("private:")){const path=message.media_url.slice(8);const signed=await db.storage.from("private-messages").createSignedUrl(path,3600);message.media_url=signed.data?.signedUrl||null;}}
  if(!isCurrent())return;
  const olderButton=orderedData.length===messageLimit?'<div class="chat-load-older"><button type="button" class="btn" data-load-older>Carregar mensagens anteriores</button></div>':"";
- $("chatMessages").innerHTML=(olderButton)+(orderedData.length?orderedData.map(message=>displayMessage(message,sharedPosts,sharedCreators)).join(""):'<div class="chat-empty">Ainda não há mensagens. Envia a primeira!</div>');
+ $("chatMessages").innerHTML=(olderButton)+(orderedData.length?renderMessagesWithDates(orderedData,sharedPosts,sharedCreators):'<div class="chat-empty">Ainda não há mensagens. Envia a primeira!</div>');
  if(keepPosition)$("chatMessages").scrollTop=Math.max(0,$("chatMessages").scrollHeight-previousHeight+previousTop);
  else $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
 }
