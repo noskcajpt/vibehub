@@ -76,7 +76,7 @@ function render(){
   '</article>';
  }).join("");
  if(notificationLoadError){
-  $("notificationsList").innerHTML+='<div class="notifications-empty"><span>Não foi possível carregar mais notificações.</span><button type="button" class="notifications-read-all" data-retry-notifications>Tentar novamente</button></div>';
+  $("notificationsList").innerHTML+='<div class="notifications-empty"><span>Não foi possível carregar mais notificações.</span><button type="button" class="notifications-read-all" data-retry-notifications data-retry-pagination="true">Tentar novamente</button></div>';
  }
 }
 async function loadNotificationPage(initial=false){
@@ -182,7 +182,18 @@ function setupNotificationsRealtime(){
 }
 $("notificationsList").addEventListener("click",async event=>{
  const retry=event.target.closest("[data-retry-notifications]");
- if(retry){notificationRequestVersion++;notificationLoadError=false;notificationCursor=null;hasMoreNotifications=false;items=[];loadNotificationPage(true);return;}
+ if(retry){
+  notificationRequestVersion++;
+  notificationLoadError=false;
+  $("notificationsMessage").textContent="";
+  if(retry.dataset.retryPagination==="true"){
+   loadNotificationPage(false);
+  }else{
+   notificationCursor=null;hasMoreNotifications=false;items=[];
+   loadNotificationPage(true);
+  }
+  return;
+ }
  const toggle=event.target.closest("[data-toggle-read]");
  if(toggle){event.preventDefault();event.stopPropagation();await toggleNotificationRead(toggle.dataset.toggleRead,toggle.dataset.nextRead==="true",toggle);return;}
  const card=event.target.closest("[data-notification-id]");
