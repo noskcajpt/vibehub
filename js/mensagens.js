@@ -361,7 +361,18 @@ $("chatMessages").addEventListener("click",async e=>{
   older.disabled=true;
   messageLimit+=100;
   preserveChatScroll=true;
-  try{await loadChat();const announcement=$("messageAnnouncement");if(announcement)announcement.textContent="Mensagens anteriores carregadas.";}finally{loadingOlder=false;}
+  try{
+   await loadChat();
+   const announcement=$("messageAnnouncement");
+   if(announcement)announcement.textContent="Mensagens anteriores carregadas.";
+  }catch(error){
+   console.warn("Falha ao carregar mensagens anteriores:",error);
+   messageLimit=Math.max(100,messageLimit-100);
+   preserveChatScroll=false;
+   $("chatMessages").innerHTML='<div class="chat-empty"><p>Não foi possível carregar as mensagens anteriores.</p><button type="button" class="btn" data-retry-chat>Tentar novamente</button></div>';
+   const announcement=$("messageAnnouncement");
+   if(announcement)announcement.textContent="Não foi possível carregar as mensagens anteriores. Podes tentar novamente.";
+  }finally{loadingOlder=false;}
   return;
  }
  const card=e.target.closest(".shared-post-card[data-open-post]");
