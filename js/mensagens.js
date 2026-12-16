@@ -77,8 +77,19 @@ async function loadPeople(options={}){
    else if(!preview&&message.media_url)preview=message.media_type==="video"?"Vídeo":"Fotografia";
    lastMessagePreview.set(key,{text:(mine?"Tu: ":"")+preview});
   }
-  if(!mine&&String(message.receiver_id)===String(user.id)&&!message.read_at)unreadMessageCount.set(key,(unreadMessageCount.get(key)||0)+1);
  });
+ // Conta todas as mensagens por ler, sem ficar limitado às últimas 1000 mensagens da caixa de entrada.
+ let unreadOffset=0,unreadError=null;
+ while(true){
+  const unreadPage=await db.from("messages").select("sender_id").eq("receiver_id",user.id).is("read_at",null).order("created_at",{ascending:false}).range(unreadOffset,unreadOffset+499);
+  if(!isCurrent())return;
+  if(unreadPage.error){unreadError=unreadPage.error;break;}
+  const rows=unreadPage.data||[];
+  rows.forEach(message=>{const key=String(message.sender_id);if(key!==String(user.id))unreadMessageCount.set(key,(unreadMessageCount.get(key)||0)+1);});
+  if(rows.length<500)break;
+  unreadOffset+=500;
+ }
+ if(unreadError)errors.push(unreadError);
  const blockedIds=new Set((blocksOut.data||[]).map(x=>String(x.blocked_id)));
  const ids=new Set([
   ...(outgoing.data||[]).map(x=>x.following_id),
