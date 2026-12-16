@@ -112,10 +112,13 @@ async function init(){if(!db){$("notificationsList").textContent="Sem ligação 
 $("loadMoreNotifications")?.addEventListener("click",()=>loadNotificationPage(false));
 document.querySelectorAll("[data-notification-filter]").forEach(button=>button.addEventListener("click",()=>{const next=["all","unread","read"].includes(button.dataset.notificationFilter)?button.dataset.notificationFilter:"all";if(next===notificationFilter)return;notificationFilter=next;notificationRequestVersion++;items=[];notificationCursor=null;hasMoreNotifications=false;$("notificationsMessage").textContent="";loadNotificationPage(true);}));
 $("markAllRead").addEventListener("click",async()=>{
- if(!user)return;
+ if(!user||notificationBulkUpdating)return;
  const button=$("markAllRead");
+ const resumePendingLoad=loadingMoreNotifications;
  button.disabled=true;
  button.textContent="A atualizar…";
+ notificationRequestVersion++;
+ notificationBulkUpdating=true;
  $("notificationsMessage").textContent="";
  try{
   const result=await db.from("notifications").update({is_read:true}).eq("user_id",user.id).eq("is_read",false);
@@ -126,11 +129,11 @@ $("markAllRead").addEventListener("click",async()=>{
   render();
  }catch(error){
   $("notificationsMessage").textContent="Não foi possível atualizar: "+(error.message||"erro desconhecido");
-  button.disabled=false;
  }finally{
   notificationBulkUpdating=false;
   button.textContent="Marcar todas como lidas";
-  if(resumePendingLoad)loadNotificationPage(!notificationCursor);
+  button.disabled=false;
+  if(resumePendingLoad&&!loadingMoreNotifications)loadNotificationPage(!notificationCursor);
  }
 });
 async function toggleNotificationRead(id,nextRead,button){
