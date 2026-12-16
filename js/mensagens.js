@@ -28,6 +28,7 @@ const name=p=>p.display_name||p.name||p.username||"Utilizador";
 const initials=p=>name(p).trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"V";
 const avatar=p=>p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(p));
 const stamp=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleString("pt-PT",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});};
+const exactStamp=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleString("pt-PT",{day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});};
 function draftKey(){return user&&selected?"vh-chat-draft:"+user.id+":"+selected.id:null;}
 function updateMessageCounter(){const input=$("messageInput"),counter=$("messageCharCount");if(!input||!counter)return;const length=input.value.length;counter.textContent=length+"/2000";counter.classList.toggle("near-limit",length>=1800&&length<2000);counter.classList.toggle("at-limit",length>=2000);}
 function saveDraft(){const key=draftKey();if(!key)return;try{const value=$("messageInput")?.value||"";if(value)localStorage.setItem(key,value);else localStorage.removeItem(key);}catch(e){}}
@@ -169,7 +170,7 @@ function displayMessage(m,sharedPosts,sharedCreators){
  if(match){
   const post=sharedPosts.get(String(match[1]));
   const creator=post?sharedCreators.get(String(post.creator_id)):null;
-  return '<article class="bubble '+(mine?"me":"")+'">'+sharedPostCard(post,creator,m)+'<time>'+esc(stamp(m.created_at))+'</time></article>';
+  return '<article class="bubble '+(mine?"me":"")+'">'+sharedPostCard(post,creator,m)+'<time title="'+esc(exactStamp(m.created_at))+'">'+esc(stamp(m.created_at))+'</time></article>';
  }
  const body=mediaMarker?"":raw;
  let media="";
@@ -180,7 +181,7 @@ function displayMessage(m,sharedPosts,sharedCreators){
   else media='<span class="muted">Anexo indisponível.</span>';
  }
  const deliveryStatus=mine?(m.read_at?' · Lida':' · Enviada'):'';
- return '<article class="bubble '+(mine?"me":"")+'">'+(body?'<div class="message-text">'+linkifyText(body)+'</div>':"")+(media?'<div class="message-attachment">'+media+'</div>':"")+'<div class="message-footer"><time>'+esc(stamp(m.created_at))+deliveryStatus+'</time>'+(body?'<button type="button" class="message-copy" data-copy-message="'+esc(body)+'" aria-label="Copiar mensagem">Copiar</button>':'')+'</div></article>';
+ return '<article class="bubble '+(mine?"me":"")+'">'+(body?'<div class="message-text">'+linkifyText(body)+'</div>':"")+(media?'<div class="message-attachment">'+media+'</div>':"")+'<div class="message-footer"><time title="'+esc(exactStamp(m.created_at))+'">'+esc(stamp(m.created_at))+deliveryStatus+'</time>'+(body?'<button type="button" class="message-copy" data-copy-message="'+esc(body)+'" aria-label="Copiar mensagem">Copiar</button>':'')+'</div></article>';
 }
 function renderMessagesWithDates(messages,sharedPosts,sharedCreators){
  let previousDay="";
