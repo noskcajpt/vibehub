@@ -322,6 +322,12 @@ window.addEventListener("online",()=>{
  setupNotificationsRealtime();
 });
 
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState!=="visible"||!user||!navigator.onLine)return;
+ notificationReconnectInProgress=false;
+ setupNotificationsRealtime();
+});
+
 window.addEventListener("pagehide",()=>{if(notificationsChannel)db?.removeChannel(notificationsChannel);});
 init();
 })();
