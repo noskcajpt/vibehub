@@ -253,7 +253,7 @@ async function loadChat(){
  if(sharedIds.length){
   const sharedResult=await db.from("posts").select("id,creator_id,title,description,media_url,preview_url,media_type,access_type").in("id",sharedIds);
   if(!sharedResult.error){
-   for(const post of (sharedResult.data||[])){
+   const signingTask=Promise.all((sharedResult.data||[]).map(async post=>{
     const premium=post.access_type==="premium"||post.access_type==="exclusive";
     if(premium&&String(post.preview_url||"").startsWith("private:")){
      try{
@@ -269,12 +269,12 @@ async function loadChat(){
      if(!post.media_url)post.media_unavailable=true;
     }
     sharedPosts.set(String(post.id),post);
-   }
+   }));
    const creatorIds=[...new Set((sharedResult.data||[]).map(post=>post.creator_id).filter(Boolean).map(String))];
-   if(creatorIds.length){
-    const creatorResult=await db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").in("id",creatorIds);
-    if(!creatorResult.error)for(const creator of (creatorResult.data||[]))sharedCreators.set(String(creator.id),creator);
-   }
+   const creatorTask=creatorIds.length?db.from("profiles").select("id,display_name,name,username,avatar_url,verification_badge").in("id",creatorIds):Promise.resolve({data:[],error:null});
+   const [,_creatorResult]=await Promise.all([signingTask,creatorTask]);
+   if(!_creatorResult.error)for(const creator of (_creatorResult.data||[]))sharedCreators.set(String(creator.id),creator);
+  }
   }else{
    console.warn("Não foi possível carregar as publicações partilhadas:",sharedResult.error.message);
    sharedIds.forEach(id=>sharedPosts.set(String(id),{lookupFailed:true}));
