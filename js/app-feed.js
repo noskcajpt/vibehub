@@ -3054,7 +3054,7 @@ async function sendPasswordRecovery(event){
   msg.textContent="A enviar…";
   msg.className="msg";
   try{
-    const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/vibehub/redefinir-palavra-passe.html",captchaToken});
+    const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+(window.location.pathname.startsWith("/vibehub/")?"/vibehub/":"/")+"redefinir-palavra-passe.html",captchaToken});
     if(error)throw error;
     msg.textContent="Se existir uma conta associada, receberás um email com as instruções.";
     msg.className="msg success";
