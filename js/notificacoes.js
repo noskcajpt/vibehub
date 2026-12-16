@@ -71,7 +71,7 @@ function render(){
   const isFollowRequest=n.type==="follow"&&String(message).toLowerCase().includes("pedido para seguir");
   return '<article class="notification-card '+(isUnread?"is-unread":"")+(isFollowRequest?" is-actionable":"")+'" data-notification-id="'+esc(n.id)+'">'+
    '<span class="notification-card-icon '+type.kind+'">'+type.icon+'</span>'+
-   '<div class="notification-card-body"><div class="notification-card-text">'+esc(message)+'</div><time datetime="'+esc(n.created_at||"") +'" title="'+esc(n.created_at?new Date(n.created_at).toLocaleString("pt-PT",{dateStyle:"full",timeStyle:"short"}):"") +'">'+esc(notificationDate(n.created_at))+'</time><button type="button" class="notifications-read-all notification-status-toggle" aria-label="'+(isUnread?'Marcar como lida: ':'Marcar como não lida: ')+esc(message)+'" data-toggle-read="'+esc(n.id)+'" data-next-read="'+(isUnread?'true':'false')+'" '+(notificationBulkUpdating?'disabled':'')+'>'+(isUnread?'Marcar como lida':'Marcar como não lida')+'</button>'+
+   '<div class="notification-card-body"><div class="notification-card-text">'+esc(message)+'</div><time datetime="'+esc(n.created_at||"") +'" title="'+esc(n.created_at?new Date(n.created_at).toLocaleString("pt-PT",{dateStyle:"full",timeStyle:"short"}):"") +'">'+esc(notificationDate(n.created_at))+'</time><button type="button" class="notifications-read-all notification-status-toggle" aria-label="'+(isUnread?'Marcar como lida: ':'Marcar como não lida: ')+esc(message)+'" data-toggle-read="'+esc(n.id)+'" data-next-read="'+(isUnread?'true':'false')+'" '+(notificationBulkUpdating||pendingNotificationReads.has(String(n.id))?'disabled':'')+'>'+(isUnread?'Marcar como lida':'Marcar como não lida')+'</button>'+
    (isFollowRequest?'<div class="vh-follow-notification-actions"><button type="button" data-follow-accept="'+esc(n.actor_id)+'" data-notification="'+esc(n.id)+'" '+(pendingFollowRequests.has(String(n.id))?'disabled':'')+'>Aceitar</button><button type="button" data-follow-reject="'+esc(n.actor_id)+'" data-notification="'+esc(n.id)+'" '+(pendingFollowRequests.has(String(n.id))?'disabled':'')+'>Recusar</button></div>':'')+
    '</div>'+(isUnread?'<span class="notification-unread-dot" aria-label="Não lida"></span>':'')+
   '</article>';
@@ -139,20 +139,24 @@ $("markAllRead").addEventListener("click",async()=>{
  }
 });
 async function toggleNotificationRead(id,nextRead,button){
- const item=items.find(n=>String(n.id)===String(id));
- if(!user||!item||button?.disabled)return;
+ const key=String(id);
+ const item=items.find(n=>String(n.id)===key);
+ if(!user||notificationBulkUpdating||!item||button?.disabled||pendingNotificationReads.has(key))return;
+ pendingNotificationReads.add(key);
  if(button)button.disabled=true;
+ render();
  try{
   const result=await db.from("notifications").update({is_read:nextRead}).eq("id",id).eq("user_id",user.id).select("id").maybeSingle();
   if(result.error)throw result.error;
   if(!result.data)throw new Error("A notificação já não está disponível.");
-  items=items.map(n=>String(n.id)===String(id)?{...n,is_read:nextRead}:n);
+  items=items.map(n=>String(n.id)===key?{...n,is_read:nextRead}:n);
   sortNotifications();
   $("notificationsMessage").textContent=nextRead?"Notificação marcada como lida.":"Notificação marcada como não lida.";
-  render();
  }catch(error){
-  if(button)button.disabled=false;
   $("notificationsMessage").textContent="Não foi possível atualizar a notificação: "+(error.message||"erro desconhecido");
+ }finally{
+  pendingNotificationReads.delete(key);
+  render();
  }
 }
 async function markNotificationRead(id){
