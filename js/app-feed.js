@@ -509,7 +509,8 @@ function clearShareSearch(){
 }
 
 async function sendPostToUser(postId,userId,button){
-  if(!currentUser||!supabaseClient)return;
+  if(!currentUser||!supabaseClient||button?.disabled)return;
+  if(String(userId)===String(currentUser.id)){showToast("Não podes enviar uma publicação para ti próprio.");return;}
 
   const post=posts.find(p=>String(p.id)===String(postId));
   if(!post)return;
