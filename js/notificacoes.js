@@ -1,5 +1,5 @@
 (()=>{
-const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationFilter="all",notificationLoadError=false,notificationRequestVersion=0,notificationBulkUpdating=false,notificationReloadPending=false,notificationRealtimeSyncPending=false,notificationReconnectInProgress=false,pendingNotificationReads=new Set(),pendingFollowRequests=new Set(),notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
+const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationFilter="all",notificationLoadError=false,notificationRequestVersion=0,notificationBulkUpdating=false,notificationReloadPending=false,notificationRealtimeSyncPending=false,notificationRealtimeSyncInProgress=false,notificationReconnectInProgress=false,pendingNotificationReads=new Set(),pendingFollowRequests=new Set(),notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notificationKind(text){
  const value=String(text||"").toLowerCase();
@@ -182,8 +182,9 @@ async function markNotificationRead(id){
 }
 async function refreshNotificationsAfterReconnect(){
  if(!user)return;
- if(notificationBulkUpdating||loadingMoreNotifications||pendingNotificationReads.size||pendingFollowRequests.size){notificationRealtimeSyncPending=true;return;}
+ if(notificationRealtimeSyncInProgress||notificationBulkUpdating||loadingMoreNotifications||pendingNotificationReads.size||pendingFollowRequests.size){notificationRealtimeSyncPending=true;return;}
  notificationRealtimeSyncPending=false;
+ notificationRealtimeSyncInProgress=true;
  const requestVersion=notificationRequestVersion;
  try{
   let query=db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(50);
@@ -202,6 +203,12 @@ async function refreshNotificationsAfterReconnect(){
   render();
  }catch(error){
   $("notificationsMessage").textContent="A ligação foi recuperada, mas não foi possível sincronizar as notificações: "+(error.message||"erro desconhecido");
+ }finally{
+  notificationRealtimeSyncInProgress=false;
+  if(notificationRealtimeSyncPending&&!notificationBulkUpdating&&!loadingMoreNotifications&&!pendingNotificationReads.size&&!pendingFollowRequests.size){
+   notificationRealtimeSyncPending=false;
+   refreshNotificationsAfterReconnect();
+  }
  }
 }
 function setupNotificationsRealtime(){
