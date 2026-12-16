@@ -81,7 +81,8 @@ function render(){
  $("notificationsList").innerHTML=visibleItems.map(n=>{
   const message=n.message||n.content||n.title||"Nova atividade";
   const type=notificationKind(message,n.type),isUnread=!n.is_read;
-  const followRequestSignal=/follow_request|pedido para seguir|quer seguir|solicitou seguir|requested to follow/i.test(String(n.type||"")+" "+String(message));
+  const followRequestType=String(n.type||"").replace(/([a-z])([A-Z])/g,"$1 $2").replace(/[-_]+/g," ");
+  const followRequestSignal=/follow\s*request|pedido para seguir|quer seguir|solicitou seguir|requested to follow/i.test(followRequestType+" "+String(message));
   const isFollowRequest=Boolean(n.actor_id)&&followRequestSignal;
   return '<article class="notification-card '+(isUnread?"is-unread":"")+(isFollowRequest?" is-actionable":"")+'" data-notification-id="'+esc(n.id)+'">'+
    '<span class="notification-card-icon '+type.kind+'">'+type.icon+'</span>'+
