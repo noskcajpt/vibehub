@@ -9,7 +9,7 @@
 </head><body data-page="notificacoes">
 <div class="wrap"><main class="content"><section class="notifications-page">
 <div class="notifications-toolbar"><span class="notifications-mark" aria-hidden="true">♢</span><button id="markAllRead" class="notifications-read-all" hidden type="button">Marcar tudo como lido</button></div>
-<div class="notifications-filters" role="group" aria-label="Filtrar notificações"><button type="button" class="notifications-read-all is-active" data-notification-filter="all" aria-pressed="true">Todas</button><button type="button" class="notifications-read-all" data-notification-filter="unread" aria-pressed="false">Por ler</button></div>
+<div class="notifications-filters" role="group" aria-label="Filtrar notificações"><button type="button" class="notifications-read-all is-active" data-notification-filter="all" aria-pressed="true">Todas</button><button type="button" class="notifications-read-all" data-notification-filter="unread" aria-pressed="false">Por ler</button><button type="button" class="notifications-read-all" data-notification-filter="read" aria-pressed="false">Lidas</button></div>
 <div id="notificationsList" class="notifications-list" aria-live="polite"><div class="notifications-loading"><span class="notifications-loader"></span></div></div>
 <button id="loadMoreNotifications" class="notifications-read-all" type="button" hidden>Carregar mais</button>
 <div id="notificationsMessage" class="notifications-message" role="status"></div>
@@ -17,6 +17,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase.js"></script><script src="js/navigation.js"></script>
 <script src="js/glass-nav.js?v=20261216-notification-count-all1"></script>
-<script src="js/notificacoes.js?v=20261216-notification-retry1"></script>
+<script src="js/notificacoes.js?v=20261216-read-filter1"></script>
 <script src="js/scroll-boundary.js?v=20261211-conditional-scroll"></script>
 </body></html>
