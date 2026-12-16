@@ -488,6 +488,9 @@ function sendTypingPresence(){
   typingTimer=null;
  },1600);
 }
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)stopTypingPresence();
+});
 $("messageInput")?.addEventListener("blur",stopTypingPresence);
 $("messageInput")?.addEventListener("input",()=>{
  saveDraft();
