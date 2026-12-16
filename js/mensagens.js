@@ -332,11 +332,20 @@ function handleAttachmentChange(input){
  const file=input?.files?.[0]||null;
  const label=$("selectedAttachment");
  if(!file){selectedFile=null;clearAttachmentPreview();if(label){label.hidden=true;label.textContent="";}return;}
- if(!file.type.startsWith("image/")&&!file.type.startsWith("video/")){
-  notice("Escolhe uma imagem ou vídeo válido.",true);input.value="";return;
+ const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/quicktime","video/webm"];
+ if(!allowed.includes(file.type)){
+  selectedFile=null;clearAttachmentPreview();input.value="";
+  if($("attachmentInput"))$("attachmentInput").value="";
+  if($("videoInput"))$("videoInput").value="";
+  if(label){label.hidden=true;label.textContent="";}
+  notice("Formato não suportado. Usa JPG, PNG, WEBP, GIF, MP4, MOV ou WEBM.",true);return;
  }
  if(file.size>500*1024*1024){
-  notice("O ficheiro ultrapassa o limite de 500 MB.",true);input.value="";return;
+  selectedFile=null;clearAttachmentPreview();input.value="";
+  if($("attachmentInput"))$("attachmentInput").value="";
+  if($("videoInput"))$("videoInput").value="";
+  if(label){label.hidden=true;label.textContent="";}
+  notice("O ficheiro ultrapassa o limite de 500 MB.",true);return;
  }
  selectedFile=file;
  clearAttachmentPreview();
