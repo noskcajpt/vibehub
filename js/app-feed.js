@@ -2353,24 +2353,40 @@ function premiumPurchaseHTML(data){
    NOTIFICAÇÕES
 ========================= */
 
+let notificationPrefsCache=null;
+async function getNotificationPreferences(){
+  if(!currentUser||!supabaseClient)return {likes:true,comments:true,follows:true,messages:true,mentions:true};
+  if(notificationPrefsCache)return notificationPrefsCache;
+  const {data,error}=await supabaseClient.from("account_settings").select("notification_preferences").eq("user_id",currentUser.id).maybeSingle();
+  if(error)throw error;
+  notificationPrefsCache={likes:true,comments:true,follows:true,messages:true,mentions:true,...(data?.notification_preferences||{})};
+  return notificationPrefsCache;
+}
+function notificationPreferenceKey(n){
+  const text=String(n?.message||n?.content||n?.title||"").toLowerCase();
+  const type=String(n?.type||"").toLowerCase();
+  if(type==="message"||text.includes("mensag"))return "messages";
+  if(type==="follow"||text.includes("segui")||text.includes("follow"))return "follows";
+  if(text.includes("mencion")||text.includes("@"))return "mentions";
+  if(text.includes("coment"))return "comments";
+  if(text.includes("gosto")||text.includes("like")||text.includes("curti"))return "likes";
+  return "general";
+}
+function notificationIsEnabled(n,prefs){
+  return prefs[notificationPreferenceKey(n)]!==false;
+}
 async function carregarNotificacoes(){
   const dot=document.getElementById("notificationCount");
   if(!dot||!currentUser||!supabaseClient)return;
-
   try{
-    const {data,error}=await supabaseClient
-      .from("notifications")
-      .select("id,is_read")
-      .eq("user_id",currentUser.id)
-      .eq("is_read",false);
-
-    if(error){
-      dot.style.display="none";
-      return;
-    }
-
-    const unread=(data||[]).length;
-    dot.style.display=unread>0 ? "block" : "none";
+    const [result,prefs]=await Promise.all([
+      supabaseClient.from("notifications").select("*").eq("user_id",currentUser.id).eq("is_read",false).limit(200),
+      getNotificationPreferences()
+    ]);
+    if(result.error)throw result.error;
+    const unread=(result.data||[]).filter(n=>notificationIsEnabled(n,prefs)).length;
+    dot.textContent=unread>99?"99+":String(unread);
+    dot.style.display=unread>0?"block":"none";
   }catch(error){
     dot.style.display="none";
   }
@@ -2393,24 +2409,22 @@ async function openNotifications(){
   }
 
   try{
-    const {data,error}=await supabaseClient
-      .from("notifications")
-      .select("*")
-      .eq("user_id",currentUser.id)
-      .order("created_at",{ascending:false})
-      .limit(30);
-
+    const [result,prefs]=await Promise.all([
+      supabaseClient.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(100),
+      getNotificationPreferences()
+    ]);
+    const {data,error}=result;
     if(error){
       list.innerHTML=`<div class="empty">${esc(error.message)}</div>`;
       return;
     }
-
-    if(!data?.length){
+    const visibleNotifications=(data||[]).filter(n=>notificationIsEnabled(n,prefs)).slice(0,30);
+    if(!visibleNotifications.length){
       list.innerHTML=`<div class="notification-empty">🔔<br><strong style="display:block;color:var(--text);margin-top:7px">Estás em dia</strong><span>Não tens notificações novas.</span></div>`;
       return;
     }
 
-    list.innerHTML=data.map(n=>{
+    list.innerHTML=visibleNotifications.map(n=>{
       const text=n.message||n.content||n.title||"Nova atividade";
       const lower=String(text).toLowerCase();
       const icon=lower.includes("coment")?"💬":"♥";
@@ -2429,7 +2443,7 @@ async function openNotifications(){
         </div>`;
     }).join("");
 
-    const unread=data.filter(n=>!n.is_read&&!(n.type==="follow"&&String(n.message||"").toLowerCase().includes("pedido para seguir"))).map(n=>n.id);
+    const unread=visibleNotifications.filter(n=>!n.is_read&&!(n.type==="follow"&&String(n.message||"").toLowerCase().includes("pedido para seguir"))).map(n=>n.id);
     if(unread.length){
       await supabaseClient.from("notifications").update({is_read:true}).in("id",unread);
     }
@@ -2451,7 +2465,7 @@ async function openNotifications(){
     });
 
     const dot=document.getElementById("notificationCount");
-    if(dot)dot.style.display="none";
+    await carregarNotificacoes();
   }catch(error){
     list.innerHTML=`<div class="empty">Não foi possível carregar as notificações.</div>`;
   }
