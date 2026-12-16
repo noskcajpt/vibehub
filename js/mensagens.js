@@ -402,7 +402,14 @@ function sendTypingPresence(){
  clearTimeout(typingTimer);
  typingTimer=setTimeout(()=>{if(typingChannel)typingChannel.track({typing:false}).catch(()=>{});},1600);
 }
-$("messageInput")?.addEventListener("input",sendTypingPresence);
+$("messageInput")?.addEventListener("input",()=>{
+ const input=$("messageInput");
+ if(input){input.style.height="auto";input.style.height=Math.min(input.scrollHeight,120)+"px";}
+ sendTypingPresence();
+});
+$("messageInput")?.addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("messageForm")?.requestSubmit();}
+});
 
 function setupRealtime(){
  if(!db||!user||realtimeChannel)return;
