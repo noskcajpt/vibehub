@@ -93,15 +93,18 @@ async function refreshLikes(){
  const r=await db.from("likes").select("user_id").eq("post_id",postId);
  if(!r.error){const rows=r.data||[];likeCount=rows.length;liked=!!user&&rows.some(x=>String(x.user_id)===String(user.id));}
 }
+let singleLikeInProgress=false;
 async function toggleLike(){
  if(!user){location.href="index.html?view=login";return;}
- const button=$("likeButton");if(!button)return;button.disabled=true;
+ const button=$("likeButton");if(!button||singleLikeInProgress)return;
+ singleLikeInProgress=true;
+ button.disabled=true;button.setAttribute("aria-busy","true");
  try{
   if(liked){const r=await db.from("likes").delete().eq("post_id",postId).eq("user_id",user.id);if(r.error)throw r.error;liked=false;likeCount=Math.max(0,likeCount-1);}
   else{const r=await db.from("likes").insert({post_id:postId,user_id:user.id});if(r.error)throw r.error;liked=true;likeCount++;}
   button.classList.toggle("is-liked",liked);button.querySelector("strong").textContent=String(likeCount);
  }catch(e){alert(e.message||"Não foi possível atualizar a curtida.");}
- finally{button.disabled=false;}
+ finally{singleLikeInProgress=false;if(button.isConnected){button.disabled=false;button.removeAttribute("aria-busy");}}
 }
 async function addComment(event){
  event.preventDefault();const form=event.currentTarget;if(form.dataset.submitting==="true")return;const input=$("singleCommentInput"),content=input.value.trim();if(!content||!user)return;
