@@ -95,8 +95,11 @@ async function loadNotificationPage(initial=false){
  finally{loadingMoreNotifications=false;render();if(requestVersion!==notificationRequestVersion&&!notificationBulkUpdating)loadNotificationPage(!notificationCursor);}
 }
 async function init(){if(!db){$("notificationsList").textContent="Sem ligação ao Supabase.";return;}const s=await window.vibeSession();user=s?.user;if(user)$("markAllRead").hidden=false;if(!user){$("markAllRead").hidden=true;$("markAllRead").disabled=true;$("notificationsList").innerHTML='Inicia sessão para consultar notificações. <a class="btn primary" href="index.html">Abrir VibeHub</a>';return;}const settings=await db.from("account_settings").select("notification_preferences").eq("user_id",user.id).maybeSingle();
- if(settings.error){$("notificationsList").textContent="Não foi possível carregar as preferências de notificações.";return;}
- notificationPreferences={...notificationPreferences,...(settings.data?.notification_preferences||{})};
+ if(settings.error){
+  $("notificationsMessage").textContent="Não foi possível carregar as preferências. As notificações serão apresentadas com as definições padrão.";
+ }else{
+  notificationPreferences={...notificationPreferences,...(settings.data?.notification_preferences||{})};
+ }
  await loadNotificationPage(true);setupNotificationsRealtime();}
 $("loadMoreNotifications")?.addEventListener("click",()=>loadNotificationPage(false));
 document.querySelectorAll("[data-notification-filter]").forEach(button=>button.addEventListener("click",()=>{const next=["all","unread","read"].includes(button.dataset.notificationFilter)?button.dataset.notificationFilter:"all";if(next===notificationFilter)return;notificationFilter=next;notificationRequestVersion++;items=[];notificationCursor=null;hasMoreNotifications=false;$("notificationsMessage").textContent="";loadNotificationPage(true);}));
