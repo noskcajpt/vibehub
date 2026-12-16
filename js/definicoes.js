@@ -120,9 +120,18 @@ $("deleteAccountForm").addEventListener("submit",async e=>{
  e.preventDefault();if($("deleteConfirm").value.trim()!=="ELIMINAR"){msg("deleteMessage","Escreve ELIMINAR exatamente para confirmar.");return;}
  if(!confirm("Esta ação é permanente e não pode ser revertida. Continuar?"))return;
  msg("deleteMessage","A eliminar a conta…");
- const r=await db.rpc("vh_delete_my_account");
- if(r.error){msg("deleteMessage","A eliminação não foi concluída. Confirma se executaste o ficheiro SQL de funcionalidades de conta.");return;}
- await db.auth.signOut({scope:"local"});location.href="index.html";
+ const button=$("deleteAccountForm").querySelector('button[type="submit"]');
+ button.disabled=true;
+ try{
+  const {data,error}=await db.functions.invoke("delete-my-account",{body:{}});
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.error||"A eliminação não foi concluída.");
+  await db.auth.signOut({scope:"local"});
+  location.href="index.html";
+ }catch(error){
+  console.error("Eliminação da conta:",error);
+  msg("deleteMessage",error?.context?.error||error?.message||"Não foi possível eliminar a conta. Os ficheiros não foram removidos se a operação não foi concluída.");
+ }finally{button.disabled=false;}
 });
 async function loadEvents(){
  if(!user){$("securityEvents").textContent="Inicia sessão para consultar a atividade de segurança.";return;}const box=$("securityEvents");
