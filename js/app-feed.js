@@ -1286,17 +1286,17 @@ function createPostHTML(mode=null){
       </div>
       <form class="create-composer-form" onsubmit="createPost(event)">
         <textarea id="postTitle" maxlength="2000" rows="7" placeholder="O que queres partilhar? Escreve ou cola aqui a tua publicação…" aria-label="Texto da publicação"></textarea>
-        <div class="form-group create-access-group" id="postAccessGroup" hidden>
+        <div class="form-group create-access-group vh-premium-paused" id="postAccessGroup" hidden style="opacity:.55;filter:grayscale(1)">
           <label for="postAccess">Tipo de publicação</label>
-          <select id="postAccess" class="form-control" onchange="togglePostAccessFields()">
+          <select id="postAccess" class="form-control" disabled aria-disabled="true">
             <option value="free" selected>Público</option>
-            <option value="premium">Premium</option>
+            <option value="premium" disabled>Premium — temporariamente indisponível</option>
           </select>
         </div>
-        <div id="postPremiumFields" class="form-group" hidden>
-          <label for="postPrice">Preço para desbloquear (€)</label>
-          <input id="postPrice" type="number" min="0.50" max="500" step="0.01" value="1.00" placeholder="Ex.: 2,00">
-          <small>O conteúdo original fica reservado a quem desbloquear.</small>
+        <div id="postPremiumFields" class="form-group vh-premium-paused" hidden style="opacity:.45;filter:grayscale(1)">
+          <label for="postPrice">Preço Premium</label>
+          <input id="postPrice" type="number" value="" placeholder="Temporariamente indisponível" disabled aria-disabled="true">
+          <small>As funcionalidades Premium estão temporariamente indisponíveis.</small>
         </div>
         <div class="create-composer-bottom">
           <label class="create-upload" for="postMediaFile" role="button">
@@ -1313,11 +1313,11 @@ function createPostHTML(mode=null){
 
 function togglePostAccessFields(){
   const file=document.getElementById("postMediaFile")?.files?.[0];
-  const access=document.getElementById("postAccess")?.value||"free";
   const group=document.getElementById("postAccessGroup");
   const fields=document.getElementById("postPremiumFields");
   if(group)group.hidden=!file;
-  if(fields)fields.hidden=!file||access!=="premium";
+  // Premium permanece visível como indisponível, mas nunca pode ser selecionado.
+  if(fields)fields.hidden=!file;
 }
 
 function mediaViewerHTML(post){
