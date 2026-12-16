@@ -301,6 +301,13 @@ function setupRealtime(){
    await loadPeople();
    if(selected&&String(selected.id)===otherId)await loadChat();
   })
+  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"messages"},async(payload)=>{
+   const row=payload.new||{};
+   if(String(row.sender_id)!==userId&&String(row.receiver_id)!==userId)return;
+   const otherId=String(row.sender_id)===userId?String(row.receiver_id):String(row.sender_id);
+   // Atualizações de recibos só precisam de redesenhar a conversa aberta.
+   if(selected&&String(selected.id)===otherId)await loadChat();
+  })
   .subscribe(status=>{
    if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Realtime das mensagens indisponível:",status);
   });
