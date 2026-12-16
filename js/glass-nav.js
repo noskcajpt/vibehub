@@ -100,6 +100,9 @@
   // Contador de notificações não lidas, sincronizado em tempo real e respeitando preferências.
   const notificationBadge=bar.querySelector("#vhNotificationCount");
   if(notificationBadge&&window.vibeSupabase&&activeSession?.user){
+    const notificationLink=notificationBadge.closest(".vh-item");
+    if(notificationLink)notificationLink.style.position="relative";
+    notificationBadge.style.cssText="position:absolute;left:29px;top:3px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#a855f7;color:#fff;font:700 10px/17px system-ui;text-align:center;box-sizing:border-box;z-index:2;";
     const notificationDb=window.vibeSupabase;
     const notificationUser=activeSession.user;
     let notificationChannel=null;
