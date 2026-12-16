@@ -430,7 +430,7 @@ function handleAttachmentChange(input){
   notice("Formato não suportado. Usa JPG, PNG, WEBP, GIF, MP4, MOV ou WEBM.",true);return;
  }
  if(file.size>500*1024*1024){
-  selectedFile=null;clearAttachmentPreview();input.value="";
+  selectedFile=null;updateSendButtonState();clearAttachmentPreview();input.value="";
   if($("attachmentInput"))$("attachmentInput").value="";
   if($("videoInput"))$("videoInput").value="";
   if(label){label.hidden=true;label.textContent="";}
