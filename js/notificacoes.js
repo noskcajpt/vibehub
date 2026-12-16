@@ -33,6 +33,11 @@ function sortNotifications(){
   return timeDifference||String(b.id||"").localeCompare(String(a.id||""));
  });
 }
+function notificationMatchesFilter(notification){
+ if(notificationFilter==="unread")return !notification.is_read;
+ if(notificationFilter==="read")return !!notification.is_read;
+ return true;
+}
 function notificationDate(value){
  if(!value)return "";
  const date=new Date(value);
@@ -154,11 +159,17 @@ function setupNotificationsRealtime(){
  notificationsChannel=db.channel("vh-notifications-"+user.id)
   .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"user_id=eq."+user.id},payload=>{
    if(payload.eventType==="INSERT"){
-    if(notificationEnabled(payload.new)&&!items.some(n=>String(n.id)===String(payload.new.id)))items.unshift(payload.new);
-    items=items.slice(0,100);
+    if(notificationEnabled(payload.new)&&notificationMatchesFilter(payload.new)&&!items.some(n=>String(n.id)===String(payload.new.id)))items.push(payload.new);
     sortNotifications();
    }else if(payload.eventType==="UPDATE"){
-    items=items.map(n=>String(n.id)===String(payload.new.id)?{...n,...payload.new}:n).filter(notificationEnabled);
+    const exists=items.some(n=>String(n.id)===String(payload.new.id));
+    if(!notificationEnabled(payload.new)||!notificationMatchesFilter(payload.new)){
+     items=items.filter(n=>String(n.id)!==String(payload.new.id));
+    }else if(exists){
+     items=items.map(n=>String(n.id)===String(payload.new.id)?{...n,...payload.new}:n);
+    }else{
+     items.push(payload.new);
+    }
     sortNotifications();
    }else if(payload.eventType==="DELETE"){
     items=items.filter(n=>String(n.id)!==String(payload.old.id));
