@@ -139,7 +139,7 @@ function displayMessage(m,sharedPosts,sharedCreators){
   else if(url&&m.media_type==="image")media='<a href="'+esc(url)+'" target="_blank" rel="noopener"><img src="'+esc(url)+'" alt="Imagem anexada" loading="lazy"></a>';
   else media='<span class="muted">Anexo indisponível.</span>';
  }
- return '<article class="bubble '+(mine?"me":"")+'">'+(body?'<div class="message-text">'+linkifyText(body)+'</div>':"")+(media?'<div class="message-attachment">'+media+'</div>':"")+'<time>'+esc(stamp(m.created_at))+(mine&&m.read_at?' · Lida':'')+'</time></article>';
+ return '<article class="bubble '+(mine?"me":"")+'">'+(body?'<div class="message-text">'+linkifyText(body)+'</div>':"")+(media?'<div class="message-attachment">'+media+'</div>':"")+'<div class="message-footer"><time>'+esc(stamp(m.created_at))+(mine&&m.read_at?' · Lida':'')+'</time>'+(body?'<button type="button" class="message-copy" data-copy-message="'+esc(body)+'" aria-label="Copiar mensagem">Copiar</button>':'')+'</div></article>';
 }
 function renderMessagesWithDates(messages,sharedPosts,sharedCreators){
  let previousDay="";
@@ -212,6 +212,17 @@ async function loadChat(){
  else $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
 }
 $("chatMessages").addEventListener("click",async e=>{
+ const copy=e.target.closest("[data-copy-message]");
+ if(copy){
+  const value=copy.getAttribute("data-copy-message")||"";
+  try{
+   await navigator.clipboard.writeText(value);
+   copy.textContent="Copiada";
+   copy.disabled=true;
+   setTimeout(()=>{if(copy.isConnected){copy.textContent="Copiar";copy.disabled=false;}},1400);
+  }catch(error){notice("Não foi possível copiar esta mensagem.");}
+  return;
+ }
  const older=e.target.closest("[data-load-older]");
  if(older){
   if(loadingOlder)return;
