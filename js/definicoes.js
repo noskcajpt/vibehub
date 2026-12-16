@@ -25,7 +25,7 @@ async function init(){
  await loadMfa();if($("securityEvents"))await loadEvents();
 }
 if($("logoutBtn"))$("logoutBtn").addEventListener("click",async()=>{if(!user)return;await logEvent("logout");const r=await db.auth.signOut({scope:"local"});if(r.error){msg("settingsMessage","Não foi possível terminar sessão.");return;}location.href="index.html";});
-if($("logoutAllBtn"))$("logoutAllBtn").addEventListener("click",async()=>{if(!user)return;if(!confirm("Queres terminar todas as sessões desta conta em todos os dispositivos?"))return;const r=await db.auth.signOut({scope:"global"});if(r.error){msg("settingsMessage","Não foi possível terminar todas as sessões.");return;}location.href="index.html";});
+if($("logoutAllBtn"))$("logoutAllBtn").addEventListener("click",async()=>{if(!user)return;if(!confirm("Queres terminar todas as sessões desta conta em todos os dispositivos?"))return;const button=$("logoutAllBtn");button.disabled=true;const original=button.textContent;button.textContent="A terminar…";try{const r=await db.auth.signOut({scope:"global"});if(r.error)throw r.error;location.href="index.html";}catch(error){console.warn("Terminar todas as sessões:",error);msg("settingsMessage","Não foi possível terminar todas as sessões. Tenta novamente.");button.disabled=false;button.textContent=original;}});
 $("passwordForm").addEventListener("submit",async e=>{
  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]');if(button.disabled)return;
  const p=$("newPassword").value,c=$("confirmPassword").value;
@@ -125,11 +125,9 @@ $("mfaDisableBtn").addEventListener("click",async()=>{
  finally{button.disabled=false;button.textContent="Desativar verificação em dois passos";}
 });
 $("deleteAccountForm").addEventListener("submit",async e=>{
- e.preventDefault();if($("deleteConfirm").value.trim()!=="ELIMINAR"){msg("deleteMessage","Escreve ELIMINAR exatamente para confirmar.");return;}
+ e.preventDefault();const button=$("deleteAccountForm").querySelector('button[type="submit"]');if(button.disabled)return;if($("deleteConfirm").value.trim()!=="ELIMINAR"){msg("deleteMessage","Escreve ELIMINAR exatamente para confirmar.");return;}
  if(!confirm("Esta ação é permanente e não pode ser revertida. Continuar?"))return;
- msg("deleteMessage","A eliminar a conta…");
- const button=$("deleteAccountForm").querySelector('button[type="submit"]');
- button.disabled=true;
+ const original=button.textContent;button.disabled=true;button.textContent="A eliminar…";msg("deleteMessage","A eliminar a conta…");
  try{
   const {data,error}=await db.functions.invoke("delete-my-account",{body:{}});
   if(error)throw error;
@@ -139,7 +137,7 @@ $("deleteAccountForm").addEventListener("submit",async e=>{
  }catch(error){
   console.error("Eliminação da conta:",error);
   msg("deleteMessage",error?.context?.error||error?.message||"Não foi possível eliminar a conta. Os ficheiros não foram removidos se a operação não foi concluída.");
- }finally{button.disabled=false;}
+ }finally{button.disabled=false;button.textContent=original;}
 });
 async function loadEvents(){
  if(!user){$("securityEvents").textContent="Inicia sessão para consultar a atividade de segurança.";return;}const box=$("securityEvents");
