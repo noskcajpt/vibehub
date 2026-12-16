@@ -300,6 +300,8 @@ $("chatMessages").addEventListener("click",async e=>{
    }
    copy.textContent="Copiada";
    copy.disabled=true;
+   const announcement=$("messageAnnouncement");
+   if(announcement)announcement.textContent="Mensagem copiada para a área de transferência.";
    setTimeout(()=>{if(copy.isConnected){copy.textContent="Copiar";copy.disabled=false;}},1400);
   }catch(error){notice("Não foi possível copiar esta mensagem neste dispositivo.");}
   return;
