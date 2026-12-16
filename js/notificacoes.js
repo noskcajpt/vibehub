@@ -214,6 +214,14 @@ async function refreshNotificationsAfterReconnect(){
 }
 function setupNotificationsRealtime(){
  if(!db||!user||notificationReconnectInProgress)return;
+ if(!navigator.onLine){
+  notificationReconnectInProgress=false;
+  const status=$("notificationsRealtimeStatus");
+  const button=$("notificationsRealtimeReconnect");
+  if(status){status.textContent="Sem ligação à internet. A ligação será restabelecida automaticamente quando estiver disponível.";status.hidden=false;}
+  if(button){button.disabled=true;button.hidden=false;}
+  return;
+ }
  notificationReconnectInProgress=true;
  const channelVersion=++notificationChannelVersion;
  const connectionStatus=$("notificationsRealtimeStatus");
