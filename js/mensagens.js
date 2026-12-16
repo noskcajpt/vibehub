@@ -466,6 +466,11 @@ function setupRealtime(){
    const row=payload.new||{};
    if(String(row.sender_id)!==userId&&String(row.receiver_id)!==userId)return;
    const otherId=String(row.sender_id)===userId?String(row.receiver_id):String(row.sender_id);
+   if(String(row.receiver_id)===userId){
+    const announcement=$("messageAnnouncement");
+    const sender=people.find(person=>String(person.id)===otherId);
+    if(announcement)announcement.textContent="Nova mensagem recebida de "+(sender?name(sender):"uma pessoa");
+   }
    const isOpenConversation=selected&&String(selected.id)===otherId;
    const history=$("chatMessages");
    const distance=history?history.scrollHeight-history.scrollTop-history.clientHeight:0;
