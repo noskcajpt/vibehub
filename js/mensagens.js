@@ -473,8 +473,8 @@ async function setupTyping(){
    await channel.track({typing:false});
    if(typingChannel!==channel)return;
    const presence=$("chatHeader")?.querySelector(".chat-presence");
-   if(presence)presence.textContent="Offline";
-  }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+   if(presence)presence.textContent="A verificar estado…";
+  }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
    const presence=$("chatHeader")?.querySelector(".chat-presence");
    if(presence)presence.textContent="Estado indisponível";
   }
