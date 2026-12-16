@@ -160,7 +160,7 @@ function sharedPostCard(post,creator,fallbackMessage){
   const fallback=safePublicPostURL(fallbackMessage?.media_url);
   const video=fallbackMessage?.media_type==="video";
   const media=fallback?(video?'<video controls playsinline preload="metadata" aria-label="Vídeo da publicação partilhada" src="'+esc(fallback)+'"></video>':'<img loading="lazy" src="'+esc(fallback)+'" alt="Fotografia da publicação partilhada">'):'';
-  return '<div class="shared-post-card"><div class="shared-post-label">PUBLICAÇÃO PARTILHADA</div>'+(media?'<div class="shared-post-media">'+media+'</div>':retry?'<div class="shared-post-unavailable"><p>Não foi possível carregar esta publicação.</p><button type="button" class="btn" data-retry-chat>Tentar novamente</button></div>':'<div class="shared-post-unavailable">Esta publicação já não está disponível.</div>')+'</div>';
+  return '<div class="shared-post-card"><div class="shared-post-label">PUBLICAÇÃO PARTILHADA</div>'+(media?'<div class="shared-post-media">'+media+'</div>':'<div class="shared-post-unavailable">Esta publicação já não está disponível.</div>')+'</div>';
  }
  const premium=post.access_type==="premium"||post.access_type==="exclusive";
  const mediaUrl=safePublicPostURL(premium?post.preview_url:post.media_url);
