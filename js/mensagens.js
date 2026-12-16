@@ -159,14 +159,14 @@ function sharedPostCard(post,creator,fallbackMessage){
  if(!post){
   const fallback=safePublicPostURL(fallbackMessage?.media_url);
   const video=fallbackMessage?.media_type==="video";
-  const media=fallback?(video?'<video controls playsinline preload="metadata" aria-label="Vídeo da publicação partilhada" src="'+esc(fallback)+'"></video>':'<img loading="lazy" src="'+esc(fallback)+'" alt="Fotografia da publicação partilhada">'):'';
+  const media=fallback?(video?'<video controls playsinline preload="metadata" aria-label="Pré-visualização do vídeo da publicação partilhada" src="'+esc(fallback)+'"></video>':'<img loading="lazy" src="'+esc(fallback)+'" alt="Fotografia da publicação partilhada">'):'';
   return '<div class="shared-post-card"><div class="shared-post-label">PUBLICAÇÃO PARTILHADA</div>'+(media?'<div class="shared-post-media">'+media+'</div>':'<div class="shared-post-unavailable">Esta publicação já não está disponível.</div>')+'</div>';
  }
  const premium=post.access_type==="premium"||post.access_type==="exclusive";
  const mediaUrl=safePublicPostURL(premium?post.preview_url:post.media_url);
  const isVideo=post.media_type==="video"&&!premium;
  const media=mediaUrl
-  ? '<div class="shared-post-media">'+(isVideo?'<video controls playsinline preload="metadata" src="'+esc(mediaUrl)+'"></video>':'<img loading="lazy" src="'+esc(mediaUrl)+'" alt="'+esc(post.title||"Publicação")+'">')+'</div>'
+  ? '<div class="shared-post-media">'+(isVideo?'<video controls playsinline preload="metadata" aria-label="Pré-visualização do vídeo: '+esc(post.title||"publicação partilhada")+'" src="'+esc(mediaUrl)+'"></video>':'<img loading="lazy" src="'+esc(mediaUrl)+'" alt="Imagem da publicação: '+esc(post.title||"publicação partilhada")+'">')+'</div>'
   : premium?(post.preview_unavailable?'<div class="shared-post-premium"><p>🔒 Conteúdo Premium</p><p class="muted">A pré-visualização não está disponível neste momento.</p><button type="button" class="btn" data-retry-chat>Tentar novamente</button></div>':'<div class="shared-post-premium">🔒 Conteúdo Premium</div>')
   : post.media_unavailable?'<div class="shared-post-unavailable"><p>A multimédia desta publicação não pôde ser carregada.</p><button type="button" class="btn" data-retry-chat>Tentar novamente</button></div>':'';
  const creatorName=creator?(creator.display_name||creator.name||creator.username||"Criador"):(post.creator_id?"Criador indisponível":"VibeHub");
