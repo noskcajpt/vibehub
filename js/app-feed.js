@@ -3439,14 +3439,20 @@ async function deleteOwnStory(storyId){
     if(error)throw error;
     stories=stories.filter(item=>String(item.id)!==String(storyId));
     const mediaUrl=String(story.media_url||"");
+    let mediaCleanupFailed=false;
     try{
+      let cleanupResult=null;
       if(mediaUrl.startsWith("private:")){
-        await supabaseClient.storage.from("private-media").remove([mediaUrl.slice(8)]);
+        cleanupResult=await supabaseClient.storage.from("private-media").remove([mediaUrl.slice(8)]);
       }else{
         const parsed=new URL(mediaUrl),marker="/object/public/media/",position=parsed.pathname.indexOf(marker);
-        if(position>=0){const storagePath=decodeURIComponent(parsed.pathname.slice(position+marker.length));if(storagePath)await supabaseClient.storage.from("media").remove([storagePath]);}
+        if(position>=0){const storagePath=decodeURIComponent(parsed.pathname.slice(position+marker.length));if(storagePath)cleanupResult=await supabaseClient.storage.from("media").remove([storagePath]);}
       }
-    }catch(storageError){console.warn("Não foi possível remover o ficheiro do Story:",storageError);}
+      if(cleanupResult?.error)throw cleanupResult.error;
+    }catch(storageError){
+      mediaCleanupFailed=true;
+      console.warn("Não foi possível remover o ficheiro do Story:",storageError);
+    }
     const group=getStoryGroup(story.user_id);
     if(!group.length){
       closeModal();
@@ -3455,7 +3461,9 @@ async function deleteOwnStory(storyId){
       openModal("storyViewer",{userId:String(currentUser.id),index:Math.min(previousIndex,group.length-1)});
     }
     renderStories();
-    showToast("Story apagado.");
+    showToast(mediaCleanupFailed
+      ?"Story apagado, mas não foi possível remover o ficheiro do armazenamento."
+      :"Story apagado.");
   }catch(error){
     console.error("Apagar Story:",error);
     showToast("Não foi possível apagar o Story. Verifica a ligação e tenta novamente.");
