@@ -101,7 +101,7 @@ async function loadNotificationPage(initial=false){
   items.push(...rows.filter(n=>!known.has(String(n.id))&&notificationEnabled(n)));
   sortNotifications();
  }catch(error){if(requestVersion===notificationRequestVersion){notificationLoadError=true;$("notificationsMessage").textContent="Não foi possível carregar mais notificações: "+(error.message||"erro desconhecido");}}
- finally{loadingMoreNotifications=false;render();if(requestVersion!==notificationRequestVersion&&!notificationBulkUpdating)loadNotificationPage(!notificationCursor);}
+ finally{loadingMoreNotifications=false;render();if(!notificationBulkUpdating&&notificationReloadPending){notificationReloadPending=false;loadNotificationPage(!notificationCursor);}else if(requestVersion!==notificationRequestVersion&&!notificationBulkUpdating)loadNotificationPage(!notificationCursor);}
 }
 async function init(){if(!db){$("notificationsList").textContent="Sem ligação ao Supabase.";return;}const s=await window.vibeSession();user=s?.user;if(user)$("markAllRead").hidden=false;if(!user){$("markAllRead").hidden=true;$("markAllRead").disabled=true;$("notificationsList").innerHTML='Inicia sessão para consultar notificações. <a class="btn primary" href="index.html">Abrir VibeHub</a>';return;}const settings=await db.from("account_settings").select("notification_preferences").eq("user_id",user.id).maybeSingle();
  if(settings.error){
