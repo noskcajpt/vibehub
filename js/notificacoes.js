@@ -1,5 +1,5 @@
 (()=>{
-const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationFilter="all",notificationLoadError=false,notificationRequestVersion=0,notificationBulkUpdating=false,notificationReloadPending=false,pendingNotificationReads=new Set(),pendingFollowRequests=new Set(),notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
+const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationFilter="all",notificationLoadError=false,notificationRequestVersion=0,notificationBulkUpdating=false,notificationReloadPending=false,notificationReconnectInProgress=false,pendingNotificationReads=new Set(),pendingFollowRequests=new Set(),notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notificationKind(text){
  const value=String(text||"").toLowerCase();
@@ -201,9 +201,11 @@ async function refreshNotificationsAfterReconnect(){
  }
 }
 function setupNotificationsRealtime(){
- if(!db||!user)return;
+ if(!db||!user||notificationReconnectInProgress)return;
+ notificationReconnectInProgress=true;
  const connectionStatus=$("notificationsRealtimeStatus");
  const reconnectButton=$("notificationsRealtimeReconnect");
+ if(reconnectButton)reconnectButton.disabled=true;
  if(connectionStatus){connectionStatus.textContent="A restabelecer ligação em tempo real…";connectionStatus.hidden=false;}
  if(reconnectButton)reconnectButton.hidden=true;
  if(notificationsChannel)db.removeChannel(notificationsChannel);
@@ -230,14 +232,17 @@ function setupNotificationsRealtime(){
    const connectionStatus=$("notificationsRealtimeStatus");
    if(!connectionStatus)return;
    if(status==="SUBSCRIBED"){
+    notificationReconnectInProgress=false;
+    if(reconnectButton)reconnectButton.disabled=false;
     connectionStatus.textContent="";
     connectionStatus.hidden=true;
     if(reconnectButton)reconnectButton.hidden=true;
     refreshNotificationsAfterReconnect();
    }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
+    notificationReconnectInProgress=false;
+    if(reconnectButton){reconnectButton.disabled=false;reconnectButton.hidden=false;}
     connectionStatus.textContent="A ligação em tempo real foi interrompida. As notificações carregadas continuam disponíveis, mas as novidades podem demorar a aparecer.";
     connectionStatus.hidden=false;
-    if(reconnectButton)reconnectButton.hidden=false;
    }
   });
 }
