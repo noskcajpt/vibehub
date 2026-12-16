@@ -1,5 +1,5 @@
 (()=>{
-const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationFilter="all",notificationLoadError=false,notificationRequestVersion=0,notificationBulkUpdating=false,notificationReloadPending=false,pendingNotificationReads=new Set(),notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
+const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,hasMoreNotifications=false,loadingMoreNotifications=false,notificationCursor=null,notificationFilter="all",notificationLoadError=false,notificationRequestVersion=0,notificationBulkUpdating=false,notificationReloadPending=false,pendingNotificationReads=new Set(),pendingFollowRequests=new Set(),notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notificationKind(text){
  const value=String(text||"").toLowerCase();
@@ -72,7 +72,7 @@ function render(){
   return '<article class="notification-card '+(isUnread?"is-unread":"")+(isFollowRequest?" is-actionable":"")+'" data-notification-id="'+esc(n.id)+'">'+
    '<span class="notification-card-icon '+type.kind+'">'+type.icon+'</span>'+
    '<div class="notification-card-body"><div class="notification-card-text">'+esc(message)+'</div><time datetime="'+esc(n.created_at||"") +'" title="'+esc(n.created_at?new Date(n.created_at).toLocaleString("pt-PT",{dateStyle:"full",timeStyle:"short"}):"") +'">'+esc(notificationDate(n.created_at))+'</time><button type="button" class="notifications-read-all notification-status-toggle" aria-label="'+(isUnread?'Marcar como lida: ':'Marcar como não lida: ')+esc(message)+'" data-toggle-read="'+esc(n.id)+'" data-next-read="'+(isUnread?'true':'false')+'" '+(notificationBulkUpdating?'disabled':'')+'>'+(isUnread?'Marcar como lida':'Marcar como não lida')+'</button>'+
-   (isFollowRequest?'<div class="vh-follow-notification-actions"><button type="button" data-follow-accept="'+esc(n.actor_id)+'" data-notification="'+esc(n.id)+'">Aceitar</button><button type="button" data-follow-reject="'+esc(n.actor_id)+'" data-notification="'+esc(n.id)+'">Recusar</button></div>':'')+
+   (isFollowRequest?'<div class="vh-follow-notification-actions"><button type="button" data-follow-accept="'+esc(n.actor_id)+'" data-notification="'+esc(n.id)+'" '+(pendingFollowRequests.has(String(n.id))?'disabled':'')+'>Aceitar</button><button type="button" data-follow-reject="'+esc(n.actor_id)+'" data-notification="'+esc(n.id)+'" '+(pendingFollowRequests.has(String(n.id))?'disabled':'')+'>Recusar</button></div>':'')+
    '</div>'+(isUnread?'<span class="notification-unread-dot" aria-label="Não lida"></span>':'')+
   '</article>';
  }).join("");
@@ -222,8 +222,10 @@ $("notificationsList").addEventListener("click",async event=>{
  const button=accept||reject;
  const actorId=button.dataset.followAccept||button.dataset.followReject;
  const notificationId=button.dataset.notification;
- if(!user||!actorId)return;
- button.disabled=true;
+ const requestKey=String(notificationId||"");
+ if(!user||!actorId||!requestKey||pendingFollowRequests.has(requestKey))return;
+ pendingFollowRequests.add(requestKey);
+ render();
  try{
   const result=accept
    ?await db.from("follows").update({status:"accepted"}).eq("follower_id",actorId).eq("following_id",user.id).eq("status","pending").select("follower_id").maybeSingle()
@@ -236,8 +238,10 @@ $("notificationsList").addEventListener("click",async event=>{
   $("notificationsMessage").textContent=accept?"Pedido aceite. Agora essa conta pode ver as tuas publicações.":"Pedido recusado.";
   if(notice.error) $("notificationsMessage").textContent+=" A ação foi concluída, mas não foi possível marcar a notificação como lida.";
  }catch(error){
-  button.disabled=false;
   $("notificationsMessage").textContent="Não foi possível atualizar o pedido: "+(error.message||"erro desconhecido");
+ }finally{
+  pendingFollowRequests.delete(requestKey);
+  render();
  }
 });
 window.addEventListener("pagehide",()=>{if(notificationsChannel)db?.removeChannel(notificationsChannel);});
