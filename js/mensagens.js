@@ -292,7 +292,7 @@ $("chatMessages").addEventListener("error",e=>{
  const wrapper=media.closest(".message-attachment");
  if(!wrapper||wrapper.dataset.failed==="true")return;
  wrapper.dataset.failed="true";
- wrapper.textContent="Este anexo já não está disponível. Pede à pessoa que o envie novamente.";
+ wrapper.innerHTML='<div class="chat-empty"><p>Não foi possível carregar este anexo. Pode ter expirado o link temporário.</p><button type="button" class="btn" data-retry-chat>Tentar carregar novamente</button></div>';
  const announcement=$("messageAnnouncement");
  if(announcement)announcement.textContent="Um anexo desta conversa já não está disponível.";
 },true);
