@@ -167,7 +167,7 @@ function sharedPostCard(post,creator,fallbackMessage){
  const isVideo=post.media_type==="video"&&!premium;
  const media=mediaUrl
   ? '<div class="shared-post-media">'+(isVideo?'<video controls playsinline preload="metadata" src="'+esc(mediaUrl)+'"></video>':'<img loading="lazy" src="'+esc(mediaUrl)+'" alt="'+esc(post.title||"Publicação")+'">')+'</div>'
-  : premium?'<div class="shared-post-premium">🔒 Conteúdo Premium</div>'
+  : premium?(post.preview_unavailable?'<div class="shared-post-premium"><p>🔒 Conteúdo Premium</p><p class="muted">A pré-visualização não está disponível neste momento.</p><button type="button" class="btn" data-retry-chat>Tentar novamente</button></div>':'<div class="shared-post-premium">🔒 Conteúdo Premium</div>')
   : post.media_unavailable?'<div class="shared-post-unavailable"><p>A multimédia desta publicação não pôde ser carregada.</p><button type="button" class="btn" data-retry-chat>Tentar novamente</button></div>':'';
  const creatorName=creator?(creator.display_name||creator.name||creator.username||"Criador"):(post.creator_id?"Criador indisponível":"VibeHub");
  const creatorHandle=creator?.username?"@"+String(creator.username).replace(/^@/,""):"";
