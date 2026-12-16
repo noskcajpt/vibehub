@@ -3072,7 +3072,8 @@ async function loginWithGoogle(){
   if(!supabaseClient||loginAttemptInProgress)return;
   loginAttemptInProgress=true;
   try{
-    const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/"}});
+    const redirectBase=window.location.origin+(window.location.pathname.startsWith("/vibehub/")?"/vibehub/":"/");
+    const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:redirectBase}});
     if(error){
       loginAttemptInProgress=false;
       console.error("Login Google:",error);
