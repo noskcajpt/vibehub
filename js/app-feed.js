@@ -18,6 +18,7 @@ let posts = [];
 let stories = [];
 let storyPreviewObjectUrl = null;
 let storyAdvanceTimer = null;
+const deletingStoryIds = new Set();
 let creators = [];
 let current = "all";
 let toastTimer = null;
@@ -3419,8 +3420,9 @@ async function toggleStoryLike(storyId,button){
 async function deleteOwnStory(storyId){
   if(!currentUser||!supabaseClient)return;
   const story=stories.find(item=>String(item.id)===String(storyId));
-  if(!story||String(story.user_id)!==String(currentUser.id))return;
+  if(!story||String(story.user_id)!==String(currentUser.id)||deletingStoryIds.has(String(storyId)))return;
   if(!window.confirm("Queres mesmo apagar este Story? Esta ação não pode ser desfeita."))return;
+  deletingStoryIds.add(String(storyId));
   try{
     const {error}=await supabaseClient.from("stories").delete()
       .eq("id",storyId).eq("user_id",currentUser.id);
@@ -3447,6 +3449,8 @@ async function deleteOwnStory(storyId){
   }catch(error){
     console.error("Apagar Story:",error);
     showToast("Não foi possível apagar o Story. Verifica a ligação e tenta novamente.");
+  }finally{
+    deletingStoryIds.delete(String(storyId));
   }
 }
 
