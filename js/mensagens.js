@@ -527,6 +527,19 @@ document.addEventListener("visibilitychange",()=>{
  if(document.hidden)stopTypingPresence();
  else if(selected)loadChat();
 });
+window.addEventListener("offline",()=>{notice("Ficaste sem ligação à internet. As mensagens podem não ser atualizadas.",true);});
+window.addEventListener("online",async()=>{
+ if(!user)return;
+ notice("Ligação restabelecida. A atualizar mensagens…");
+ try{
+  if(selected)await loadChat();
+  await loadPeople({silent:Boolean(selected)});
+  notice("Ligação restabelecida.");
+ }catch(error){
+  console.warn("Falha ao atualizar mensagens após recuperar a ligação:",error);
+  notice("A ligação voltou, mas não foi possível atualizar as mensagens. Tenta novamente.",true);
+ }
+});
 $("messageInput")?.addEventListener("blur",stopTypingPresence);
 $("messageInput")?.addEventListener("input",()=>{
  saveDraft();
