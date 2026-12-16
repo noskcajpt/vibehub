@@ -182,7 +182,7 @@ function displayMessage(m,sharedPosts,sharedCreators){
   return '<article class="bubble '+(mine?"me":"")+'" aria-label="'+esc(accessibleMeta)+'">'+sharedPostCard(post,creator,m)+'<div class="message-footer"><time title="'+esc(exactStamp(m.created_at))+'">'+esc(stamp(m.created_at))+deliveryStatus+'</time></div></article>';
  }
  const body=mediaMarker?"":raw;
- let media="";
+ let media=m.media_unavailable?'<span class="muted">Este anexo não está disponível. Pede à pessoa que o envie novamente.</span>':"";
  if(m.media_url){
   const url=safeAttachmentURL(m.media_url);
   const senderLabel=mine?"ti":name(selected);
@@ -263,7 +263,7 @@ async function loadChat(){
    }
   }else console.warn("Não foi possível carregar as publicações partilhadas:",sharedResult.error.message);
  }
- for(const message of orderedData){if(String(message.media_url||"").startsWith("private:")){const path=message.media_url.slice(8);const signed=await db.storage.from("private-messages").createSignedUrl(path,3600);message.media_url=signed.data?.signedUrl||null;}}
+ for(const message of orderedData){if(String(message.media_url||"").startsWith("private:")){const path=message.media_url.slice(8);const signed=await db.storage.from("private-messages").createSignedUrl(path,3600);message.media_url=signed.data?.signedUrl||null;if(signed.error||!message.media_url)message.media_unavailable=true;}}
  if(!isCurrent())return;
  const olderButton=orderedData.length===messageLimit?'<div class="chat-load-older"><button type="button" class="btn" data-load-older>Carregar mensagens anteriores</button></div>':"";
  $("chatMessages").innerHTML=(olderButton)+(orderedData.length?renderMessagesWithDates(orderedData,sharedPosts,sharedCreators):'<div class="chat-empty">Ainda não há mensagens. Envia a primeira!</div>');
