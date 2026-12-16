@@ -44,7 +44,7 @@ function render(){
  $("markAllRead").hidden=!unread;
  $("markAllRead").disabled=!unread;
  if(!visibleItems.length){
-  $("notificationsList").innerHTML='<div class="notifications-empty"><span class="notifications-empty-icon">♢</span><strong>'+(notificationFilter==="unread"?"Sem notificações por ler":"Estás em dia") +'</strong><span>'+(notificationFilter==="unread"?"Todas as notificações carregadas já foram lidas.":"Quando houver novidades, aparecem aqui.")+'</span></div>';
+  $("notificationsList").innerHTML='<div class="notifications-empty"><span class="notifications-empty-icon">♢</span><strong>'+(notificationFilter==="unread"?"Sem notificações por ler":"Estás em dia") +'</strong><span>'+(notificationFilter==="unread"?"Não tens notificações por ler.":"Quando houver novidades, aparecem aqui.")+'</span></div>';
   return;
  }
  $("notificationsList").innerHTML=visibleItems.map(n=>{
