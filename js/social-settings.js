@@ -13,17 +13,23 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-remo
 
 $("usernameForm")?.addEventListener("submit",async e=>{
  e.preventDefault();
- const msg=$("usernameMessage"),button=$("usernameForm").querySelector("button[type=submit]");
+ const form=e.currentTarget,msg=$("usernameMessage"),button=form.querySelector("button[type=submit]"),field=$("newUsername");
+ if(button.disabled)return;
+ const username=field.value.trim().replace(/^@/,"").toLowerCase();
+ if(!/^[a-z0-9_]{3,24}$/.test(username)){
+  field.setCustomValidity("Usa 3 a 24 caracteres: letras, números ou underscore.");
+  field.reportValidity();field.setCustomValidity("");return;
+ }
+ button.disabled=true;const original=button.textContent;button.textContent="A atualizar…";
+ msg.textContent="A atualizar…";msg.style.color="";
  try{
   await session();
-  const username=$("newUsername").value.trim().replace(/^@/,"").toLowerCase();
-  button.disabled=true;msg.textContent="A atualizar…";msg.style.color="";
   const {data,error}=await db.rpc("vh_change_username",{p_username:username});
   if(error)throw error;
   msg.textContent="Nome de utilizador alterado para @"+(data||username)+".";
-  $("newUsername").value="";
+  field.value="";
  }catch(err){msg.textContent=err.message||"Não foi possível alterar o nome.";msg.style.color="#ff8c97";}
- finally{button.disabled=false;}
+ finally{button.disabled=false;button.textContent=original;}
 });
 
 load();
