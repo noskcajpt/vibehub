@@ -1,5 +1,5 @@
 (()=>{
-const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null;
+const db=window.vibeSupabase,$=id=>document.getElementById(id);let user=null,items=[],notificationsChannel=null,notificationPreferences={likes:true,comments:true,follows:true,messages:true,mentions:true};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notificationKind(text){
  const value=String(text||"").toLowerCase();
@@ -15,6 +15,17 @@ function notificationKind(text){
  if(value.includes("segui")||value.includes("follow"))return {icon:icons.follow,kind:"follow"};
  if(value.includes("gosto")||value.includes("like")||value.includes("curti"))return {icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 8.8c0 5-8.5 10-8.5 10s-8.5-5-8.5-10A4.5 4.5 0 0 1 12 6.5a4.5 4.5 0 0 1 8.5 2.3Z"/></svg>',kind:"like"};
  return {icon:icons.general,kind:"general"};
+}
+function notificationEnabled(notification){
+ const text=String(notification?.message||notification?.content||notification?.title||"").toLowerCase();
+ const type=String(notification?.type||"").toLowerCase();
+ let key="general";
+ if(type==="message"||text.includes("mensag"))key="messages";
+ else if(type==="follow"||text.includes("segui")||text.includes("follow"))key="follows";
+ else if(text.includes("mencion")||text.includes("@"))key="mentions";
+ else if(text.includes("coment"))key="comments";
+ else if(text.includes("gosto")||text.includes("like")||text.includes("curti"))key="likes";
+ return notificationPreferences[key]!==false;
 }
 function notificationDate(value){
  if(!value)return "";
@@ -44,7 +55,10 @@ function render(){
   '</article>';
  }).join("");
 }
-async function init(){if(!db){$("notificationsList").textContent="Sem ligação ao Supabase.";return;}const s=await window.vibeSession();user=s?.user;if(user)$("markAllRead").hidden=false;if(!user){$("markAllRead").hidden=true;$("markAllRead").disabled=true;$("notificationsList").innerHTML='Inicia sessão para consultar notificações. <a class="btn primary" href="index.html">Abrir VibeHub</a>';return;}const r=await db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50);if(r.error){$("notificationsList").textContent="Não foi possível carregar: "+r.error.message;return;}items=r.data||[];render();setupNotificationsRealtime();}
+async function init(){if(!db){$("notificationsList").textContent="Sem ligação ao Supabase.";return;}const s=await window.vibeSession();user=s?.user;if(user)$("markAllRead").hidden=false;if(!user){$("markAllRead").hidden=true;$("markAllRead").disabled=true;$("notificationsList").innerHTML='Inicia sessão para consultar notificações. <a class="btn primary" href="index.html">Abrir VibeHub</a>';return;}const r=await db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50);if(r.error){$("notificationsList").textContent="Não foi possível carregar: "+r.error.message;return;}const settings=await db.from("account_settings").select("notification_preferences").eq("user_id",user.id).maybeSingle();
+ if(settings.error){$("notificationsList").textContent="Não foi possível carregar as preferências de notificações.";return;}
+ notificationPreferences={...notificationPreferences,...(settings.data?.notification_preferences||{})};
+ items=(r.data||[]).filter(notificationEnabled);render();setupNotificationsRealtime();}
 $("markAllRead").addEventListener("click",async()=>{
  const ids=items.filter(n=>!n.is_read).map(n=>n.id);
  if(!user||!ids.length)return;
@@ -78,10 +92,10 @@ function setupNotificationsRealtime(){
  notificationsChannel=db.channel("vh-notifications-"+user.id)
   .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"user_id=eq."+user.id},payload=>{
    if(payload.eventType==="INSERT"){
-    if(!items.some(n=>String(n.id)===String(payload.new.id)))items.unshift(payload.new);
+    if(notificationEnabled(payload.new)&&!items.some(n=>String(n.id)===String(payload.new.id)))items.unshift(payload.new);
     items=items.slice(0,100);
    }else if(payload.eventType==="UPDATE"){
-    items=items.map(n=>String(n.id)===String(payload.new.id)?{...n,...payload.new}:n);
+    items=items.map(n=>String(n.id)===String(payload.new.id)?{...n,...payload.new}:n).filter(notificationEnabled);
    }else if(payload.eventType==="DELETE"){
     items=items.filter(n=>String(n.id)!==String(payload.old.id));
    }
