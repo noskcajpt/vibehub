@@ -20,11 +20,17 @@ function notificationEnabled(notification){
  const text=String(notification?.message||notification?.content||notification?.title||"").toLowerCase();
  const type=String(notification?.type||"").toLowerCase();
  let key="general";
- if(/message|mensag/.test(type)||text.includes("mensag"))key="messages";
- else if(/follow|segui/.test(type)||text.includes("segui")||text.includes("follow"))key="follows";
- else if(/mention|mencion/.test(type)||text.includes("mencion")||text.includes("@"))key="mentions";
- else if(/comment|coment|reply/.test(type)||text.includes("coment")||text.includes("respondeu"))key="comments";
- else if(/like|liked|reaction|gosto/.test(type)||text.includes("gosto")||text.includes("like")||text.includes("curti"))key="likes";
+ // O tipo explícito tem prioridade sobre o texto, que pode conter @nomes ou palavras de outras categorias.
+ if(/message|mensag/.test(type))key="messages";
+ else if(/follow|segui/.test(type))key="follows";
+ else if(/mention|mencion/.test(type))key="mentions";
+ else if(/comment|coment|reply/.test(type))key="comments";
+ else if(/like|liked|reaction|gosto/.test(type))key="likes";
+ else if(/mensag/.test(text))key="messages";
+ else if(/segui|follow/.test(text))key="follows";
+ else if(/mencion|@/.test(text))key="mentions";
+ else if(/coment|respondeu/.test(text))key="comments";
+ else if(/gosto|like|curti/.test(text))key="likes";
  return notificationPreferences[key]!==false;
 }
 function sortNotifications(){
