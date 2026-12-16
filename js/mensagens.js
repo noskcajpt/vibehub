@@ -206,8 +206,11 @@ async function loadChat(){
   const readAt=new Date().toISOString();
   const marked=await db.from("messages").update({read_at:readAt}).in("id",incomingUnread).eq("receiver_id",user.id);
   if(!isCurrent())return;
-  if(!marked.error)(data||[]).forEach(m=>{if(incomingUnread.includes(m.id))m.read_at=readAt;});
-  else console.warn("Recibos de leitura:",marked.error.message);
+  if(!marked.error){
+   (data||[]).forEach(m=>{if(incomingUnread.includes(m.id))m.read_at=readAt;});
+   await loadPeople({silent:true});
+   if(!isCurrent())return;
+  }else console.warn("Recibos de leitura:",marked.error.message);
  }
  const orderedData=(data||[]).slice().reverse();
  const sharedIds=[...new Set(orderedData.map(message=>{
