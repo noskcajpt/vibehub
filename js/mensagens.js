@@ -31,7 +31,10 @@ const stamp=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTim
 function notice(message,isError=false){const el=$("chatNotice");if(el){el.textContent=message;el.style.color=isError?"#ff8c97":"";}}
 function renderPeople(){
  const box=$("peopleList");
- const query=String($("conversationSearch")?.value||"").trim().toLocaleLowerCase("pt");
+ const searchInput=$("conversationSearch");
+ const query=String(searchInput?.value||"").trim().toLocaleLowerCase("pt");
+ const clearSearch=$("clearConversationSearch");
+ if(clearSearch)clearSearch.hidden=!query;
  const unreadOnly=Boolean($("unreadOnly")?.checked);
  const filtered=people.filter(p=>{
   const id=String(p.id),preview=lastMessagePreview.get(id)?.text||"";
@@ -251,6 +254,8 @@ $("chatMessages").addEventListener("keydown",e=>{
  window.location.href=url.href;
 });
 $("conversationSearch")?.addEventListener("input",renderPeople);
+$("conversationSearch")?.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();$("conversationSearch").value="";renderPeople();}});
+$("clearConversationSearch")?.addEventListener("click",()=>{$("conversationSearch").value="";$("conversationSearch").focus();renderPeople();});
 $("unreadOnly")?.addEventListener("change",renderPeople);
 $("peopleList").addEventListener("click",e=>{
  const row=e.target.closest("[data-person]");if(!row)return;
