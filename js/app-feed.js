@@ -969,11 +969,13 @@ async function carregarLikesDoUtilizador(){
 async function carregarCriadores(){
   if(!supabaseClient)return;
   try{
-    const [profilesRes,followsRes]=await Promise.all([
+    const [profilesRes,followsRes,blocksOut,blocksIn]=await Promise.all([
       supabaseClient.from("profiles")
         .select("id,display_name,name,username,bio,avatar_url,status_note,is_online,created_at,updated_at,verification_badge")
         .limit(150),
-      supabaseClient.from("follows").select("follower_id,following_id,status")
+      supabaseClient.from("follows").select("follower_id,following_id,status"),
+      currentUser?supabaseClient.from("user_blocks").select("blocked_id").eq("blocker_id",currentUser.id):Promise.resolve({data:[],error:null}),
+      currentUser?supabaseClient.from("user_blocks").select("blocker_id").eq("blocked_id",currentUser.id):Promise.resolve({data:[],error:null})
     ]);
     if(profilesRes.error)throw profilesRes.error;
     if(followsRes.error)throw followsRes.error;
@@ -985,7 +987,8 @@ async function carregarCriadores(){
     const followedIds=new Set((followsRes.data||[])
       .filter(row=>String(row.follower_id)===String(currentUser?.id) && (row.status==="accepted"||row.status==="pending"))
       .map(row=>String(row.following_id)));
-    creators=(profilesRes.data||[]).map(profile=>({
+    const hiddenIds=new Set([...(blocksOut.data||[]).map(x=>String(x.blocked_id)),...(blocksIn.data||[]).map(x=>String(x.blocker_id))]);
+    creators=(profilesRes.data||[]).filter(profile=>!hiddenIds.has(String(profile.id))).map(profile=>({
       ...profile,
       followerCount:followerCounts[String(profile.id)]||0,
       isFollowed:followedIds.has(String(profile.id))
