@@ -164,7 +164,8 @@ function sharedPostCard(post,creator,fallbackMessage){
  const isVideo=post.media_type==="video"&&!premium;
  const media=mediaUrl
   ? '<div class="shared-post-media">'+(isVideo?'<video controls playsinline preload="metadata" src="'+esc(mediaUrl)+'"></video>':'<img loading="lazy" src="'+esc(mediaUrl)+'" alt="'+esc(post.title||"Publicação")+'">')+'</div>'
-  : premium?'<div class="shared-post-premium">🔒 Conteúdo Premium</div>':'';
+  : premium?'<div class="shared-post-premium">🔒 Conteúdo Premium</div>'
+  : post.media_unavailable?'<div class="shared-post-unavailable"><p>A multimédia desta publicação não pôde ser carregada.</p><button type="button" class="btn" data-retry-chat>Tentar novamente</button></div>':'';
  const creatorName=creator?(creator.display_name||creator.name||creator.username||"Criador"):"VibeHub";
  const creatorHandle=creator?.username?"@"+String(creator.username).replace(/^@/,""):"";
  return '<div class="shared-post-card" data-open-post="'+esc(post.id)+'" role="link" tabindex="0" aria-label="Abrir publicação original"><div class="shared-post-label">PUBLICAÇÃO PARTILHADA · ABRIR</div><div class="shared-post-author">'+esc(creatorName)+(creator?vhBadgeMarkup(creator.verification_badge):'')+(creatorHandle?' <span>'+esc(creatorHandle)+'</span>':'')+'</div>'+(post.title?'<strong class="shared-post-title">'+esc(post.title)+'</strong>':'')+(post.description?'<div class="shared-post-description">'+linkifyText(post.description)+'</div>':'')+media+(premium?'<div class="shared-post-premium-note">Conteúdo exclusivo do criador</div>':'')+'</div>';
@@ -253,6 +254,7 @@ async function loadChat(){
     if(String(post.media_url||"").startsWith("private:")){
      const signed=await db.storage.from("private-media").createSignedUrl(String(post.media_url).slice(8),300);
      post.media_url=!signed.error?signed.data?.signedUrl||null:null;
+     if(!post.media_url)post.media_unavailable=true;
     }
     sharedPosts.set(String(post.id),post);
    }
