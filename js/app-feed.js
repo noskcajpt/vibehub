@@ -767,7 +767,6 @@ async function migrateOwnPrivateMedia(){
   if(!supabaseClient||!currentUser)return;
   const ownerId=String(currentUser.id||"");
   if(!ownerId||window.vhPrivateMediaMigratedUser===ownerId)return;
-  window.vhPrivateMediaMigratedUser=ownerId;
   try{
     const settings=await supabaseClient.from("account_settings").select("is_private").eq("user_id",ownerId).maybeSingle();
     if(settings.error)throw settings.error;
@@ -804,6 +803,7 @@ async function migrateOwnPrivateMedia(){
     };
     await migrateRows("posts","creator_id",postRows.data);
     await migrateRows("stories","user_id",storyRows.data);
+    window.vhPrivateMediaMigratedUser=ownerId;
   }catch(error){
     console.warn("Migração automática de ficheiros de conta privada:",error?.message||error);
     window.vhPrivateMediaMigratedUser=null;
@@ -1368,16 +1368,17 @@ function togglePostAccessFields(){
 }
 
 function mediaViewerHTML(post){
-  const isVideo=post?.media_type==="video" || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(post?.media_url||"");
+  const mediaUrl=String(post?.media_url||"").startsWith("private:")?post.displayMediaUrl:post?.media_url;
+  const isVideo=post?.media_type==="video" || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(mediaUrl||"");
   return `
     <div class="modal-head">
       <h2>${esc(post?.title || "Publicação")}</h2>
       <button class="close" onclick="closeModal()">×</button>
     </div>
     <div class="media-viewer">
-      ${isVideo
-        ? `<video src="${esc(post.media_url)}" controls autoplay playsinline></video>`
-        : `<img src="${esc(post.media_url)}" alt="${esc(post.title || "Publicação")}">`}
+      ${mediaUrl ? (isVideo
+        ? `<video src="${esc(mediaUrl)}" controls autoplay playsinline></video>`
+        : `<img src="${esc(mediaUrl)}" alt="${esc(post.title || "Publicação")}">`) : '<div class="empty">Esta mídia não está disponível.</div>'}
     </div>
   `;
 }
