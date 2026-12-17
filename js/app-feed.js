@@ -1995,6 +1995,9 @@ async function savePostEdit(event,postId){
         previewPath=`${currentUser.id}/premium-previews/${stamp}-edit-preview.jpg`;
         msg.textContent="A preparar pré-visualização desfocada...";
         payload.preview_url=await uploadPremiumPreview(file,previewPath);
+      }else if(bucket==="private-media"){
+        payload.media_url="private:"+path;
+        payload.preview_url=null;
       }else{
         const pub=supabaseClient.storage.from("media").getPublicUrl(path);
         payload.media_url=pub.data?.publicUrl||null;
