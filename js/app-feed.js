@@ -780,6 +780,14 @@ async function migrateOwnPrivateMedia(){
     const migrateRows=async(table,ownerColumn,rows)=>{
       for(const row of rows||[]){
         const value=String(row.media_url||"");
+        if(value.startsWith("private:")){
+          const privatePath=value.slice(8);
+          if(privatePath.startsWith(ownerId+"/")){
+            const privateFile=await supabaseClient.storage.from("private-media").createSignedUrl(privatePath,60);
+            if(!privateFile.error){const cleanup=await supabaseClient.storage.from("media").remove([privatePath]);if(cleanup.error)console.warn("Ficheiro público antigo por remover:",cleanup.error.message);}
+          }
+          continue;
+        }
         if(!value.startsWith("http"))continue;
         let path="";
         try{
