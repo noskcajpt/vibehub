@@ -773,10 +773,43 @@ async function migrateOwnPrivateMedia(){
     if(!settings.data?.is_private)return;
     const [postRows,storyRows]=await Promise.all([
       supabaseClient.from("posts").select("id,creator_id,media_url").eq("creator_id",ownerId),
-      supabaseClient.from("stories").select("id,user_id,media_url").eq("user_id",ownerId)
+      supabaseClient.from("stories").select("id,user_id,media_url,expires_at").eq("user_id",ownerId)
     ]);
     if(postRows.error)throw postRows.error;
     if(storyRows.error)throw storyRows.error;
+    // Remove expired stories only after confirming the owner's row deletion.
+    for(const story of storyRows.data||[]){
+      if(!story.expires_at || new Date(story.expires_at).getTime()>Date.now())continue;
+      const paths=new Set();
+      const mediaValue=String(story.media_url||"");
+      if(mediaValue.startsWith("private:")){
+        const privatePath=mediaValue.slice(8);
+        if(privatePath.startsWith(ownerId+"/"))paths.add(privatePath);
+      }else if(mediaValue.startsWith("http")){
+        try{
+          const url=new URL(mediaValue);
+          const marker="/storage/v1/object/public/media/";
+          const index=url.pathname.indexOf(marker);
+          if(index>=0&&url.hostname==="nxurfosepxatjsbfqnks.supabase.co"){
+            const publicPath=decodeURIComponent(url.pathname.slice(index+marker.length));
+            if(publicPath.startsWith(ownerId+"/"))paths.add(publicPath);
+          }
+        }catch(_){}
+      }
+      const deleted=await supabaseClient.from("stories").delete()
+        .eq("id",story.id).eq("user_id",ownerId).select("id").maybeSingle();
+      if(deleted.error)throw deleted.error;
+      if(!deleted.data)throw new Error("Não foi possível confirmar a eliminação de um Story expirado.");
+      if(paths.size){
+        const pathList=[...paths];
+        const [publicRemoval,privateRemoval]=await Promise.all([
+          supabaseClient.storage.from("media").remove(pathList),
+          supabaseClient.storage.from("private-media").remove(pathList)
+        ]);
+        if(publicRemoval.error)console.warn("Ficheiro público de Story expirado por limpar:",publicRemoval.error.message);
+        if(privateRemoval.error)console.warn("Cópia privada de Story expirado por limpar:",privateRemoval.error.message);
+      }
+    }
     const migrateRows=async(table,ownerColumn,rows)=>{
       for(const row of rows||[]){
         const value=String(row.media_url||"");
