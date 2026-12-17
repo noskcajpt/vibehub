@@ -3163,6 +3163,7 @@ async function completeLogin(user){
  currentUser=user;
  try{await supabaseClient.rpc("vh_log_security_event",{p_event_type:"login"});}catch(e){}
  await carregarPerfil(currentUser);
+ await migrateOwnPrivateMedia();
  rememberAccountEmail(user?.email);
  mostrarUtilizador(currentUser);
  iniciarPresenca();
