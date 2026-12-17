@@ -763,6 +763,53 @@ function setupMessagesRealtime(){
     });
 }
 
+async function migrateOwnPrivateMedia(){
+  if(!supabaseClient||!currentUser)return;
+  const ownerId=String(currentUser.id||"");
+  if(!ownerId||window.vhPrivateMediaMigratedUser===ownerId)return;
+  window.vhPrivateMediaMigratedUser=ownerId;
+  try{
+    const settings=await supabaseClient.from("account_settings").select("is_private").eq("user_id",ownerId).maybeSingle();
+    if(settings.error)throw settings.error;
+    if(!settings.data?.is_private)return;
+    const [postRows,storyRows]=await Promise.all([
+      supabaseClient.from("posts").select("id,creator_id,media_url").eq("creator_id",ownerId),
+      supabaseClient.from("stories").select("id,user_id,media_url").eq("user_id",ownerId)
+    ]);
+    if(postRows.error)throw postRows.error;
+    if(storyRows.error)throw storyRows.error;
+    const migrateRows=async(table,ownerColumn,rows)=>{
+      for(const row of rows||[]){
+        const value=String(row.media_url||"");
+        if(!value.startsWith("http"))continue;
+        let path="";
+        try{
+          const url=new URL(value);
+          const marker="/storage/v1/object/public/media/";
+          const index=url.pathname.indexOf(marker);
+          if(index<0||url.hostname!=="nxurfosepxatjsbfqnks.supabase.co")continue;
+          path=decodeURIComponent(url.pathname.slice(index+marker.length));
+        }catch(_){continue;}
+        if(!path.startsWith(ownerId+"/"))continue;
+        const existing=await supabaseClient.storage.from("private-media").createSignedUrl(path,60);
+        if(existing.error){
+          const copied=await supabaseClient.storage.from("media").copy(path,path,{destinationBucket:"private-media"});
+          if(copied.error)throw copied.error;
+        }
+        const updated=await supabaseClient.from(table).update({media_url:"private:"+path}).eq("id",row.id).eq(ownerColumn,ownerId);
+        if(updated.error)throw updated.error;
+        const removed=await supabaseClient.storage.from("media").remove([path]);
+        if(removed.error)console.warn("A cópia privada ficou ativa, mas o ficheiro público antigo não foi removido:",removed.error.message);
+      }
+    };
+    await migrateRows("posts","creator_id",postRows.data);
+    await migrateRows("stories","user_id",storyRows.data);
+  }catch(error){
+    console.warn("Migração automática de ficheiros de conta privada:",error?.message||error);
+    window.vhPrivateMediaMigratedUser=null;
+  }
+}
+
 async function carregarPosts(){
   if(!supabaseClient){
     posts=[];
@@ -1558,6 +1605,7 @@ async function verificarSessao(){
         currentUser=session?.user || null;
         if(currentUser){
           await carregarPerfil(currentUser);
+          await migrateOwnPrivateMedia();
           mostrarUtilizador(currentUser);
           iniciarPresenca();
           await Promise.all([carregarPosts(),carregarCriadores(),carregarStories()]);
@@ -1588,6 +1636,7 @@ async function verificarSessao(){
     currentUser=data.session?.user || null;
     if(currentUser){
       await carregarPerfil(currentUser);
+      await migrateOwnPrivateMedia();
       mostrarUtilizador(currentUser);
       iniciarPresenca();
     }else{
@@ -1933,7 +1982,10 @@ async function savePostEdit(event,postId){
       const stamp=Date.now();
       const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
       const path=`${currentUser.id}/${stamp}-edit-${safe}`;
-      const bucket=payload.access_type==="premium"?"premium-media":"media";
+      const privacy=await supabaseClient.from("account_settings").select("is_private").eq("user_id",currentUser.id).maybeSingle();
+       if(privacy.error)throw privacy.error;
+       const isPrivateAccount=!!privacy.data?.is_private;
+       const bucket=payload.access_type==="premium"?"premium-media":isPrivateAccount?"private-media":"media";
       uploadedBucket=bucket;uploadedPath=path;
       const up=await supabaseClient.storage.from(bucket).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
       if(up.error)throw up.error;
