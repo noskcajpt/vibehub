@@ -1068,10 +1068,9 @@ function renderExplore(){
     .slice(0,5);
   const topCreators=[...creators]
     .filter(c=>!currentUser||String(c.id)!==String(currentUser.id))
-    .filter(c=>!c.isFollowed)
     .filter(c=>!query || `${c.display_name||c.name||""} ${c.username||""}`.toLowerCase().includes(query))
     .sort((a,b)=>Number(b.followerCount||0)-Number(a.followerCount||0))
-    .slice(0,9);
+    .slice(0,3);
 
   const profileCards=topCreators.map((c,index)=>{
     const name=c.display_name||c.name||c.username||"Utilizador";
@@ -1097,7 +1096,7 @@ function renderExplore(){
 
   grid.innerHTML=`
     <section class="vh-explore-section vh-explore-people">
-      <div class="vh-explore-heading"><h2>Sugestões para seguir</h2><span>Top 9 · Mais seguidores</span></div>
+      <div class="vh-explore-heading"><h2>Perfis mais seguidos</h2><span>Top 3 · Mais seguidores</span></div>
       <div class="vh-explore-profile-row">${profileCards||'<div class="vh-explore-empty">Ainda não há perfis suficientes.</div>'}</div>
     </section>
     <section class="vh-explore-section vh-explore-popular">
