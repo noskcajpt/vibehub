@@ -48,7 +48,8 @@ try{
   const loginWidth=await page.locator("#modalCard").evaluate(el=>el.getBoundingClientRect().width);
   if(loginWidth>1365)throw new Error("A janela de login ultrapassa a largura do ecrã.");
 
-  await page.locator("#modal .close").click();
+  await page.keyboard.press("Escape");
+  await page.locator("#modal").waitFor({state:"hidden",timeout:5000});
   await page.getByRole("button",{name:"Criar conta"}).click();
   await page.locator("#signupName").waitFor({state:"visible",timeout:5000});
 
