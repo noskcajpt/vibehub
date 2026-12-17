@@ -798,13 +798,21 @@ async function migrateOwnPrivateMedia(){
           path=decodeURIComponent(url.pathname.slice(index+marker.length));
         }catch(_){continue;}
         if(!path.startsWith(ownerId+"/"))continue;
-        const existing=await supabaseClient.storage.from("private-media").createSignedUrl(path,60);
-        if(existing.error){
+        let privateFile=await supabaseClient.storage.from("private-media").createSignedUrl(path,60);
+        if(privateFile.error){
           const copied=await supabaseClient.storage.from("media").copy(path,path,{destinationBucket:"private-media"});
           if(copied.error)throw copied.error;
+          privateFile=await supabaseClient.storage.from("private-media").createSignedUrl(path,60);
+          if(privateFile.error)throw new Error("A cópia privada não pôde ser confirmada: "+privateFile.error.message);
         }
-        const updated=await supabaseClient.from(table).update({media_url:"private:"+path}).eq("id",row.id).eq(ownerColumn,ownerId);
+        const updated=await supabaseClient.from(table)
+          .update({media_url:"private:"+path})
+          .eq("id",row.id).eq(ownerColumn,ownerId)
+          .select("id,media_url").maybeSingle();
         if(updated.error)throw updated.error;
+        if(!updated.data||updated.data.media_url!=="private:"+path){
+          throw new Error("A base de dados não confirmou a atualização; o ficheiro público foi mantido.");
+        }
         const removed=await supabaseClient.storage.from("media").remove([path]);
         if(removed.error)console.warn("A cópia privada ficou ativa, mas o ficheiro público antigo não foi removido:",removed.error.message);
       }
