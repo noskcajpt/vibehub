@@ -16,7 +16,9 @@ async function migratePrivateFiles(){
  if(posts.error)throw posts.error;if(stories.error)throw stories.error;
  for(const [table,owner,rows] of [["posts","creator_id",posts.data||[]],["stories","user_id",stories.data||[]]]){
   for(const row of rows){
-   const value=String(row.media_url||"");if(!value.startsWith("http"))continue;
+   const value=String(row.media_url||"");
+   if(value.startsWith("private:")){const privatePath=value.slice(8);if(privatePath.startsWith(ownerId+"/")){const privateFile=await db.storage.from("private-media").createSignedUrl(privatePath,60);if(!privateFile.error){const cleanup=await db.storage.from("media").remove([privatePath]);if(cleanup.error)throw cleanup.error;}}continue;}
+   if(!value.startsWith("http"))continue;
    let path="";try{const url=new URL(value),marker="/storage/v1/object/public/media/",index=url.pathname.indexOf(marker);if(index<0||url.hostname!=="nxurfosepxatjsbfqnks.supabase.co")continue;path=decodeURIComponent(url.pathname.slice(index+marker.length));}catch(_){continue;}
    if(!path.startsWith(ownerId+"/"))continue;
    const existing=await db.storage.from("private-media").createSignedUrl(path,60);
